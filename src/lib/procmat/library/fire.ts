@@ -19,65 +19,92 @@ function lava(): MaterialGraph {
   });
 
   g.add("input.time", {}, {}, "time");
-  const scroll = g.add("uv.scroll", { speedX: 0.012, speedY: 0.007 }, { t: "time.t" }, "scroll");
+  // Два слоя движения: корка дрейфует медленно, расплав под ней бежит быстрее
+  const drift = g.add("uv.scroll", { speedX: 0.008, speedY: 0.004 }, { t: "time.t" }, "drift");
+  const under = g.add("uv.scroll", { speedX: 0.022, speedY: -0.012 }, { t: "time.t" }, "under");
 
-  // «Дыхание» искажения: поле варпа пульсирует вместе с активностью лавы
-  const pulse = g.add("math.wave", { freq: 1, phase: 0.15, shape: "sine", power: 1 }, { in: "time.t" }, "pulse");
-  const warpGain = g.plus(pulse, 0.4);
-  const warpX = g.mul(g.fbm(undefined, 3, 3, { octaves: 3, contrast: 1.4, seed: 11 }), warpGain);
-  const warpY = g.mul(g.fbm(undefined, 4, 4, { octaves: 3, contrast: 1.4, seed: 23 }), warpGain);
-  const warped = g.add("warp.by", { amount: 0.06 }, { uv: scroll, x: warpX, y: warpY }, "warped");
+  // Варп корки (лёгкий — плиты должны оставаться читаемыми)
+  const warped = g.warp(drift, 3, 0.05, { octaves: 3, seed: 11 });
 
-  // Трещины корки: тонкая сеть + тёплый подтёк (halo) + пятнистая активность
-  const cellsA = g.cell(warped, 9, 9, { jitter: 0.8, metric: "euclid", seed: 7 });
-  const cracks = g.inv(g.thr(`${cellsA}.edge`, 0.08, 0.05));
-  const halo = g.add("filter.blur", { radius: 14 }, { in: cracks });
-  const activity = g.lv(g.fbm(scroll, 3, 3, { octaves: 4, contrast: 1.6, seed: 41 }), { inLow: 0.28, inHigh: 0.75 });
+  // Плиты корки (крупные, рваные)
+  const plates = g.cell(warped, 6, 6, { jitter: 0.95, metric: "euclid", seed: 7 });
 
-  // Мерцание эмиссии
+  // Переменная ширина трещин: край вороного сравнивается с шумовым полем
+  const widthField = g.mul(g.fbm(drift, 5, 5, { octaves: 3, contrast: 1.2, seed: 17 }), 0.075);
+  const dEdge = g.op("sub", `${plates}.edge`, widthField);
+  const cracks = g.inv(g.thr(dEdge, 0.032, 0.05));
+
+  // Зоны активности: крупные области тёплые или запечённые
+  const zone = g.lv(g.fbm(drift, 2, 2, { octaves: 3, contrast: 1.8, seed: 41 }), { inLow: 0.42, inHigh: 0.78 });
+
+  // Прорывы (весты): небольшие озёра-проливы, где расплав выходит наружу
+  const vents = g.spots(warped, 5, 5, { density: 0.3, rmin: 0.03, rmax: 0.13, soft: 0.5, seed: 23 });
+  const ventMask = g.mul(`${vents}.dome`, zone);
+  // Волосяные трещины второго порядка: темнеют и углубляются, почти не светятся
+  const platesB = g.cell(warped, 16, 16, { jitter: 0.85, metric: "euclid", seed: 61 });
+  const hairline = g.inv(g.thr(`${platesB}.edge`, 0.04, 0.03));
+
+  // Мерцание и подтёк тепла вокруг трещин
   const flick = g.add("math.wave", { freq: 2, phase: 0, shape: "sine", power: 1.4 }, { in: "time.t" }, "flick");
-  const flickN = g.plus(g.mul(flick, 0.35), 0.65);
-  const heat = g.mul(cracks, g.plus(g.mul(activity, 0.9), 0.1));
-  const hot = g.mul(heat, flickN);
-  // Подтёк вокруг трещин светится слабее самих трещин и только на активных участках
-  const hot2 = g.op("max", hot, g.mul(g.mul(halo, activity), g.mul(flickN, 0.55)));
-  const core = g.mul(hot2, hot2);
+  const flickN = g.plus(g.mul(flick, 0.3), 0.7);
+  const halo = g.add("filter.blur", { radius: 12 }, { in: cracks });
 
-  // Свечение: тёмная вишня → оранж → жёлтое ядро (приближение чёрного тела)
-  const emi = g.ramp(hot2, [
-    [0, "#120200"],
-    [0.3, "#7a1200"],
-    [0.52, "#d5330a"],
-    [0.72, "#ff7d12"],
-    [1, "#ffdf7a"],
+  // Бегущие полосы расплава под коркой (свой слой движения — параллакс)
+  const streaks = g.fbm(under, 10, 3, { octaves: 3, type: "billow", contrast: 1.4, seed: 53 });
+  const flowGlow = g.plus(g.mul(streaks, 0.65), 0.35);
+  const heatCore = g.mul(cracks, g.mul(g.op("max", g.mul(zone, 0.95), flowGlow), 0.85));
+  const hotA = g.mul(heatCore, flickN);
+  const hotB = g.mul(ventMask, g.mul(flickN, 1.1));
+  const hotHalo = g.mul(g.mul(halo, zone), g.mul(flickN, 0.35));
+  const hot = g.op("max", g.op("max", hotA, hotB), hotHalo);
+  const hairHot = g.mul(hairline, g.mul(zone, 0.12));
+  const hotFinal = g.op("max", hot, hairHot);
+  const core = g.mul(hotFinal, hotFinal);
+
+  // Свечение: широкая красная кайма, горячее бело-жёлтое ядро в трещинах
+  const emi = g.ramp(hotFinal, [
+    [0, "#000000"],
+    [0.14, "#170200"],
+    [0.34, "#7c1202"],
+    [0.55, "#c92a02"],
+    [0.75, "#ff5a02"],
+    [0.9, "#ffa41e"],
+    [1, "#ffe08a"],
   ]);
-  const emiCore = g.mix(emi, g.color("#fff3c4", "hotcore"), g.mul(core, 0.7));
+  const emiCore = g.mix(emi, g.color("#ffe9b0", "hotcore"), g.mul(core, 0.4));
 
-  // Остывающая корка (тёмная, почти чёрная — чтобы свечение читалось)
-  const crust = g.fbm(warped, 5, 5, { octaves: 5, type: "ridged", contrast: 1.5, seed: 21 });
+  // Корка: почти чёрная, с пепельно-серым налётом; в трещинах — обугленная
+  const crust = g.fbm(warped, 6, 6, { octaves: 5, type: "ridged", contrast: 1.6, seed: 21 });
+  const ash = g.fbm(drift, 3, 3, { octaves: 3, contrast: 1.3, seed: 37 });
   const crustCol = g.ramp(crust, [
-    [0, "#0b0908"],
-    [0.4, "#191411"],
-    [0.7, "#2b231d"],
-    [1, "#3e332a"],
+    [0, "#0a0807"],
+    [0.5, "#181310"],
+    [1, "#262019"],
   ]);
-  const base = g.mix(crustCol, g.color("#040201", "chardark"), g.mul(cracks, 0.55));
+  const base = g.mix(crustCol, g.color("#45403a", "ash"), g.mul(ash, 0.35));
+  const base2 = g.mix(base, g.color("#020101", "char"), g.mul(g.op("max", cracks, hairline), 0.5));
 
   return g.out(
     {
-      baseColor: base,
-      roughness: g.minus(0.88, g.mul(cracks, 0.25)),
-      height: g.minus(g.plus(g.mul(crust, 0.5), 0.25), g.mul(cracks, 0.1)),
-      ao: g.minus(1, g.mul(cracks, 0.4)),
+      baseColor: base2,
+      roughness: g.minus(0.9, g.mul(hot, 0.45)),
+      height: g.minus(g.plus(g.mul(crust, 0.5), 0.25), g.mul(g.op("max", cracks, hairline), 0.25)),
+      ao: g.minus(1, g.mul(g.op("max", cracks, hairline), 0.55)),
       emission: emiCore,
     },
-    { emissionStrength: 9, heightScale: 0.025, ior: 1.6 },
+    { emissionStrength: 1.7, heightScale: 0.03, normalStrength: 1.6, ior: 1.6 },
   );
 }
 const lavaM = lava();
 lavaM.variants = [
-  { name: "Медленная корка", set: { "scroll.speedX": 0.004, "scroll.speedY": 0.002, "flick.freq": 1 } },
-  { name: "Бурный поток", set: { "scroll.speedX": 0.05, "scroll.speedY": 0.03, "flick.freq": 3 } },
+  {
+    name: "Медленная корка",
+    set: { "drift.speedX": 0.003, "drift.speedY": 0.001, "under.speedX": 0.008, "under.speedY": -0.004, "flick.freq": 1 },
+  },
+  {
+    name: "Бурный поток",
+    set: { "drift.speedX": 0.02, "drift.speedY": 0.012, "under.speedX": 0.06, "under.speedY": -0.03, "flick.freq": 3 },
+  },
 ];
 
 interface FlameSpec {
