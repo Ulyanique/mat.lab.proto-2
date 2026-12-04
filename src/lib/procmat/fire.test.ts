@@ -80,3 +80,41 @@ describe("procmat: горящие материалы (LABS-022)", () => {
     }
   });
 });
+
+describe("procmat: искры lab.fx/1", () => {
+  it("normalizeSparks: клампы и дефолты, некорректный ввод → null", async () => {
+    const { normalizeSparks, SPARKS_MAX, DEFAULT_SPARKS } = await import("./fx");
+    expect(normalizeSparks(null)).toBeNull();
+    expect(normalizeSparks("x")).toBeNull();
+    const n = normalizeSparks({ count: 9999, life: 0.1, colHot: "zzz" })!;
+    expect(n.count).toBe(SPARKS_MAX);
+    expect(n.life).toBe(0.3);
+    expect(n.colHot).toBe(DEFAULT_SPARKS.colHot);
+    expect(n.colCool).toBe(DEFAULT_SPARKS.colCool);
+  });
+
+  it("buildSparkAttrs: детерминизм по seed, точки на сфере", async () => {
+    const { buildSparkAttrs, normalizeSparks } = await import("./fx");
+    const s = normalizeSparks({ count: 64, seed: 42 })!;
+    const a = buildSparkAttrs(s, 0.5);
+    const b = buildSparkAttrs(s, 0.5);
+    expect(a.count).toBe(64);
+    expect(Array.from(a.origins)).toEqual(Array.from(b.origins));
+    expect(Array.from(a.seeds)).toEqual(Array.from(b.seeds));
+    for (let i = 0; i < a.origins.length; i += 3) {
+      const r = Math.hypot(a.origins[i], a.origins[i + 1], a.origins[i + 2]);
+      expect(r).toBeGreaterThan(0.3);
+      expect(r).toBeLessThanOrEqual(0.5);
+    }
+    const c = buildSparkAttrs(normalizeSparks({ count: 64, seed: 43 })!, 0.5);
+    expect(Array.from(a.origins)).not.toEqual(Array.from(c.origins));
+  });
+
+  it("fire.lava несёт fx sparks; validateGraph пропускает поле fx", async () => {
+    const { validateGraph } = await import("./compiler");
+    const lava = FIRE.find((m) => m.id === "fire.lava")!;
+    expect(lava.fx?.schema).toBe("lab.fx/1");
+    expect(lava.fx?.sparks?.count).toBeGreaterThan(0);
+    expect(validateGraph(lava)).toEqual([]);
+  });
+});

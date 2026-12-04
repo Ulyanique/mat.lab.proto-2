@@ -86,6 +86,36 @@ export interface Variant {
   set: Record<string, ParamValue>;
 }
 
+/**
+ * Слой эффектов (lab.fx/1) — необязательное поле материала. Частицы и пост-эффекты
+ * живут вне PBR-графа: экспортёры карт их игнорируют, интероп не затронут.
+ */
+export interface FxSparks {
+  /** максимум живых искр (клампится 0..600) */
+  count: number;
+  /** время жизни искры, с */
+  life: number;
+  /** начальная скорость (масштаб размера объекта), м/с */
+  speed: number;
+  /** гравитация вниз (0..2), м/с² */
+  gravity: number;
+  /** размер точки (px на расстоянии камеры ~2.5) */
+  size: number;
+  /** разброс направления от нормали (0..1) */
+  spread: number;
+  /** цвет горячей искры (sRGB hex) */
+  colHot: string;
+  /** цвет остывшей искры (sRGB hex) */
+  colCool: string;
+  /** seed детерминизма (labs-rng) */
+  seed: number;
+}
+
+export interface FxDesc {
+  schema: "lab.fx/1";
+  sparks?: FxSparks;
+}
+
 export interface MaterialGraph {
   schema: "procmat/1";
   id: string;
@@ -96,6 +126,8 @@ export interface MaterialGraph {
   tiling?: number;
   nodes: NodeData[];
   variants?: Variant[];
+  /** эффекты поверх материала (схема lab.fx/1) — искры, в перспективе дым */
+  fx?: FxDesc;
 }
 
 /** Набор запечённых текстур (GPU). Все линейные, кроме оговорённого. */

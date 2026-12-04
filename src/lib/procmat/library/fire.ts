@@ -85,7 +85,7 @@ function lava(): MaterialGraph {
   const base = g.mix(crustCol, g.color("#45403a", "ash"), g.mul(ash, 0.35));
   const base2 = g.mix(base, g.color("#020101", "char"), g.mul(g.op("max", cracks, hairline), 0.5));
 
-  return g.out(
+  const out = g.out(
     {
       baseColor: base2,
       roughness: g.minus(0.9, g.mul(hot, 0.45)),
@@ -95,6 +95,22 @@ function lava(): MaterialGraph {
     },
     { emissionStrength: 2.6, heightScale: 0.03, normalStrength: 1.6, ior: 1.6 },
   );
+  // Искры lab.fx/1: stateless GPU-частицы, баллистика от u_time (freeze-детерминизм)
+  out.fx = {
+    schema: "lab.fx/1",
+    sparks: {
+      count: 140,
+      life: 1.1,
+      speed: 0.5,
+      gravity: 1.0,
+      size: 6,
+      spread: 0.6,
+      colHot: "#fff3c0",
+      colCool: "#ff5a02",
+      seed: 11,
+    },
+  };
+  return out;
 }
 const lavaM = lava();
 lavaM.variants = [

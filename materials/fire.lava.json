@@ -810,5 +810,19 @@
         "flick.freq": 3
       }
     }
-  ]
+  ],
+  "fx": {
+    "schema": "lab.fx/1",
+    "sparks": {
+      "count": 140,
+      "life": 1.1,
+      "speed": 0.5,
+      "gravity": 1,
+      "size": 6,
+      "spread": 0.6,
+      "colHot": "#fff3c0",
+      "colCool": "#ff5a02",
+      "seed": 11
+    }
+  }
 }
