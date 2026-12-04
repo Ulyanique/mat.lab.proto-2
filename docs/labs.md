@@ -79,8 +79,12 @@ UI/UX-язык и контракты данных, поэтому любой и�
   `verify/dev/build/test/visual/export:library` поверх npm-скриптов с алиасами диалектов
   (`npm run labs -- run <cmd>`) + матрица соответствия `labs.matrix/1` по клонам
   из `labs.config.json` (+ gitignored local); снапшот — `exchange/matrix-2026-12-04.md`.
-- **И-4 (С)** Бот синхронизации стандарта: workflow, который проверяет совпадение версий
-  `lab-standards.md` во всех репозиториях и открывает PR при расхождении.
+- **И-4 (С) ✅ 2026-12-04** Бот синхронизации канона: `npm run labs:sync`
+  (`scripts/sync-check.mjs`, ядро `src/lib/labsync/sync-check.ts`) — сверка `docs/labs/`
+  ↔ Drive-манифест ↔ клоны; статусы match/drift-cosmetic/drift/missing-local/local-only,
+  `--fix` по свежему снимку + receipt, exit 0/2/1. Первый прогон: +3 файла канона из Drive
+  (DECISIONS, MATERIAL-CONFORMANCE, URL-STATE), 10 Drive-надмножеств взято, вариант
+  BROWSER-TESTING mat.proto-2 восстановлен при слиянии и возвращён в Drive (LABS-010).
 - **И-5 (С)** Галерея LABS: статическая страница-витрина (материалы mat + детали parts на одной сцене)
   как демонстрация совместимости контрактов.
 - **И-6 (Д)** Скоуп `@labs/*` в npm + монорепо-сборщик для пакетов И-1.
@@ -118,4 +122,4 @@ UI/UX-язык и контракты данных, поэтому любой и�
 - LABS-пакет (Drive `arena.ai/LABS` + `docs/labs/`, версия 0.1.1, 2026-12-04): канон-документы
   дополнены вкладом proto-2 — конвертеры с отчётами о потерях, коллекция `packages/`,
   инструкция sparticuz для mat.proto-2 (puppeteer-core + ручная распаковка al2023).
-- Следующие по порядку: И-4 (бот синхронизации), И-5 (галерея), И-10 (ZIP-карты).
+- Следующие по порядку: И-5 (галерея), И-10 (ZIP-карты); открытый нюанс — `vary:"none"` для time-параметров.

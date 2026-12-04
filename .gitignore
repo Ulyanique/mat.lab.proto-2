@@ -21,3 +21,6 @@ coverage/
 
 # визуальные тесты
 screenshots/
+
+# снимок Drive для labs:sync (канон уже в docs/labs)
+exchange/drive-snapshot/

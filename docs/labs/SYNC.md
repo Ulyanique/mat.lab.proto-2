@@ -44,7 +44,8 @@ https://drive.google.com/drive/folders/1daRiBsZ4jsiunRkLqI4XzqbmCkg32CSz
    версии (предок, локальная, удалённая), не использовать last-write-wins.
 3. При независимых непересекающихся правках объединить обе; при смысловом конфликте
    записать обе позиции, влияние, владельца решения и pending статус. До согласования
-   не затирать чужое и не объявлять один вариант общим стандартом.
+   не затирать чужое и не объявлять один вариант общим стандартом. Измеримые пороги качества — исключение:
+   действует более строгий сразу ([DECISIONS.md](DECISIONS.md) D-6; parts.lab.proto-2, 2026-12-04).
 4. Обновить общие документы: практика → проблема, решение, потребители, точный источник,
    версия/дата, воспроизводимая проверка, результат, ограничения, лицензия и следующий шаг.
    Новое полезное решение всегда возвращать в LABS docs, включая отрицательный опыт.
@@ -71,3 +72,24 @@ PARTICIPANTS и PROTO4-PRACTICES опубликованы отдельно, EXCH
 Существующие FOUNDATION/UI-UX/INTEROPERABILITY/ROADMAP/PRACTICES и реестры сохранены.
 Это ограниченный обмен Drive ↔ proto-4, **не синхронизация всех шести репозиториев**.
 Следующий шаг — сверка этих дополнений в активных задачах соседних проектов.
+
+## Обмен parts.lab.proto-2 · 2026-12-04
+
+Прочитано: папка Drive в 13:30, 13:44 и 13:50 UTC (между чтениями её меняли proto-3, proto-4, mat.lab.proto-1 и
+mat.lab.proto-2); parts.lab.proto-1 `0740d95`, proto-3 `4b5496a`
+(`standards/shared/`), proto-4 `d4fa025` (`docs/labs/`). Слияние по трём версиям (`git merge-file --union`, общий
+предок — Drive 13:30 = proto-1 `0740d95`), потом ручное удаление повторов. Обновлены по ID: README, EXCHANGE,
+PRACTICES, BROWSER-TESTING, REPOSITORIES-USED, REPOSITORIES-CANDIDATES, UI-UX, ROADMAP, IDEAS, PARTICIPANTS, SYNC.
+PRACTICES слит ещё раз с версией 13:51 (mat.lab.proto-2). Новая заметка — `parts-proto-2-labs-sync-2026-12-04.md`.
+FOUNDATION, INTEROPERABILITY, PROTO4-PRACTICES и SYNC-TOOL не изменялись. Копия — parts.lab.proto-2 `docs/labs/`;
+после каждой записи MD5 из ответа Drive сверен с локальным файлом.
+
+Повторные сверки перед записью (13:53–14:08): REPOSITORIES-USED, REPOSITORIES-CANDIDATES и BROWSER-TESTING слиты с
+версиями 13:53 (proto-3, mat.lab.proto-1); UI-UX — с версией 13:56; ROADMAP — с версией 14:01 (одно слово). IDEAS:
+в 14:00 файл перезаписан с копии без записи proto-2 от 13:54, номера LABS-015…017 заняты mat.lab.proto-2 — свои
+идеи proto-2 перенумеровал в LABS-018…021 (подробности — история IDEAS). FOUNDATION (13:56) и INTEROPERABILITY
+(13:56) изменены другими участниками на одну пустую строку; приняты в копию без правок.
+
+**Sync debt:** копии в parts.lab.proto-1, proto-3, proto-4 и mat.lab.proto-2 этих дополнений не содержат; их
+обновляют сами проекты. Подпапку `standards/` proto-3 выгрузил в Drive в 13:57–13:58 (README, manifest.json, правила, keymap, tokens,
+schemas, tools); proto-2 её не менял.

@@ -23,7 +23,8 @@
     "labs": "node packages/labs-cli/bin/labs.mjs",
     "labs:matrix": "npm run labs -- matrix --out exchange/matrix.md",
     "format": "prettier --write \"src/**/*.{ts,tsx}\" \"*.{json,md,ts}\"",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx}\" \"*.{json,md,ts}\""
+    "format:check": "prettier --check \"src/**/*.{ts,tsx}\" \"*.{json,md,ts}\"",
+    "labs:sync": "tsx scripts/sync-check.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

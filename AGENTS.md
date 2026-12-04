@@ -143,6 +143,13 @@ puppeteer `page.screenshot({ clip })` по вьюпорту + pixelmatch — п�
   поверх npm-скриптов (с алиасами диалектов) и матрица соответствия `labs.matrix/1`
   по клонам (`packages/labs-cli/`; конфиг `labs.config.json` + gitignored
   `labs.config.local.json`). Снапшот матрицы — `exchange/matrix-*.md`.
+- **Бот синхронизации канона (И-4, LABS-010)**: `npm run labs:sync` — сверка `docs/labs/`
+  с Drive-манифестом (`exchange/drive-snapshot/manifest.json`, gitignored; скачивается
+  коннектором перед запуском по labs.sync/1) и клонами из labs.config. Отчёт
+  `labs.sync-check/1`: match / drift-cosmetic / drift / missing-local / local-only;
+  exit 0/2/1 как у labs.sync-tool proto-4. `-- --fix` выравнивает копию по свежему
+  снимку и пишет receipt `exchange/sync-receipt-*.json`. Ядро —
+  `src/lib/labsync/sync-check.ts` (тесты рядом); `--pr` печатает git/gh команды.
 - Перед значимыми изменениями сверяться с обменными документами: возможно, в родственных
   прото уже есть лучшая реализация, или найденное здесь стоит предложить им.
 

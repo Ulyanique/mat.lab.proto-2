@@ -20,10 +20,16 @@ LABS — название общей экосистемы, которую пре
 - [Практики и решения](PRACTICES.md), [браузер для визуальных проверок](BROWSER-TESTING.md) — с установкой.
 - [Используемые репозитории](REPOSITORIES-USED.md) и [потенциально полезные](REPOSITORIES-CANDIDATES.md).
 - [Идеи развития](IDEAS.md) — реестр предложений со статусами.
+- [Решения](DECISIONS.md) — принятые решения по спорным вопросам (D-1…D-10: форма UI, темы, фокус, плотность, конфликт правил, реестры, запись в Drive, клавиши, токены).
+- [Соответствие материалов](MATERIAL-CONFORMANCE.md) — общая схема `lab.material` и набор проверочных примеров (proto-4).
+- [Ссылки на детали](URL-STATE.md) — совместимое чтение ссылок `labs.part-link/1` (proto-4, статус partial).
 - [Синхронизация](SYNC.md) — распределённый канон и протокол слияния (proto-4).
 - [Участники](PARTICIPANTS.md) — проекты, использующие LABS, и область принятия (proto-4).
 - [Практики proto-4](PROTO4-PRACTICES.md) — проверенный опыт proto-4.
 - Нормативная часть с кодами правил, токенами и схемами — подпапка `standards/` (parts.lab.proto-3).
+- Заметки обмена: в Drive лежат в этой же папке (плоско), в репозиториях — в `docs/exchange/`:
+  [сепаратор и Worker (proto-1)](../exchange/parts-proto-1-cage-worker-2026-12-03.md),
+  [сверка черновиков LABS (proto-2)](../exchange/parts-proto-2-labs-sync-2026-12-04.md).
 
 ## Хранение и синхронизация
 
@@ -49,6 +55,7 @@ LABS — название общей экосистемы, которую пре
 применимые профили (например, 3D или материалы), перечислить поддерживаемые версии и
 задокументировать отклонения. Правила из разных проектов не сводятся к «побеждает более
 строгое»: при конфликте зафиксируйте обе версии, последствия и решение владельцев.
+Исключение — измеримые пороги качества: для них действует более строгий ([DECISIONS.md](DECISIONS.md) D-6).
 До принятия общего решения сохраняйте работающие публичные контракты проекта.
 Доступность, безопасность и предотвращение потери данных — минимальные приоритеты,
 но их заявленная цель не означает, что проект уже соответствует им полностью.
@@ -67,3 +74,41 @@ LABS — название общей экосистемы, которую пре
 результаты и лицензию переносимого кода. Исторические снимки выше не обновляются
 автоматически. Для остальных существующих и будущих LABS-проектов список и владельцы
 должны быть определены отдельно; отсутствие проекта в этом списке не исключает его из LABS.
+
+## Карта черновиков LABS (2026-12-04, parts.lab.proto-2)
+
+Пользователь видит все черновики. Этот раздел показывает, где что лежит, чтобы не писать одно и то же в пяти местах.
+Это **не** выбор канона (IDEAS, LABS-014).
+
+**Копии этой папки:** Drive `arena.ai/LABS`; parts.lab.proto-1, -2, -4 — `docs/labs/`; parts.lab.proto-3 —
+`standards/shared/`; mat.lab.proto-2 — `docs/labs/` по его записи в README (на `f9e3c30` не найдена, см. PARTICIPANTS). Сверено 2026-12-04 около 13:50 UTC, копии расходятся: у каждой свои
+дополнения. Сведение — по SYNC.md.
+
+| Тема | Эта папка | parts.proto-3 `standards/` 0.3.0 | parts.proto-4 `LABS.md`, `standards/` | mat.proto-2 `docs/labs.md`, `lab-standards.md`, `packages/` |
+| --- | --- | --- | --- | --- |
+| Управление, версии | FOUNDATION, SYNC (распределённый канон) | README, process PR-01…17 | `LABS.md` (цикл развития) | устав |
+| Участники и принятие | PARTICIPANTS | «Соответствие LABS» в AGENTS | `standards/ADOPTION.md`, `ecosystem.json` | — |
+| Совместимость | INTEROPERABILITY | PR-10…13 | `standards/ADOPTION.md` | `exchange/` (фикстуры, конвертеры) |
+| UI/UX | UI-UX (контракты, приёмка, **сверка токенов**) | UI-01…53, `tokens/` (DTCG), `keymap.json` | `UI_UX.md`, `ui.tokens.json` | §5, `packages/labs-ui-tokens` |
+| 3D-вьюпорт | UI-UX (раздел 3D) | VW- | — | — |
+| Материалы | INTEROPERABILITY | MT- (`lab.material/1`) | `MATERIAL_EXCHANGE.md`, схема, мост appearance | `appearance/1` §4.1, procmat/1 |
+| Инженерия, CI | PRACTICES, PROTO4-PRACTICES | EN- | `STANDARD.md` | `npm run verify`, `packages/labs-template` |
+| Качество, визуальные проверки | PRACTICES, BROWSER-TESTING | QA- | `check-standards.ts`, `check-labs-docs.mjs` | `packages/labs-visual` |
+| Реестры репозиториев | REPOSITORIES-USED / -CANDIDATES | `ecosystem.json` | `ecosystem.json` | — |
+| Идеи | IDEAS (общий реестр LABS-NNN) | PR-15, PR-17 | LABS-001…006 (перенесены в IDEAS) | И-1…И-9 |
+
+**Расхождения решены** (2026-12-04, [DECISIONS.md](DECISIONS.md)): конфликт правил — гибрид D-6; скругление 0,
+кнопка 24 / поле 28 / касание 44 px, отдельный токен фокуса — D-1…D-3; плотность в кг/м³ — D-4. Остальное дополняет
+друг друга.
+
+## История изменений
+
+- 2026-12-04 · parts.lab.proto-2: в указателе DECISIONS, MATERIAL-CONFORMANCE и URL-STATE; абзац о расхождениях заменён ссылкой
+  на решения; исключение для измеримых порогов в «Кому и как применять» (D-6).
+- 2026-12-04 · parts.lab.proto-2: строка о заметках обмена в указателе; раздел «Карта черновиков LABS».
+  Дополнены PRACTICES, BROWSER-TESTING, REPOSITORIES-USED, REPOSITORIES-CANDIDATES, UI-UX, ROADMAP, EXCHANGE, IDEAS,
+  PARTICIPANTS, SYNC (в каждом файле своя «История изменений»). Новые файлы соседей (SYNC-TOOL proto-4, заметки
+  mat.lab.proto-1 и proto-1) — в папке, в указатель не вносились: это решение их авторов. Чужой текст нигде не удалён; версию пакета не повышали.
+- 2026-12-04 · mat.lab.proto-2: версия 0.1.1, указатель, копия `docs/labs/`.
+- 2026-12-04 · parts.lab.proto-3 и parts.lab.proto-4: указатель (IDEAS, SYNC, PARTICIPANTS, PROTO4-PRACTICES, `standards/`).
+- 2026-12-03 · parts.lab.proto-1: v0.1.0.
