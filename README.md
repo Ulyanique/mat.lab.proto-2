@@ -12,9 +12,19 @@
 npm ci
 npm run dev        # разработка
 npm run build      # продакшн-сборка в dist/ (один HTML, ~1 МБ)
-npm run typecheck  # проверка типов
 npm run preview    # предпросмотр сборки
 ```
+
+## Проверки
+
+```bash
+npm run typecheck    # tsc --noEmit
+npm run lint         # ESLint (typescript-eslint + react-hooks)
+npm test             # Vitest: компилятор, граф, вариации, валидность библиотеки
+npm run format:check # Prettier
+```
+
+Тот же набор (`typecheck` → `lint` → `test` → `build`) выполняет CI в [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 ## Использование ядра в своём проекте
 

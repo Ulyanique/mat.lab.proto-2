@@ -26,7 +26,13 @@ export function Viewport() {
 
   useEffect(() => {
     const canvas = canvasRef.current!;
-    const studio = new Studio(canvas);
+    let studio: Studio;
+    try {
+      studio = new Studio(canvas);
+    } catch (e) {
+      useStore.getState().setUi({ error: "WebGL2 недоступен в этом браузере: " + (e instanceof Error ? e.message : String(e)) });
+      return;
+    }
     studioHolder.current = studio;
     (window as unknown as { __studio?: Studio }).__studio = studio;
     studio.onError = (m) => useStore.getState().setUi({ error: m });

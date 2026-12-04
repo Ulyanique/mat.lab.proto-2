@@ -181,13 +181,20 @@ export const useStore = create<State>((set, get) => {
     },
     importText: (text) => {
       try {
+        if (text.length > 5_000_000) throw new Error("Файл слишком большой (лимит 5 МБ)");
         const data = JSON.parse(text);
         const list: MaterialGraph[] = Array.isArray(data?.materials) ? data.materials : [data];
+        if (list.length > 200) throw new Error(`Слишком много материалов в файле: ${list.length} (лимит 200)`);
         const ok = list.filter((g) => g?.schema === "procmat/1");
         if (!ok.length) throw new Error("Не найден материал схемы procmat/1");
         for (const g of ok) {
           const errs = validateGraph(g);
           if (errs.length) throw new Error(errs[0]);
+        }
+        const seen = new Set<string>();
+        for (const g of ok) {
+          if (seen.has(g.id)) throw new Error(`Дубликат id в файле: ${g.id}`);
+          seen.add(g.id);
         }
         if (ok.length === 1) {
           get().loadMaterial(ok[0]);

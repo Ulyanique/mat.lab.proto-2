@@ -3,7 +3,7 @@ import { compileGraph, graphSignature, type CompiledProgram } from "./compiler";
 import { FRAG_ENCODE, FRAG_POST, VERT_QUAD } from "./glsl";
 import { analyzeOutput, num } from "./graph";
 import { RAMP_MAX } from "./nodes";
-import type { BakedMaps, MaterialGraph, RampStop } from "./types";
+import type { BakedMaps, MaterialGraph } from "./types";
 
 interface ProgramEntry {
   prog: CompiledProgram;
@@ -59,20 +59,33 @@ function createUniforms(prog: CompiledProgram) {
 }
 
 const _c = new THREE.Color();
+const finite = (v: unknown, fallback: number) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+};
 function applyUniforms(prog: CompiledProgram, graph: MaterialGraph, u: Record<string, { value: unknown }>) {
   const byId = new Map(graph.nodes.map((n) => [n.id, n]));
   for (const b of prog.bindings) {
     const n = byId.get(b.nodeId);
     const raw = n?.params?.[b.key] ?? b.fallback;
     const slot = u[b.name];
+    if (!slot) continue;
     switch (b.kind) {
-      case "float": slot.value = Number(raw); break;
-      case "int": slot.value = Math.round(Number(raw)); break;
+      case "float": slot.value = finite(raw, finite(b.fallback, 0)); break;
+      case "int": slot.value = Math.round(finite(raw, finite(b.fallback, 0))); break;
       case "bool": slot.value = raw ? 1 : 0; break;
       case "enum": slot.value = Math.max(0, (b.options ?? []).indexOf(String(raw))); break;
-      case "color": (slot.value as THREE.Color).set(String(raw)); break;
+      case "color": {
+        const hex = typeof raw === "string" && /^#[0-9a-fA-F]{6}$/.test(raw) ? raw : "#808080";
+        (slot.value as THREE.Color).set(hex);
+        break;
+      }
       case "ramp": {
-        const stops = [...(raw as RampStop[])].sort((a, c) => a.p - c.p).slice(0, RAMP_MAX);
+        const list = Array.isArray(raw) ? raw : [];
+        const stops = list
+          .filter((s) => typeof s?.p === "number" && Number.isFinite(s.p) && typeof s?.c === "string" && /^#[0-9a-fA-F]{6}$/.test(s.c))
+          .sort((a, c) => a.p - c.p)
+          .slice(0, RAMP_MAX);
         const arr = slot.value as THREE.Vector4[];
         stops.forEach((s, i) => {
           _c.set(s.c);
