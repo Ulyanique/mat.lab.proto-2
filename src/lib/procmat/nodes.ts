@@ -17,8 +17,8 @@ const of = (name: string, label: string): SocketDef => ({ name, label, type: "f"
 const oc = (name: string, label: string): SocketDef => ({ name, label, type: "c" });
 const ov = (name: string, label: string): SocketDef => ({ name, label, type: "v" });
 
-const S = (n: number) => it("scaleX", "Масштаб X", n, 1, 512);
-const S2 = (n: number) => it("scaleY", "Масштаб Y", n, 1, 512);
+const S = (n: number) => it("scaleX", "Масштаб X", n, 1, 1024);
+const S2 = (n: number) => it("scaleY", "Масштаб Y", n, 1, 1024);
 
 export const CATEGORIES = ["Вход", "Координаты", "Шум", "Паттерн", "Математика", "Цвет", "Фильтр", "Выход"] as const;
 

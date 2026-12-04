@@ -92,13 +92,15 @@ export function NodeEditor() {
     const sock = portEl.dataset.sock!;
     let from: { node: string; out: string } | null = null;
     let toIn: { node: string; sock: string } | null = null;
+    // Отсоединяем только при успешном дропе: отмена перетаскивания не должна терять связь.
+    let draggedFrom: { node: string; sock: string } | null = null;
     if (kind === "out") from = { node: nodeId, out: sock };
     else {
       const link = S.graph.nodes.find((n) => n.id === nodeId)?.in?.[sock];
       const src = link ? S.graph.nodes.find((n) => n.id === parseLink(link)[0]) : undefined;
       if (link && src) {
         from = { node: src.id, out: parseLink(link)[1] ?? NODE_DEFS[src.type].outputs[0].name };
-        S.disconnect(nodeId, sock);
+        draggedFrom = { node: nodeId, sock };
       } else toIn = { node: nodeId, sock };
     }
     const update = (cx: number, cy: number) => {
@@ -126,7 +128,10 @@ export function NodeEditor() {
         const el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest("[data-port]") as HTMLElement | null;
         if (!el) return;
         const k2 = el.dataset.port, n2 = el.dataset.node!, s2 = el.dataset.sock!;
-        if (from && k2 === "in") S.connect(from.node, from.out, n2, s2);
+        if (from && k2 === "in") {
+          if (draggedFrom && !(draggedFrom.node === n2 && draggedFrom.sock === s2)) S.disconnect(draggedFrom.node, draggedFrom.sock);
+          S.connect(from.node, from.out, n2, s2);
+        }
         else if (toIn && k2 === "out") S.connect(n2, s2, toIn.node, toIn.sock);
       },
     );

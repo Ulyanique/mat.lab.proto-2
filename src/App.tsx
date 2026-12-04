@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useStore } from "@/studio/store";
+import { ErrorBoundary } from "@/ui/ErrorBoundary";
 import { Inspector } from "@/ui/Inspector";
 import { Library } from "@/ui/Library";
 import { NodeEditor } from "@/ui/NodeEditor";
@@ -89,17 +90,19 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   return (
-    <div className="flex h-full w-full flex-col">
-      <Header />
-      <div className="flex min-h-0 flex-1">
-        <Library />
-        <main className="flex min-w-0 flex-1 flex-col">
-          <Viewport />
-          <GraphDock />
-        </main>
-        <Inspector />
+    <ErrorBoundary>
+      <div className="flex h-full w-full flex-col">
+        <Header />
+        <div className="flex min-h-0 flex-1">
+          <Library />
+          <main className="flex min-w-0 flex-1 flex-col">
+            <Viewport />
+            <GraphDock />
+          </main>
+          <Inspector />
+        </div>
+        {notice && <div className="mono pointer-events-none fixed bottom-14 left-1/2 -translate-x-1/2 border border-line2 bg-bg1 px-3 py-1.5 text-[11px]">{notice}</div>}
       </div>
-      {notice && <div className="mono pointer-events-none fixed bottom-14 left-1/2 -translate-x-1/2 border border-line2 bg-bg1 px-3 py-1.5 text-[11px]">{notice}</div>}
-    </div>
+    </ErrorBoundary>
   );
 }

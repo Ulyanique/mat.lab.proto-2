@@ -375,6 +375,20 @@ export class Studio {
     this.controls.dispose();
     this.baker.dispose();
     this.slot.dispose();
+    for (const t of this.envs.values()) t.dispose();
+    this.envs.clear();
+    this.pmrem.dispose();
+    this.mesh.geometry.dispose();
+    this.floor.geometry.dispose();
+    (this.floor.material as THREE.Material).dispose();
+    this.planeGeo.dispose();
+    this.viewMat.dispose();
+    this.material.dispose();
+    if (this.thumb) {
+      this.thumb.slot.dispose();
+      this.thumb.mat.dispose();
+      (this.thumb.scene.children[0] as THREE.Mesh | undefined)?.geometry.dispose();
+    }
     this.renderer.dispose();
   }
 }

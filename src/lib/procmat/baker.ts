@@ -215,6 +215,8 @@ export class Baker {
 
   /** Экспорт карт в PNG (8 бит). Большие разрешения рендерятся тайлами по 1024. */
   async exportMaps(graph: MaterialGraph, res: number, ids: ExportMapId[], onProgress?: (p: number, label: string) => void): Promise<Record<string, Blob>> {
+    if (!Number.isInteger(res) || res < 64 || res > 8192) throw new Error(`Некорректное разрешение экспорта: ${res} (нужно целое 64..8192)`);
+    if (res > 1024 && res % 1024 !== 0) throw new Error(`Разрешение экспорта должно делиться на 1024 (получено ${res})`);
     const tile = Math.min(res, 1024);
     const tiled = res > tile;
     const margin = tiled ? 1 : 0;
@@ -272,5 +274,7 @@ export class Baker {
     this.programs.clear();
     this.post.dispose();
     this.encode.dispose();
+    this.quad.geometry.dispose();
+    if (this.quad.material instanceof THREE.Material) this.quad.material.dispose();
   }
 }

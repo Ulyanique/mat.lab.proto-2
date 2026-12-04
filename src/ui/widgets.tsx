@@ -60,25 +60,26 @@ export function ColorInput({ value, onChange }: { value: string; onChange: (v: s
 }
 
 function RampEditor({ label, value, onChange }: { label: string; value: RampStop[]; onChange: (v: RampStop[]) => void }) {
+  // Всегда работаем с отсортированным порядком: градиент, список и индексы совпадают.
   const sorted = [...value].sort((a, b) => a.p - b.p);
   const grad = `linear-gradient(to right, ${sorted.map((s) => `${s.c} ${(s.p * 100).toFixed(1)}%`).join(", ")})`;
-  const set = (i: number, patch: Partial<RampStop>) => onChange(value.map((s, k) => (k === i ? { ...s, ...patch } : s)));
+  const set = (i: number, patch: Partial<RampStop>) => onChange(sorted.map((s, k) => (k === i ? { ...s, ...patch } : s)));
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between">
         <span className="text-dim">{label}</span>
         <button className="ghost" style={{ height: 20 }} disabled={value.length >= 8} onClick={() => {
           const mid = sorted.length > 1 ? (sorted[sorted.length - 2].p + sorted[sorted.length - 1].p) / 2 : 0.5;
-          onChange([...value, { p: mid, c: sorted[sorted.length - 1]?.c ?? "#808080" }]);
+          onChange([...sorted, { p: mid, c: sorted[sorted.length - 1]?.c ?? "#808080" }]);
         }}>+ стоп</button>
       </div>
       <div className="h-3 border border-line2" style={{ background: grad }} />
-      {value.map((s, i) => (
+      {sorted.map((s, i) => (
         <div key={i} className="flex items-center gap-2">
           <input type="range" className="slim" min={0} max={1} step={0.005} value={s.p} onChange={(e) => set(i, { p: +e.target.value })} />
           <NumInput value={s.p} step={0.01} onCommit={(v) => set(i, { p: Math.min(1, Math.max(0, v)) })} />
           <input type="color" value={s.c} onChange={(e) => set(i, { c: e.target.value })} />
-          <button className="ghost" style={{ width: 22, padding: 0, height: 20 }} disabled={value.length <= 2} onClick={() => onChange(value.filter((_, k) => k !== i))}>×</button>
+          <button className="ghost" style={{ width: 22, padding: 0, height: 20 }} disabled={value.length <= 2} onClick={() => onChange(sorted.filter((_, k) => k !== i))}>×</button>
         </div>
       ))}
     </div>
