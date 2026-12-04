@@ -103,6 +103,7 @@ puppeteer `page.screenshot({ clip })` по вьюпорту + pixelmatch — п�
 
 ## 6. Обмен опытом между лабораториями
 
+**Экосистема — LABS** (устав: [`docs/labs.md`](docs/labs.md), стандарт: [`docs/lab-standards.md`](docs/lab-standards.md)).
 Родственные проекты: [mat.lab.proto-1](https://github.com/Ulyanique/mat.lab.proto-1) (matgen, 64 JSON-материала)
 и **parts.lab.proto-1…4** (параметрические детали: крепёж ISO/DIN, подшипники, CSG).
 
@@ -142,5 +143,6 @@ puppeteer `page.screenshot({ clip })` по вьюпорту + pixelmatch — п�
 - Ветка сессии — `arena/0a4cc008-mat-lab-proto-2`; PR открыт на `main`.
 - CI-workflow — только через `.github/workflows-updates/` (см. п.4).
 - Стандарты: ESLint + Prettier + EditorConfig; новый код обязан проходить `typecheck`, `lint`, `test`.
-- Принятая версия общего стандарта: **lab-standards 0.1-draft** (`docs/lab-standards.md`).
+- Принятая версия экосистемы LABS: устав **labs 0.1** (`docs/labs.md`), стандарт **lab-standards 0.1-draft** (`docs/lab-standards.md`).
+- Развитие экосистемы — через roadmap идей в `docs/labs.md` §6: сначала реализация в одном прото, потом фиксация в стандарте и перенос.
 - Каждый заметный вывод/находку агента фиксировать здесь или в `docs/`, а не только в чате.

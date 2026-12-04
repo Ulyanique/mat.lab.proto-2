@@ -601,6 +601,7 @@ const defs: NodeDef[] = [
       co("sheenColor", "Цвет ворса", "#ffffff", "Поверхность"),
       fl("anisotropy", "Анизотропия", 0, 0, 1, 0.01, "none", "Поверхность"),
       fl("anisotropyRotation", "Поворот анизотропии°", 0, 0, 180, 1, "none", "Поверхность"),
+      fl("density", "Плотность (кг/м³)", 0, 0, 25000, 1, "none", "Материал"),
       en("alphaMode", "Режим альфы", ["opaque", "blend", "mask"], "opaque", "Прозрачность"),
       fl("alphaCutoff", "Порог альфы", 0.5, 0, 1, 0.01, "none", "Прозрачность"),
       bo("doubleSided", "Двусторонний", false, "Прозрачность"),
