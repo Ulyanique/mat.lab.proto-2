@@ -468,9 +468,10 @@ export class Studio {
         scene.add(new THREE.Mesh(new THREE.SphereGeometry(0.5, 64, 48), mat));
         const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 10);
         cam.position.set(0, 0, 2.05);
-        const canvas = document.createElement("canvas");
-        canvas.width = canvas.height = size;
-        this.thumb = { slot: this.baker.createSlot(256), scene, cam, mat, ctx: canvas.getContext("2d")!, canvas };
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = size;
+      // бейк 128²: для миниатюры 96 px хватает, а стоимость — в 4 раза ниже
+      this.thumb = { slot: this.baker.createSlot(128), scene, cam, mat, ctx: canvas.getContext("2d")!, canvas };
       }
       const t = this.thumb;
       const env = this.getEnv(this.view.env);

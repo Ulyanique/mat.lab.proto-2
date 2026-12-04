@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { graphSignature } from "@/lib/procmat/compiler";
 import { LIBRARY } from "@/lib/procmat/library";
 import { studioHolder, useStore } from "@/studio/store";
@@ -28,11 +28,43 @@ export function Library() {
       (cat === "Все" || m.category === cat) &&
       (!q || `${m.name} ${m.id} ${(m.tags ?? []).join(" ")}`.toLowerCase().includes(q.toLowerCase())),
   );
+  const scrollRef = useRef<HTMLDivElement>(null);
+  /** id элементов, попадающих в viewport (+240px запас) — они получают приоритет миниатюр */
+  const visibleRef = useRef<Set<string>>(new Set());
 
-  // фоновая генерация миниатюр встроенной библиотеки (кэш в localStorage, по одной на кадр — без джанка)
+  // отслеживание видимых элементов (приоритет генерации миниатюр при холодном старте)
+  useEffect(() => {
+    const root = scrollRef.current;
+    if (!root || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const id = (e.target as HTMLElement).dataset.libraryItem;
+          if (!id) continue;
+          if (e.isIntersecting) visibleRef.current.add(id);
+          else visibleRef.current.delete(id);
+        }
+      },
+      { root, rootMargin: "240px 0px" },
+    );
+    const observeAll = () => {
+      root.querySelectorAll("[data-library-item]").forEach((el) => io.observe(el));
+    };
+    observeAll();
+    const mo = new MutationObserver(observeAll); // список меняется при поиске/фильтре
+    mo.observe(root, { childList: true });
+    return () => {
+      io.disconnect();
+      mo.disconnect();
+    };
+  }, []);
+
+  // фоновая генерация миниатюр встроенной библиотеки: кэш в localStorage, по одной в idle-окне,
+  // приоритет — видимым элементам; пауза при скрытой вкладке (старт не мешает вводу)
   useEffect(() => {
     let dead = false;
-    let raf = 0;
+    let timer: number | null = null;
+    let saved = 0;
     let cache: Record<string, string> = {};
     try {
       cache = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
@@ -43,7 +75,7 @@ export function Library() {
     for (const m of LIBRARY) if (cache[m.id]) init[m.id] = cache[m.id];
     useStore.setState((s) => ({ thumbs: { ...init, ...s.thumbs } }));
     const queue = LIBRARY.filter((m) => !cache[m.id]);
-    let i = 0;
+    if (!queue.length) return;
     const save = () => {
       try {
         localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
@@ -51,30 +83,58 @@ export function Library() {
         /* quota */
       }
     };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (h: number) => void;
+    };
+    const clearTimer = () => {
+      if (timer === null) return;
+      if (w.cancelIdleCallback) w.cancelIdleCallback(timer);
+      else clearTimeout(timer);
+      timer = null;
+    };
+    const schedule = (delay = 0) => {
+      if (dead || timer !== null) return;
+      if (w.requestIdleCallback) timer = w.requestIdleCallback(() => (timer = null, step()), { timeout: 600 + delay });
+      else timer = window.setTimeout(() => (timer = null, step()), 48 + delay);
+    };
     const step = () => {
       if (dead) return;
-      if (i >= queue.length) {
+      const studio = studioHolder.current;
+      if (!studio || document.hidden) {
+        schedule(400);
+        return;
+      }
+      const rest = queue.filter((m) => !cache[m.id]);
+      if (!rest.length) {
         save();
         return;
       }
-      const studio = studioHolder.current;
-      if (!studio) {
-        raf = requestAnimationFrame(step);
-        return;
-      }
-      const m = queue[i++];
+      const vis = rest.filter((m) => visibleRef.current.has(m.id));
+      const m = (vis.length ? vis : rest)[0];
       const url = studio.thumbnail(m, 96);
       if (url) {
         cache[m.id] = url;
         useStore.getState().setThumb(m.id, url);
+        saved++;
+        if (saved % 10 === 0) save();
+      } else {
+        cache[m.id] = ""; // неуспешная попытка не должна крутиться в очереди
       }
-      if (i % 10 === 0) save();
-      raf = requestAnimationFrame(step);
+      schedule();
     };
-    raf = requestAnimationFrame(step);
+    // даём студии смонтироваться и сделать первый бейк, прежде чем начинать фон
+    const warmup = window.setTimeout(() => schedule(), 900);
+    const onVis = () => {
+      if (!document.hidden) schedule(200);
+    };
+    document.addEventListener("visibilitychange", onVis);
     return () => {
       dead = true;
-      cancelAnimationFrame(raf);
+      clearTimeout(warmup);
+      clearTimer();
+      document.removeEventListener("visibilitychange", onVis);
+      save();
     };
   }, []);
 
@@ -133,7 +193,7 @@ export function Library() {
           ))}
         </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
         {list.map((m) => (
           <div
             key={m.id}
