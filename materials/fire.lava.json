@@ -106,8 +106,8 @@
       "id": "n6",
       "type": "math.threshold",
       "params": {
-        "edge": 0.032,
-        "soft": 0.05
+        "edge": 0.042,
+        "soft": 0.055
       },
       "in": {
         "in": "n5"
@@ -245,7 +245,7 @@
       "id": "n17",
       "type": "filter.blur",
       "params": {
-        "radius": 12
+        "radius": 16
       },
       "in": {
         "in": "n7"
@@ -517,7 +517,7 @@
       "type": "math.op",
       "params": {
         "op": "mul",
-        "b": 0.4
+        "b": 0.5
       },
       "in": {
         "a": "n36"
@@ -775,7 +775,7 @@
       "id": "out",
       "type": "output",
       "params": {
-        "emissionStrength": 1.7,
+        "emissionStrength": 2.6,
         "heightScale": 0.03,
         "normalStrength": 1.6,
         "ior": 1.6

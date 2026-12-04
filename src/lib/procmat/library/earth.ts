@@ -52,12 +52,17 @@ interface HotOpts {
 }
 function hot(o: HotOpts): MaterialGraph {
   const g = new GraphBuilder(o.id, o.name, CAT, { tiling: 1, tags: o.tags });
-  const w = g.warp(undefined, 3, 0.1, { octaves: 4, seed: 4 });
+  // Оживление (LABS-022): медленный дрейф корки + пульс жара (узлы времени, freeze-режим)
+  g.add("input.time", {}, {}, "time");
+  const drift = g.add("uv.scroll", { speedX: 0.006, speedY: 0.003 }, { t: "time.t" }, "drift");
+  const w = g.warp(drift, 3, 0.1, { octaves: 4, seed: 4 });
   const ch = g.cell(w, o.scale, o.scale, { jitter: 1, seed: 7 });
   const rid = g.fbm(w, 16, 16, { type: "ridged", octaves: 5, contrast: 1.5, seed: 9 });
   const pulse = g.fbm(w, 5, 5, { octaves: 4, contrast: 1.8, seed: 3 });
+  const flick = g.add("math.wave", { freq: 1.6, phase: 0, shape: "sine", power: 1.3 }, { in: "time.t" }, "flick");
+  const flickN = g.plus(g.mul(flick, 0.25), 0.75);
   const crack = g.inv(g.thr(`${ch}.border`, o.crack, o.soft));
-  const heat = g.op("min", g.mul(crack, g.plus(0.6, g.mul(pulse, 0.7))), 1);
+  const heat = g.op("min", g.mul(g.mul(crack, g.plus(0.6, g.mul(pulse, 0.7))), flickN), 1);
   const ash = g.thr(g.fbm(w, 6, 6, { octaves: 5, contrast: 2, seed: 5 }), 0.58, 0.2);
   const crust = g.mix(
     g.add(

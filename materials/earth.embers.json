@@ -10,6 +10,23 @@
   "tiling": 1,
   "nodes": [
     {
+      "id": "time",
+      "type": "input.time",
+      "params": {},
+      "in": {}
+    },
+    {
+      "id": "drift",
+      "type": "uv.scroll",
+      "params": {
+        "speedX": 0.006,
+        "speedY": 0.003
+      },
+      "in": {
+        "t": "time.t"
+      }
+    },
+    {
       "id": "n1",
       "type": "warp.noise",
       "params": {
@@ -18,7 +35,9 @@
         "octaves": 4,
         "seed": 4
       },
-      "in": {}
+      "in": {
+        "uv": "drift"
+      }
     },
     {
       "id": "n2",
@@ -63,7 +82,42 @@
       }
     },
     {
+      "id": "flick",
+      "type": "math.wave",
+      "params": {
+        "freq": 1.6,
+        "phase": 0,
+        "shape": "sine",
+        "power": 1.3
+      },
+      "in": {
+        "in": "time.t"
+      }
+    },
+    {
       "id": "n5",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.25
+      },
+      "in": {
+        "a": "flick"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "b": 0.75
+      },
+      "in": {
+        "a": "n5"
+      }
+    },
+    {
+      "id": "n7",
       "type": "math.threshold",
       "params": {
         "edge": 0.07,
@@ -74,15 +128,15 @@
       }
     },
     {
-      "id": "n6",
+      "id": "n8",
       "type": "math.invert",
       "params": {},
       "in": {
-        "in": "n5"
+        "in": "n7"
       }
     },
     {
-      "id": "n7",
+      "id": "n9",
       "type": "math.op",
       "params": {
         "op": "mul",
@@ -93,40 +147,51 @@
       }
     },
     {
-      "id": "n8",
+      "id": "n10",
       "type": "math.op",
       "params": {
         "op": "add",
         "a": 0.6
       },
       "in": {
-        "b": "n7"
+        "b": "n9"
       }
     },
     {
-      "id": "n9",
+      "id": "n11",
       "type": "math.op",
       "params": {
         "op": "mul"
       },
       "in": {
-        "a": "n6",
-        "b": "n8"
+        "a": "n8",
+        "b": "n10"
       }
     },
     {
-      "id": "n10",
+      "id": "n12",
+      "type": "math.op",
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "n11",
+        "b": "n6"
+      }
+    },
+    {
+      "id": "n13",
       "type": "math.op",
       "params": {
         "op": "min",
         "b": 1
       },
       "in": {
-        "a": "n9"
+        "a": "n12"
       }
     },
     {
-      "id": "n11",
+      "id": "n14",
       "type": "noise.fbm",
       "params": {
         "scaleX": 6,
@@ -140,18 +205,18 @@
       }
     },
     {
-      "id": "n12",
+      "id": "n15",
       "type": "math.threshold",
       "params": {
         "edge": 0.58,
         "soft": 0.2
       },
       "in": {
-        "in": "n11"
+        "in": "n14"
       }
     },
     {
-      "id": "n13",
+      "id": "n16",
       "type": "math.op",
       "params": {
         "op": "mul",
@@ -162,7 +227,7 @@
       }
     },
     {
-      "id": "n14",
+      "id": "n17",
       "type": "math.op",
       "params": {
         "op": "mul",
@@ -173,14 +238,14 @@
       }
     },
     {
-      "id": "n15",
+      "id": "n18",
       "type": "math.op",
       "params": {
         "op": "add"
       },
       "in": {
-        "a": "n13",
-        "b": "n14"
+        "a": "n16",
+        "b": "n17"
       }
     },
     {
@@ -204,22 +269,22 @@
         "interp": "linear"
       },
       "in": {
-        "in": "n15"
+        "in": "n18"
       }
     },
     {
-      "id": "n16",
+      "id": "n19",
       "type": "math.op",
       "params": {
         "op": "mul",
         "b": 0.45
       },
       "in": {
-        "a": "n12"
+        "a": "n15"
       }
     },
     {
-      "id": "n17",
+      "id": "n20",
       "type": "color.mix",
       "params": {
         "mode": "mix",
@@ -227,11 +292,11 @@
       },
       "in": {
         "a": "crust",
-        "fac": "n16"
+        "fac": "n19"
       }
     },
     {
-      "id": "n18",
+      "id": "n21",
       "type": "math.levels",
       "params": {
         "inHigh": 0.4
@@ -269,44 +334,44 @@
         "interp": "linear"
       },
       "in": {
-        "in": "n10"
+        "in": "n13"
       }
     },
     {
-      "id": "n19",
+      "id": "n22",
       "type": "math.op",
       "params": {
         "op": "mul",
         "b": 0.2
       },
       "in": {
-        "a": "n12"
+        "a": "n15"
       }
     },
     {
-      "id": "n20",
+      "id": "n23",
       "type": "math.op",
       "params": {
         "op": "add",
         "a": 0.7
       },
       "in": {
-        "b": "n19"
+        "b": "n22"
       }
     },
     {
-      "id": "n21",
+      "id": "n24",
       "type": "math.op",
       "params": {
         "op": "mul",
         "b": 0.5
       },
       "in": {
-        "a": "n18"
+        "a": "n21"
       }
     },
     {
-      "id": "n22",
+      "id": "n25",
       "type": "math.op",
       "params": {
         "op": "mul",
@@ -317,58 +382,58 @@
       }
     },
     {
-      "id": "n23",
+      "id": "n26",
       "type": "math.op",
       "params": {
         "op": "add"
       },
       "in": {
-        "a": "n21",
-        "b": "n22"
-      }
-    },
-    {
-      "id": "n24",
-      "type": "math.op",
-      "params": {
-        "op": "mul",
-        "b": 0.3
-      },
-      "in": {
-        "a": "n6"
-      }
-    },
-    {
-      "id": "n25",
-      "type": "math.op",
-      "params": {
-        "op": "sub"
-      },
-      "in": {
-        "a": "n23",
-        "b": "n24"
-      }
-    },
-    {
-      "id": "n26",
-      "type": "math.op",
-      "params": {
-        "op": "mul",
-        "b": 0.5
-      },
-      "in": {
-        "a": "n6"
+        "a": "n24",
+        "b": "n25"
       }
     },
     {
       "id": "n27",
       "type": "math.op",
       "params": {
+        "op": "mul",
+        "b": 0.3
+      },
+      "in": {
+        "a": "n8"
+      }
+    },
+    {
+      "id": "n28",
+      "type": "math.op",
+      "params": {
+        "op": "sub"
+      },
+      "in": {
+        "a": "n26",
+        "b": "n27"
+      }
+    },
+    {
+      "id": "n29",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.5
+      },
+      "in": {
+        "a": "n8"
+      }
+    },
+    {
+      "id": "n30",
+      "type": "math.op",
+      "params": {
         "op": "sub",
         "a": 1
       },
       "in": {
-        "b": "n26"
+        "b": "n29"
       }
     },
     {
@@ -379,11 +444,11 @@
         "emissionStrength": 4
       },
       "in": {
-        "baseColor": "n17",
-        "roughness": "n20",
-        "height": "n25",
+        "baseColor": "n20",
+        "roughness": "n23",
+        "height": "n28",
         "emission": "heat",
-        "ao": "n27"
+        "ao": "n30"
       }
     }
   ]

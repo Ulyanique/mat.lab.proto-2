@@ -3,6 +3,7 @@ import type { MaterialGraph } from "../types";
 
 /**
  * Горящие материалы (LABS-022): анимированная эмиссия поверх статичного procmat/1.
+ * Целевой показ — ACES-тонмаппинг (roll-off бережёт насыщенность ярких ядер).
  *
  * Все узлы детерминированы при фиксированном u_time (freeze-режим, LABS-015),
  * поэтому снапшоты и экспорт карт воспроизводимы. Цвета пламени — эмиссионные
@@ -32,7 +33,7 @@ function lava(): MaterialGraph {
   // Переменная ширина трещин: край вороного сравнивается с шумовым полем
   const widthField = g.mul(g.fbm(drift, 5, 5, { octaves: 3, contrast: 1.2, seed: 17 }), 0.075);
   const dEdge = g.op("sub", `${plates}.edge`, widthField);
-  const cracks = g.inv(g.thr(dEdge, 0.032, 0.05));
+  const cracks = g.inv(g.thr(dEdge, 0.042, 0.055));
 
   // Зоны активности: крупные области тёплые или запечённые
   const zone = g.lv(g.fbm(drift, 2, 2, { octaves: 3, contrast: 1.8, seed: 41 }), { inLow: 0.42, inHigh: 0.78 });
@@ -47,7 +48,7 @@ function lava(): MaterialGraph {
   // Мерцание и подтёк тепла вокруг трещин
   const flick = g.add("math.wave", { freq: 2, phase: 0, shape: "sine", power: 1.4 }, { in: "time.t" }, "flick");
   const flickN = g.plus(g.mul(flick, 0.3), 0.7);
-  const halo = g.add("filter.blur", { radius: 12 }, { in: cracks });
+  const halo = g.add("filter.blur", { radius: 16 }, { in: cracks });
 
   // Бегущие полосы расплава под коркой (свой слой движения — параллакс)
   const streaks = g.fbm(under, 10, 3, { octaves: 3, type: "billow", contrast: 1.4, seed: 53 });
@@ -71,7 +72,7 @@ function lava(): MaterialGraph {
     [0.9, "#ffa41e"],
     [1, "#ffe08a"],
   ]);
-  const emiCore = g.mix(emi, g.color("#ffe9b0", "hotcore"), g.mul(core, 0.4));
+  const emiCore = g.mix(emi, g.color("#ffe9b0", "hotcore"), g.mul(core, 0.5));
 
   // Корка: почти чёрная, с пепельно-серым налётом; в трещинах — обугленная
   const crust = g.fbm(warped, 6, 6, { octaves: 5, type: "ridged", contrast: 1.6, seed: 21 });
@@ -92,7 +93,7 @@ function lava(): MaterialGraph {
       ao: g.minus(1, g.mul(g.op("max", cracks, hairline), 0.55)),
       emission: emiCore,
     },
-    { emissionStrength: 1.7, heightScale: 0.03, normalStrength: 1.6, ior: 1.6 },
+    { emissionStrength: 2.6, heightScale: 0.03, normalStrength: 1.6, ior: 1.6 },
   );
 }
 const lavaM = lava();

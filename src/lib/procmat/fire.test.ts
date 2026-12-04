@@ -70,4 +70,13 @@ describe("procmat: горящие материалы (LABS-022)", () => {
   it("материалы огня входят в библиотеку и снапшот", () => {
     for (const m of fire) expect(LIBRARY.some((x) => x.id === m.id), m.id).toBe(true);
   });
+
+  it("старые горячие материалы (лавa, угли) тоже анимированы", () => {
+    for (const id of ["earth.lava", "earth.embers"]) {
+      const m = LIBRARY.find((x) => x.id === id);
+      expect(m, id).toBeDefined();
+      expect(graphUsesTime(m!), id).toBe(true);
+      expect(validateGraph(m!)).toEqual([]);
+    }
+  });
 });
