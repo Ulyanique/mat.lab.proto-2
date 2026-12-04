@@ -176,8 +176,17 @@ async function main() {
       }, label);
 
     if (await clickByName("текущий поток")) {
-      await setDarkBackground();
-      await new Promise((r) => setTimeout(r, 2000));
+      // ACES для огня: теплый roll-off вместо выбеливания (урок сравнения с earth.lava)
+      await page.evaluate(() => {
+        const selects = [...document.querySelectorAll("select")];
+        const bg = selects.find((s) => [...s.options].some((o) => o.value === "dark"));
+        if (bg) {
+          bg.value = "dark";
+          bg.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        window.__store.getState().setView({ tone: "aces", res: 2048 });
+      });
+      await new Promise((r) => setTimeout(r, 3000));
       const fireState = await page.evaluate(() => ({
         frozenTime: window.__studio ? window.__studio.time : null,
         header: document.body.innerText.slice(0, 120),
