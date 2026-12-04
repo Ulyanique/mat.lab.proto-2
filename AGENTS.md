@@ -129,6 +129,10 @@ puppeteer `page.screenshot({ clip })` по вьюпорту + pixelmatch — п�
   `npm run convert:parts` (20 покрытий parts-2 → пресеты). Фикстуры в `exchange/`,
   охраняются тестами. Пакеты-референсы экосистемы — `packages/` (И-1), шаблон новой
   лаборатории — `packages/labs-template/` (И-2).
+- **labs-cli (И-3)**: `npm run labs -- list|run|matrix` — единые команды экосистемы
+  поверх npm-скриптов (с алиасами диалектов) и матрица соответствия `labs.matrix/1`
+  по клонам (`packages/labs-cli/`; конфиг `labs.config.json` + gitignored
+  `labs.config.local.json`). Снапшот матрицы — `exchange/matrix-*.md`.
 - Перед значимыми изменениями сверяться с обменными документами: возможно, в родственных
   прото уже есть лучшая реализация, или найденное здесь стоит предложить им.
 
@@ -155,7 +159,8 @@ puppeteer `page.screenshot({ clip })` по вьюпорту + pixelmatch — п�
 - Язык ответов, комментариев и документации — **русский** (как в исходном запросе пользователя).
 - Ветка сессии — `arena/0a4cc008-mat-lab-proto-2`; PR открыт на `main`.
 - CI-workflow — только через `.github/workflows-updates/` (см. п.4).
-- Стандарты: ESLint + Prettier + EditorConfig; новый код обязан проходить `typecheck`, `lint`, `test`.
+- Стандарты: ESLint + Prettier + EditorConfig; новый код обязан проходить `npm run verify`
+  (typecheck + lint + test + production-build; tsconfig покрывает `src` и `packages/`, кроме labs-template).
 - Принятая версия экосистемы LABS: устав **labs 0.1** (`docs/labs.md`), стандарт **lab-standards 0.1-draft** (`docs/lab-standards.md`).
 - Развитие экосистемы — через roadmap идей в `docs/labs.md` §6: сначала реализация в одном прото, потом фиксация в стандарте и перенос.
 - Каждый заметный вывод/находку агента фиксировать здесь или в `docs/`, а не только в чате.

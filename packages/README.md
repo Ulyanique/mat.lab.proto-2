@@ -3,13 +3,14 @@
 Копируемые общие модули (пока без npm-скоупа `@labs/*` — И-6). Источник истины — эталон
 (mat.lab.proto-2); при изменении стандарта обновляются во всех лабораториях.
 
-| Модуль            | Содержимое                                                          | Стандарт |
-| ----------------- | ------------------------------------------------------------------- | -------- |
-| `labs-rng/`       | mulberry32, tri, gauss, pick, randomSeed (seed 0…9999)              | §3       |
-| `labs-ui-tokens/` | tokens.css: токены, шрифты, базовые элементы                        | §5       |
-| `labs-visual/`    | visual-check.mjs: headless Chromium + SwiftShader WebGL2            | §8       |
-| `labs-export/`    | download / fileBase / mapName                                       | §6       |
-| `labs-template/`  | скелет новой лаборатории (И-2): стек, каркас UI, CI, чек-лист входа | весь     |
+| Модуль            | Содержимое                                                                                                | Стандарт   |
+| ----------------- | --------------------------------------------------------------------------------------------------------- | ---------- |
+| `labs-rng/`       | mulberry32, tri, gauss, pick, randomSeed (seed 0…9999)                                                    | §3         |
+| `labs-ui-tokens/` | tokens.css: токены, шрифты, базовые элементы                                                              | §5         |
+| `labs-visual/`    | visual-check.mjs: headless Chromium + SwiftShader WebGL2                                                  | §8         |
+| `labs-export/`    | download / fileBase / mapName                                                                             | §6         |
+| `labs-template/`  | скелет новой лаборатории (И-2): стек, каркас UI, CI, чек-лист входа                                       | весь       |
+| `labs-cli/`       | единые команды (verify/dev/build/test/visual/export:library) + матрица соответствия `labs.matrix/1` (И-3) | §6 roadmap |
 
 Правило: модуль самодостаточен (нет импортов из src/ эталона), тестируется
 (кроме css/шаблона), README с инструкцией копирования.
