@@ -1,0 +1,239 @@
+{
+  "schema": "procmat/1",
+  "id": "synth.cardboard",
+  "name": "Картон",
+  "category": "Ткани, кожа, пластик",
+  "tags": [
+    "paper"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 6,
+        "scaleY": 160,
+        "octaves": 4,
+        "contrast": 1.7,
+        "seed": 3
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 160,
+        "scaleY": 6,
+        "octaves": 4,
+        "contrast": 1.7,
+        "seed": 4
+      },
+      "in": {}
+    },
+    {
+      "id": "n3",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.5
+      },
+      "in": {
+        "a": "n1"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.5
+      },
+      "in": {
+        "a": "n2"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n3",
+        "b": "n4"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "gradient.linear",
+      "params": {
+        "axis": "x",
+        "mode": "sine",
+        "freq": 36
+      },
+      "in": {}
+    },
+    {
+      "id": "n7",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 4,
+        "scaleY": 4,
+        "octaves": 5,
+        "contrast": 1.6,
+        "seed": 5
+      },
+      "in": {}
+    },
+    {
+      "id": "paper",
+      "type": "input.color",
+      "params": {
+        "color": "#b78d5b"
+      },
+      "in": {}
+    },
+    {
+      "id": "n8",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#a08060"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n5"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.8
+      },
+      "in": {
+        "a": "paper",
+        "b": "n8"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#c0b0a0"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n7"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.5
+      },
+      "in": {
+        "a": "n9",
+        "b": "n10"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.88,
+        "outHigh": 1
+      },
+      "in": {
+        "in": "n5"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.25
+      },
+      "in": {
+        "a": "n6"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.15
+      },
+      "in": {
+        "a": "n5"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n13",
+        "b": "n14"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.8,
+        "outHigh": 1
+      },
+      "in": {
+        "in": "n6"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.008
+      },
+      "in": {
+        "baseColor": "n11",
+        "roughness": "n12",
+        "height": "n15",
+        "ao": "n16"
+      }
+    }
+  ],
+  "variants": [
+    {
+      "name": "Белая бумага",
+      "set": {
+        "paper.color": "#f1eee8"
+      }
+    }
+  ]
+}

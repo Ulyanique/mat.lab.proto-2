@@ -1,0 +1,271 @@
+{
+  "schema": "procmat/1",
+  "id": "earth.cracked",
+  "name": "Растрескавшаяся земля",
+  "category": "Земля и топливо",
+  "tags": [
+    "ground",
+    "dry"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "warp.noise",
+      "params": {
+        "scale": 4,
+        "amount": 0.025,
+        "octaves": 4,
+        "seed": 2
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.cellular",
+      "params": {
+        "scaleX": 5,
+        "scaleY": 5,
+        "jitter": 0.9,
+        "seed": 4
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.035,
+        "soft": 0.03
+      },
+      "in": {
+        "in": "n2.border"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "math.invert",
+      "params": {},
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 18,
+        "scaleY": 18,
+        "octaves": 5,
+        "contrast": 1.8,
+        "seed": 5
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "noise.grain",
+      "params": {
+        "scale": 1024,
+        "smooth": true,
+        "seed": 7
+      },
+      "in": {}
+    },
+    {
+      "id": "n7",
+      "type": "math.levels",
+      "params": {
+        "inHigh": 0.5,
+        "gamma": 0.6
+      },
+      "in": {
+        "in": "n2.border"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#a58a66"
+          },
+          {
+            "p": 0.5,
+            "c": "#b99d78"
+          },
+          {
+            "p": 1,
+            "c": "#c9ae88"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n2.id"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#8a7a68"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n5"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.75
+      },
+      "in": {
+        "a": "n8",
+        "b": "n9"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.92
+      },
+      "in": {
+        "a": "n4"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "b": "#251a10"
+      },
+      "in": {
+        "a": "n10",
+        "fac": "n11"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.88,
+        "outHigh": 1
+      },
+      "in": {
+        "in": "n6"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.5
+      },
+      "in": {
+        "a": "n7"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.12
+      },
+      "in": {
+        "a": "n5"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n14",
+        "b": "n15"
+      }
+    },
+    {
+      "id": "n17",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.1
+      },
+      "in": {
+        "a": "n4"
+      }
+    },
+    {
+      "id": "n18",
+      "type": "math.op",
+      "params": {
+        "op": "sub"
+      },
+      "in": {
+        "a": "n16",
+        "b": "n17"
+      }
+    },
+    {
+      "id": "n19",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.85
+      },
+      "in": {
+        "a": "n4"
+      }
+    },
+    {
+      "id": "n20",
+      "type": "math.op",
+      "params": {
+        "op": "sub",
+        "a": 1
+      },
+      "in": {
+        "b": "n19"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.06
+      },
+      "in": {
+        "baseColor": "n12",
+        "roughness": "n13",
+        "height": "n18",
+        "ao": "n20"
+      }
+    }
+  ]
+}

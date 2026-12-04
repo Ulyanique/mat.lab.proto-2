@@ -1,0 +1,185 @@
+{
+  "schema": "procmat/1",
+  "id": "fabric.velvet",
+  "name": "Бархат",
+  "category": "Ткани, кожа, пластик",
+  "tags": [
+    "fabric",
+    "textile"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 80,
+        "scaleY": 80,
+        "octaves": 3,
+        "contrast": 1.8,
+        "seed": 3
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 4,
+        "scaleY": 4,
+        "octaves": 5,
+        "contrast": 1.6,
+        "seed": 4
+      },
+      "in": {}
+    },
+    {
+      "id": "n3",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.6
+      },
+      "in": {
+        "a": "n2"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.4
+      },
+      "in": {
+        "a": "n1"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n3",
+        "b": "n4"
+      }
+    },
+    {
+      "id": "velvet",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#4a0a16"
+          },
+          {
+            "p": 1,
+            "c": "#7c1424"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n5"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.8,
+        "outHigh": 1
+      },
+      "in": {
+        "in": "n1"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.3
+      },
+      "in": {
+        "a": "n1"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.4
+      },
+      "in": {
+        "b": "n7"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.006,
+        "sheen": 1,
+        "sheenColor": "#ff8a9a",
+        "sheenRoughness": 0.3
+      },
+      "in": {
+        "baseColor": "velvet",
+        "roughness": "n6",
+        "height": "n8"
+      }
+    }
+  ],
+  "variants": [
+    {
+      "name": "Синий бархат",
+      "set": {
+        "velvet.ramp": [
+          {
+            "p": 0,
+            "c": "#081a4a"
+          },
+          {
+            "p": 1,
+            "c": "#1a3a8c"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Изумрудный бархат",
+      "set": {
+        "velvet.ramp": [
+          {
+            "p": 0,
+            "c": "#05301c"
+          },
+          {
+            "p": 1,
+            "c": "#0e6a3e"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Чёрный бархат",
+      "set": {
+        "velvet.ramp": [
+          {
+            "p": 0,
+            "c": "#050506"
+          },
+          {
+            "p": 1,
+            "c": "#16161a"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,390 @@
+{
+  "schema": "procmat/1",
+  "id": "earth.embers",
+  "name": "Раскалённый уголь",
+  "category": "Земля и топливо",
+  "tags": [
+    "fire",
+    "emissive"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "warp.noise",
+      "params": {
+        "scale": 3,
+        "amount": 0.1,
+        "octaves": 4,
+        "seed": 4
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.cellular",
+      "params": {
+        "scaleX": 6,
+        "scaleY": 6,
+        "jitter": 1,
+        "seed": 7
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 16,
+        "scaleY": 16,
+        "type": "ridged",
+        "octaves": 5,
+        "contrast": 1.5,
+        "seed": 9
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 5,
+        "scaleY": 5,
+        "octaves": 4,
+        "contrast": 1.8,
+        "seed": 3
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.07,
+        "soft": 0.06
+      },
+      "in": {
+        "in": "n2.border"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.invert",
+      "params": {},
+      "in": {
+        "in": "n5"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.7
+      },
+      "in": {
+        "a": "n4"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.6
+      },
+      "in": {
+        "b": "n7"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "math.op",
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "n6",
+        "b": "n8"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "math.op",
+      "params": {
+        "op": "min",
+        "b": 1
+      },
+      "in": {
+        "a": "n9"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 6,
+        "scaleY": 6,
+        "octaves": 5,
+        "contrast": 2,
+        "seed": 5
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.58,
+        "soft": 0.2
+      },
+      "in": {
+        "in": "n11"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.7
+      },
+      "in": {
+        "a": "n3"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.3
+      },
+      "in": {
+        "a": "n2.id"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n13",
+        "b": "n14"
+      }
+    },
+    {
+      "id": "crust",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#070707"
+          },
+          {
+            "p": 0.5,
+            "c": "#161515"
+          },
+          {
+            "p": 1,
+            "c": "#2b2928"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n15"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.45
+      },
+      "in": {
+        "a": "n12"
+      }
+    },
+    {
+      "id": "n17",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "b": "#6b6865"
+      },
+      "in": {
+        "a": "crust",
+        "fac": "n16"
+      }
+    },
+    {
+      "id": "n18",
+      "type": "math.levels",
+      "params": {
+        "inHigh": 0.4
+      },
+      "in": {
+        "in": "n2.border"
+      }
+    },
+    {
+      "id": "heat",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#000000"
+          },
+          {
+            "p": 0.25,
+            "c": "#4a0800"
+          },
+          {
+            "p": 0.55,
+            "c": "#d02800"
+          },
+          {
+            "p": 0.8,
+            "c": "#ff8a10"
+          },
+          {
+            "p": 1,
+            "c": "#ffe090"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n10"
+      }
+    },
+    {
+      "id": "n19",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.2
+      },
+      "in": {
+        "a": "n12"
+      }
+    },
+    {
+      "id": "n20",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.7
+      },
+      "in": {
+        "b": "n19"
+      }
+    },
+    {
+      "id": "n21",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.5
+      },
+      "in": {
+        "a": "n18"
+      }
+    },
+    {
+      "id": "n22",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.3
+      },
+      "in": {
+        "a": "n3"
+      }
+    },
+    {
+      "id": "n23",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n21",
+        "b": "n22"
+      }
+    },
+    {
+      "id": "n24",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.3
+      },
+      "in": {
+        "a": "n6"
+      }
+    },
+    {
+      "id": "n25",
+      "type": "math.op",
+      "params": {
+        "op": "sub"
+      },
+      "in": {
+        "a": "n23",
+        "b": "n24"
+      }
+    },
+    {
+      "id": "n26",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.5
+      },
+      "in": {
+        "a": "n6"
+      }
+    },
+    {
+      "id": "n27",
+      "type": "math.op",
+      "params": {
+        "op": "sub",
+        "a": 1
+      },
+      "in": {
+        "b": "n26"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.04,
+        "emissionStrength": 4
+      },
+      "in": {
+        "baseColor": "n17",
+        "roughness": "n20",
+        "height": "n25",
+        "emission": "heat",
+        "ao": "n27"
+      }
+    }
+  ]
+}

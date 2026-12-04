@@ -32,7 +32,8 @@ npm run visual       # визуальный smoke-тест в headless Chromium 
 
 - **Код**: TypeScript strict, ESLint + Prettier + EditorConfig, иммутабельные операции графа, слои `lib` (без React) / `studio` / `ui` не смешиваются.
 - **Тесты**: Vitest покрывает ядро (`compiler`, `graph`, `variation`) и валидность всех материалов библиотеки; визуальный smoke-тест — `scripts/visual-check.mjs` на портативном Chromium [@sparticuz/chromium](https://github.com/Sparticuz/chromium) (WebGL2 через SwiftShader, системные библиотеки в комплекте).
-- **Документация**: этот README + [`src/lib/procmat/README.md`](src/lib/procmat/README.md) + [`AGENTS.md`](AGENTS.md) (заметки для агентов и грабли) + [`docs/proto-1-exchange.md`](docs/proto-1-exchange.md) (обмен опытом с параллельным проектом).
+- **Документация**: этот README + [`src/lib/procmat/README.md`](src/lib/procmat/README.md) + [`AGENTS.md`](AGENTS.md) (заметки для агентов и грабли) + [`docs/lab-standards.md`](docs/lab-standards.md) (общий стандарт лабораторий) + [`docs/proto-1-exchange.md`](docs/proto-1-exchange.md) и [`docs/parts-lab-exchange.md`](docs/parts-lab-exchange.md) (обмен опытом с mat.lab.proto-1 и parts.lab.proto-1…4).
+- **Обмен материалами**: `npm run export:library` генерирует `materials/*.json` + `index.json` — снапшот библиотеки (схема `procmat/1`) для других лабораторий.
 
 ## Использование ядра в своём проекте
 

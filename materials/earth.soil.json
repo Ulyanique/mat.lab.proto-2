@@ -1,0 +1,229 @@
+{
+  "schema": "procmat/1",
+  "id": "earth.soil",
+  "name": "Земля",
+  "category": "Земля и топливо",
+  "tags": [
+    "ground",
+    "dirt"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "warp.noise",
+      "params": {
+        "scale": 3,
+        "amount": 0.03,
+        "octaves": 3,
+        "seed": 2
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 8,
+        "scaleY": 8,
+        "octaves": 7,
+        "contrast": 1.7,
+        "seed": 3
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "noise.grain",
+      "params": {
+        "scale": 1024,
+        "seed": 5
+      },
+      "in": {}
+    },
+    {
+      "id": "n4",
+      "type": "noise.spots",
+      "params": {
+        "scaleX": 22,
+        "scaleY": 22,
+        "density": 0.3,
+        "rmin": 0.05,
+        "rmax": 0.2,
+        "soft": 0.2,
+        "seed": 6
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#2b1d12"
+          },
+          {
+            "p": 0.5,
+            "c": "#4a3320"
+          },
+          {
+            "p": 1,
+            "c": "#6e4f33"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.8
+      },
+      "in": {
+        "a": "n4.mask"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "b": "#807264"
+      },
+      "in": {
+        "a": "n5",
+        "fac": "n6"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#9a9a9a"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.6
+      },
+      "in": {
+        "a": "n7",
+        "b": "n8"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.9,
+        "outHigh": 1
+      },
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.5
+      },
+      "in": {
+        "a": "n2"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.3
+      },
+      "in": {
+        "a": "n4.dome"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n11",
+        "b": "n12"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.invert",
+      "params": {},
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.35
+      },
+      "in": {
+        "a": "n14"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.op",
+      "params": {
+        "op": "sub",
+        "a": 1
+      },
+      "in": {
+        "b": "n15"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.04
+      },
+      "in": {
+        "baseColor": "n9",
+        "roughness": "n10",
+        "height": "n13",
+        "ao": "n16"
+      }
+    }
+  ]
+}

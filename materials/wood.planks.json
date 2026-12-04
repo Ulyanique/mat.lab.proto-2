@@ -1,0 +1,503 @@
+{
+  "schema": "procmat/1",
+  "id": "wood.planks",
+  "name": "Паркетная доска",
+  "category": "Дерево",
+  "tags": [
+    "wood"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "planks",
+      "type": "pattern.bricks",
+      "params": {
+        "cols": 4,
+        "rows": 2,
+        "offset": 0.5,
+        "mortar": 0.004,
+        "bevel": 0.004,
+        "seed": 3
+      },
+      "in": {}
+    },
+    {
+      "id": "n1",
+      "type": "uv.shift",
+      "params": {
+        "strength": 1.7
+      },
+      "in": {
+        "amount": "planks.id"
+      }
+    },
+    {
+      "id": "n2",
+      "type": "warp.noise",
+      "params": {
+        "scale": 2,
+        "amount": 0.012,
+        "octaves": 3,
+        "seed": 3
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "wood",
+      "type": "pattern.wood",
+      "params": {
+        "rings": 12,
+        "warp": 1.2,
+        "bow": 3,
+        "shape": 2.2,
+        "seed": 17
+      },
+      "in": {
+        "uv": "n2"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 5,
+        "scaleY": 220,
+        "octaves": 3,
+        "gain": 0.62,
+        "contrast": 1.8,
+        "seed": 11
+      },
+      "in": {
+        "uv": "n2"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 18,
+        "scaleY": 600,
+        "octaves": 2,
+        "gain": 0.5,
+        "contrast": 2,
+        "seed": 12
+      },
+      "in": {
+        "uv": "n2"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 120,
+        "scaleY": 28,
+        "octaves": 2,
+        "gain": 0.5,
+        "contrast": 2.4,
+        "seed": 21
+      },
+      "in": {
+        "uv": "n2"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.93,
+        "soft": 0.05
+      },
+      "in": {
+        "in": "n5"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.invert",
+      "params": {},
+      "in": {
+        "in": "wood.ring"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.op",
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "n6",
+        "b": "n7"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.4
+      },
+      "in": {
+        "a": "n8"
+      }
+    },
+    {
+      "id": "cRing",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#cfa670"
+          },
+          {
+            "p": 0.6,
+            "c": "#b98b52"
+          },
+          {
+            "p": 0.9,
+            "c": "#80592f"
+          },
+          {
+            "p": 1,
+            "c": "#6b4626"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "wood.ring"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#d9d2c8"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "wood.id"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.9
+      },
+      "in": {
+        "a": "cRing",
+        "b": "n11"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#9f978d"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.6
+      },
+      "in": {
+        "a": "n12",
+        "b": "n13"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "b": "#2a190c"
+      },
+      "in": {
+        "a": "n14",
+        "fac": "n9"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.42,
+        "outHigh": 0.66
+      },
+      "in": {
+        "in": "n4"
+      }
+    },
+    {
+      "id": "n17",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.2
+      },
+      "in": {
+        "a": "n8"
+      }
+    },
+    {
+      "id": "n18",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n16",
+        "b": "n17"
+      }
+    },
+    {
+      "id": "n19",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.15
+      },
+      "in": {
+        "a": "wood.ring"
+      }
+    },
+    {
+      "id": "n20",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.1
+      },
+      "in": {
+        "a": "n3"
+      }
+    },
+    {
+      "id": "n21",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n19",
+        "b": "n20"
+      }
+    },
+    {
+      "id": "n22",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.35
+      },
+      "in": {
+        "a": "n8"
+      }
+    },
+    {
+      "id": "n23",
+      "type": "math.op",
+      "params": {
+        "op": "sub"
+      },
+      "in": {
+        "a": "n21",
+        "b": "n22"
+      }
+    },
+    {
+      "id": "n24",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "b": 0.55
+      },
+      "in": {
+        "a": "n23"
+      }
+    },
+    {
+      "id": "n25",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.5
+      },
+      "in": {
+        "a": "n8"
+      }
+    },
+    {
+      "id": "n26",
+      "type": "math.op",
+      "params": {
+        "op": "sub",
+        "a": 1
+      },
+      "in": {
+        "b": "n25"
+      }
+    },
+    {
+      "id": "n27",
+      "type": "math.invert",
+      "params": {},
+      "in": {
+        "in": "planks.mask"
+      }
+    },
+    {
+      "id": "n28",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.85
+      },
+      "in": {
+        "a": "n27"
+      }
+    },
+    {
+      "id": "n29",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "b": "#2b1c10"
+      },
+      "in": {
+        "a": "n15",
+        "fac": "n28"
+      }
+    },
+    {
+      "id": "n30",
+      "type": "math.op",
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "n24",
+        "b": "planks.height"
+      }
+    },
+    {
+      "id": "n31",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "clamp": true,
+        "b": 0
+      },
+      "in": {
+        "a": "planks.height"
+      }
+    },
+    {
+      "id": "n32",
+      "type": "math.op",
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "n26",
+        "b": "n31"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.012,
+        "clearcoat": 0.35,
+        "clearcoatRoughness": 0.25,
+        "ior": 1.45,
+        "specularIntensity": 0.8
+      },
+      "in": {
+        "baseColor": "n29",
+        "roughness": "n18",
+        "height": "n30",
+        "ao": "n32"
+      }
+    }
+  ],
+  "variants": [
+    {
+      "name": "Морёная доска",
+      "set": {
+        "cRing.ramp": [
+          {
+            "p": 0,
+            "c": "#7a5c40"
+          },
+          {
+            "p": 0.6,
+            "c": "#624830"
+          },
+          {
+            "p": 0.9,
+            "c": "#3c2b1c"
+          },
+          {
+            "p": 1,
+            "c": "#2f2216"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Светлая доска",
+      "set": {
+        "cRing.ramp": [
+          {
+            "p": 0,
+            "c": "#e6cfa2"
+          },
+          {
+            "p": 0.6,
+            "c": "#d6b784"
+          },
+          {
+            "p": 0.9,
+            "c": "#ad8650"
+          },
+          {
+            "p": 1,
+            "c": "#97703c"
+          }
+        ]
+      }
+    }
+  ]
+}

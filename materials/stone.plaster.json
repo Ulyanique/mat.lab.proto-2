@@ -1,0 +1,145 @@
+{
+  "schema": "procmat/1",
+  "id": "stone.plaster",
+  "name": "Штукатурка",
+  "category": "Камень и строительные",
+  "tags": [
+    "wall",
+    "construction"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 5,
+        "scaleY": 5,
+        "octaves": 6,
+        "contrast": 1.6,
+        "seed": 3
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 60,
+        "scaleY": 60,
+        "octaves": 3,
+        "contrast": 1.8,
+        "seed": 4
+      },
+      "in": {}
+    },
+    {
+      "id": "n3",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#cfc8ba"
+          },
+          {
+            "p": 1,
+            "c": "#e6e0d3"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n1"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#d4d4d4"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.6
+      },
+      "in": {
+        "a": "n3",
+        "b": "n4"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.9,
+        "outHigh": 1
+      },
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.4
+      },
+      "in": {
+        "a": "n1"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.15
+      },
+      "in": {
+        "a": "n2"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n7",
+        "b": "n8"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.015
+      },
+      "in": {
+        "baseColor": "n5",
+        "roughness": "n6",
+        "height": "n9"
+      }
+    }
+  ]
+}

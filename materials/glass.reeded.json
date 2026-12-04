@@ -1,0 +1,75 @@
+{
+  "schema": "procmat/1",
+  "id": "glass.reeded",
+  "name": "Рифлёное стекло",
+  "category": "Стекло и жидкости",
+  "tags": [
+    "glass"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "warp.noise",
+      "params": {
+        "scale": 3,
+        "amount": 0.002,
+        "octaves": 2,
+        "seed": 3
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "gradient.linear",
+      "params": {
+        "axis": "x",
+        "mode": "sine",
+        "freq": 20
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 4,
+        "scaleY": 4,
+        "octaves": 4,
+        "contrast": 1.6,
+        "seed": 2
+      },
+      "in": {}
+    },
+    {
+      "id": "n4",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.03,
+        "outHigh": 0.12
+      },
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "ior": 1.52,
+        "attenuationColor": "#e8fbf2",
+        "attenuationDistance": 3,
+        "heightScale": 0.07,
+        "baseColor": "#ffffff",
+        "transmission": 1,
+        "thickness": 0.9
+      },
+      "in": {
+        "roughness": "n4",
+        "height": "n2"
+      }
+    }
+  ]
+}

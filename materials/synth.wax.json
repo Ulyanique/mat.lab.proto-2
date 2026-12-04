@@ -1,0 +1,100 @@
+{
+  "schema": "procmat/1",
+  "id": "synth.wax",
+  "name": "Воск (парафин)",
+  "category": "Ткани, кожа, пластик",
+  "tags": [
+    "wax",
+    "translucent"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 3,
+        "scaleY": 3,
+        "octaves": 4,
+        "contrast": 1.5,
+        "seed": 2
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.4
+      },
+      "in": {
+        "a": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "a": "#f4ead0",
+        "b": "#ffffff"
+      },
+      "in": {
+        "fac": "n2"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.32,
+        "outHigh": 0.5
+      },
+      "in": {
+        "in": "n1"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.3
+      },
+      "in": {
+        "a": "n1"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.5
+      },
+      "in": {
+        "b": "n5"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "ior": 1.45,
+        "attenuationColor": "#ecd9a0",
+        "attenuationDistance": 0.14,
+        "heightScale": 0.006,
+        "transmission": 0.6,
+        "thickness": 0.6,
+        "clearcoat": 0.3,
+        "clearcoatRoughness": 0.3
+      },
+      "in": {
+        "baseColor": "n3",
+        "roughness": "n4",
+        "height": "n6"
+      }
+    }
+  ]
+}

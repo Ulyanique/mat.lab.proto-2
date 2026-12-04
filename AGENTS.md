@@ -101,14 +101,29 @@ puppeteer `page.screenshot({ clip })` по вьюпорту + pixelmatch — п�
 
 ---
 
-## 6. Обмен опытом с proto-1
+## 6. Обмен опытом между лабораториями
 
-Сравнение зафиксировано в `docs/proto-1-exchange.md`. Кратко:
+Родственные проекты: [mat.lab.proto-1](https://github.com/Ulyanique/mat.lab.proto-1) (matgen, 64 JSON-материала)
+и **parts.lab.proto-1…4** (параметрические детали: крепёж ISO/DIN, подшипники, CSG).
+
+Общие правила:
+
+- **Общий стандарт** всех лабораторий — [`docs/lab-standards.md`](docs/lab-standards.md):
+  стек, слои, контракты данных (`appearance/1`, `procmat/1`), UI/UX-токены, тесты, экспорт.
+  Изменения стандарта — через PR + повышение версии, файл копируется во все репозитории.
+- Обменные документы: [`docs/proto-1-exchange.md`](docs/proto-1-exchange.md) (matgen ↔ procmat),
+  [`docs/parts-lab-exchange.md`](docs/parts-lab-exchange.md) (parts.lab ↔ mat.lab, обмен материалами).
+- **Снапшот библиотеки для обмена**: `npm run export:library` → `materials/*.json` + `index.json`
+  (генерируется, не редактировать руками).
+- Перед значимыми изменениями сверяться с обменными документами: возможно, в родственных
+  прото уже есть лучшая реализация, или найденное здесь стоит предложить им.
+
+Сравнение с proto-1 зафиксировано в `docs/proto-1-exchange.md`. Кратко:
 
 **Взять из proto-1 сюда:**
 
 - `vary`-коэффициенты на уровне ParamDef (тонкая настройка рандомизации по каждому параметру) — у нас сейчас только `"abs"|"rel"|"none"` и почти ничего не настроено.
-- Материалы как отдельные JSON-файлы (`/materials/*.json` + index) — удобный контракт для обмена и diff-ревью.
+- Материалы как отдельные JSON-файлы (`/materials/*.json` + index) — удобный контракт для обмена и diff-ревью (частично сделано: снапшот `materials/`).
 - `normalizeDoc` (санитизация чужого JSON: дефолты, выкидывание неизвестных нод/связей) — дополнение к validateGraph.
 - Дополнительные выходы coords-ноды (u/v/radial/angle) и генераторы: waves, rings, bricks-as-node, combine/separate.
 
@@ -127,4 +142,5 @@ puppeteer `page.screenshot({ clip })` по вьюпорту + pixelmatch — п�
 - Ветка сессии — `arena/0a4cc008-mat-lab-proto-2`; PR открыт на `main`.
 - CI-workflow — только через `.github/workflows-updates/` (см. п.4).
 - Стандарты: ESLint + Prettier + EditorConfig; новый код обязан проходить `typecheck`, `lint`, `test`.
+- Принятая версия общего стандарта: **lab-standards 0.1-draft** (`docs/lab-standards.md`).
 - Каждый заметный вывод/находку агента фиксировать здесь или в `docs/`, а не только в чате.

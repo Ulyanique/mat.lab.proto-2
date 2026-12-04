@@ -1,0 +1,772 @@
+{
+  "schema": "procmat/1",
+  "count": 79,
+  "materials": [
+    {
+      "id": "wood.birch",
+      "name": "Берёза",
+      "category": "Дерево",
+      "tags": [
+        "wood"
+      ],
+      "file": "wood.birch.json"
+    },
+    {
+      "id": "wood.cherry",
+      "name": "Вишня",
+      "category": "Дерево",
+      "tags": [
+        "wood"
+      ],
+      "file": "wood.cherry.json"
+    },
+    {
+      "id": "wood.ebony",
+      "name": "Эбен",
+      "category": "Дерево",
+      "tags": [
+        "wood"
+      ],
+      "file": "wood.ebony.json"
+    },
+    {
+      "id": "wood.oak",
+      "name": "Дуб",
+      "category": "Дерево",
+      "tags": [
+        "wood"
+      ],
+      "file": "wood.oak.json"
+    },
+    {
+      "id": "wood.pine",
+      "name": "Сосна",
+      "category": "Дерево",
+      "tags": [
+        "wood"
+      ],
+      "file": "wood.pine.json"
+    },
+    {
+      "id": "wood.planks",
+      "name": "Паркетная доска",
+      "category": "Дерево",
+      "tags": [
+        "wood"
+      ],
+      "file": "wood.planks.json"
+    },
+    {
+      "id": "wood.walnut",
+      "name": "Орех",
+      "category": "Дерево",
+      "tags": [
+        "wood"
+      ],
+      "file": "wood.walnut.json"
+    },
+    {
+      "id": "wood.weathered",
+      "name": "Старая доска",
+      "category": "Дерево",
+      "tags": [
+        "wood",
+        "aged"
+      ],
+      "file": "wood.weathered.json"
+    },
+    {
+      "id": "earth.coal",
+      "name": "Уголь",
+      "category": "Земля и топливо",
+      "tags": [
+        "coal",
+        "fuel"
+      ],
+      "file": "earth.coal.json"
+    },
+    {
+      "id": "earth.cracked",
+      "name": "Растрескавшаяся земля",
+      "category": "Земля и топливо",
+      "tags": [
+        "ground",
+        "dry"
+      ],
+      "file": "earth.cracked.json"
+    },
+    {
+      "id": "earth.embers",
+      "name": "Раскалённый уголь",
+      "category": "Земля и топливо",
+      "tags": [
+        "fire",
+        "emissive"
+      ],
+      "file": "earth.embers.json"
+    },
+    {
+      "id": "earth.gravel",
+      "name": "Галька",
+      "category": "Земля и топливо",
+      "tags": [
+        "ground",
+        "stone"
+      ],
+      "file": "earth.gravel.json"
+    },
+    {
+      "id": "earth.lava",
+      "name": "Лава",
+      "category": "Земля и топливо",
+      "tags": [
+        "fire",
+        "emissive",
+        "volcanic"
+      ],
+      "file": "earth.lava.json"
+    },
+    {
+      "id": "earth.sand",
+      "name": "Песок",
+      "category": "Земля и топливо",
+      "tags": [
+        "ground",
+        "desert"
+      ],
+      "file": "earth.sand.json"
+    },
+    {
+      "id": "earth.snow",
+      "name": "Снег",
+      "category": "Земля и топливо",
+      "tags": [
+        "snow",
+        "winter"
+      ],
+      "file": "earth.snow.json"
+    },
+    {
+      "id": "earth.soil",
+      "name": "Земля",
+      "category": "Земля и топливо",
+      "tags": [
+        "ground",
+        "dirt"
+      ],
+      "file": "earth.soil.json"
+    },
+    {
+      "id": "stone.asphalt",
+      "name": "Асфальт",
+      "category": "Камень и строительные",
+      "tags": [
+        "road",
+        "construction"
+      ],
+      "file": "stone.asphalt.json"
+    },
+    {
+      "id": "stone.basalt",
+      "name": "Базальт",
+      "category": "Камень и строительные",
+      "tags": [
+        "stone",
+        "volcanic"
+      ],
+      "file": "stone.basalt.json"
+    },
+    {
+      "id": "stone.blacktile",
+      "name": "Плитка чёрная глянцевая",
+      "category": "Камень и строительные",
+      "tags": [
+        "tile",
+        "ceramic"
+      ],
+      "file": "stone.blacktile.json"
+    },
+    {
+      "id": "stone.brick",
+      "name": "Кирпичная кладка",
+      "category": "Камень и строительные",
+      "tags": [
+        "brick",
+        "wall"
+      ],
+      "file": "stone.brick.json"
+    },
+    {
+      "id": "stone.carrara",
+      "name": "Мрамор Каррара",
+      "category": "Камень и строительные",
+      "tags": [
+        "stone",
+        "marble",
+        "polished"
+      ],
+      "file": "stone.carrara.json"
+    },
+    {
+      "id": "stone.cobble",
+      "name": "Брусчатка",
+      "category": "Камень и строительные",
+      "tags": [
+        "street",
+        "stone"
+      ],
+      "file": "stone.cobble.json"
+    },
+    {
+      "id": "stone.concrete",
+      "name": "Бетон",
+      "category": "Камень и строительные",
+      "tags": [
+        "concrete",
+        "construction"
+      ],
+      "file": "stone.concrete.json"
+    },
+    {
+      "id": "stone.granite",
+      "name": "Гранит",
+      "category": "Камень и строительные",
+      "tags": [
+        "stone",
+        "polished"
+      ],
+      "file": "stone.granite.json"
+    },
+    {
+      "id": "stone.nero",
+      "name": "Мрамор Неро Маркина",
+      "category": "Камень и строительные",
+      "tags": [
+        "stone",
+        "marble",
+        "polished"
+      ],
+      "file": "stone.nero.json"
+    },
+    {
+      "id": "stone.plaster",
+      "name": "Штукатурка",
+      "category": "Камень и строительные",
+      "tags": [
+        "wall",
+        "construction"
+      ],
+      "file": "stone.plaster.json"
+    },
+    {
+      "id": "stone.sandstone",
+      "name": "Песчаник",
+      "category": "Камень и строительные",
+      "tags": [
+        "stone",
+        "layered"
+      ],
+      "file": "stone.sandstone.json"
+    },
+    {
+      "id": "stone.slate",
+      "name": "Сланец",
+      "category": "Камень и строительные",
+      "tags": [
+        "stone",
+        "layered"
+      ],
+      "file": "stone.slate.json"
+    },
+    {
+      "id": "stone.subway",
+      "name": "Плитка метро (белая)",
+      "category": "Камень и строительные",
+      "tags": [
+        "tile",
+        "ceramic"
+      ],
+      "file": "stone.subway.json"
+    },
+    {
+      "id": "stone.terracotta",
+      "name": "Плитка терракотовая",
+      "category": "Камень и строительные",
+      "tags": [
+        "tile",
+        "ceramic"
+      ],
+      "file": "stone.terracotta.json"
+    },
+    {
+      "id": "stone.terrazzo",
+      "name": "Терраццо",
+      "category": "Камень и строительные",
+      "tags": [
+        "stone",
+        "polished"
+      ],
+      "file": "stone.terrazzo.json"
+    },
+    {
+      "id": "stone.verde",
+      "name": "Мрамор зелёный",
+      "category": "Камень и строительные",
+      "tags": [
+        "stone",
+        "marble",
+        "polished"
+      ],
+      "file": "stone.verde.json"
+    },
+    {
+      "id": "metal.aluminum",
+      "name": "Алюминий шлифованный",
+      "category": "Металл",
+      "tags": [
+        "metal"
+      ],
+      "file": "metal.aluminum.json"
+    },
+    {
+      "id": "metal.blued",
+      "name": "Воронёная сталь",
+      "category": "Металл",
+      "tags": [
+        "metal"
+      ],
+      "file": "metal.blued.json"
+    },
+    {
+      "id": "metal.brass",
+      "name": "Латунь",
+      "category": "Металл",
+      "tags": [
+        "metal"
+      ],
+      "file": "metal.brass.json"
+    },
+    {
+      "id": "metal.carbon",
+      "name": "Углеродное волокно",
+      "category": "Металл",
+      "tags": [
+        "carbon",
+        "composite"
+      ],
+      "file": "metal.carbon.json"
+    },
+    {
+      "id": "metal.castiron",
+      "name": "Чугун",
+      "category": "Металл",
+      "tags": [
+        "metal"
+      ],
+      "file": "metal.castiron.json"
+    },
+    {
+      "id": "metal.chrome",
+      "name": "Хром",
+      "category": "Металл",
+      "tags": [
+        "metal"
+      ],
+      "file": "metal.chrome.json"
+    },
+    {
+      "id": "metal.copper",
+      "name": "Медь",
+      "category": "Металл",
+      "tags": [
+        "metal"
+      ],
+      "file": "metal.copper.json"
+    },
+    {
+      "id": "metal.corrugated",
+      "name": "Рифлёное железо",
+      "category": "Металл",
+      "tags": [
+        "metal"
+      ],
+      "file": "metal.corrugated.json"
+    },
+    {
+      "id": "metal.foil",
+      "name": "Мятая фольга",
+      "category": "Металл",
+      "tags": [
+        "metal",
+        "foil"
+      ],
+      "file": "metal.foil.json"
+    },
+    {
+      "id": "metal.galvanized",
+      "name": "Оцинкованная сталь",
+      "category": "Металл",
+      "tags": [
+        "metal"
+      ],
+      "file": "metal.galvanized.json"
+    },
+    {
+      "id": "metal.gold",
+      "name": "Золото",
+      "category": "Металл",
+      "tags": [
+        "metal"
+      ],
+      "file": "metal.gold.json"
+    },
+    {
+      "id": "metal.hammered",
+      "name": "Чеканная медь",
+      "category": "Металл",
+      "tags": [
+        "metal",
+        "copper"
+      ],
+      "file": "metal.hammered.json"
+    },
+    {
+      "id": "metal.patina",
+      "name": "Медь с патиной",
+      "category": "Металл",
+      "tags": [
+        "metal",
+        "copper",
+        "aged"
+      ],
+      "file": "metal.patina.json"
+    },
+    {
+      "id": "metal.rust",
+      "name": "Ржавое железо",
+      "category": "Металл",
+      "tags": [
+        "metal",
+        "rust",
+        "aged"
+      ],
+      "file": "metal.rust.json"
+    },
+    {
+      "id": "metal.silver",
+      "name": "Серебро",
+      "category": "Металл",
+      "tags": [
+        "metal"
+      ],
+      "file": "metal.silver.json"
+    },
+    {
+      "id": "metal.steel",
+      "name": "Нержавеющая сталь",
+      "category": "Металл",
+      "tags": [
+        "metal"
+      ],
+      "file": "metal.steel.json"
+    },
+    {
+      "id": "metal.titanium",
+      "name": "Титан",
+      "category": "Металл",
+      "tags": [
+        "metal"
+      ],
+      "file": "metal.titanium.json"
+    },
+    {
+      "id": "glass.amber",
+      "name": "Стекло янтарное",
+      "category": "Стекло и жидкости",
+      "tags": [
+        "glass",
+        "transparent"
+      ],
+      "file": "glass.amber.json"
+    },
+    {
+      "id": "glass.bottle",
+      "name": "Стекло бутылочное",
+      "category": "Стекло и жидкости",
+      "tags": [
+        "glass",
+        "transparent"
+      ],
+      "file": "glass.bottle.json"
+    },
+    {
+      "id": "glass.bubble",
+      "name": "Мыльный пузырь",
+      "category": "Стекло и жидкости",
+      "tags": [
+        "iridescent",
+        "thin-film"
+      ],
+      "file": "glass.bubble.json"
+    },
+    {
+      "id": "glass.cathedral",
+      "name": "Стекло узорчатое",
+      "category": "Стекло и жидкости",
+      "tags": [
+        "glass"
+      ],
+      "file": "glass.cathedral.json"
+    },
+    {
+      "id": "glass.clear",
+      "name": "Стекло прозрачное",
+      "category": "Стекло и жидкости",
+      "tags": [
+        "glass",
+        "transparent"
+      ],
+      "file": "glass.clear.json"
+    },
+    {
+      "id": "glass.cobalt",
+      "name": "Стекло кобальтовое",
+      "category": "Стекло и жидкости",
+      "tags": [
+        "glass",
+        "transparent"
+      ],
+      "file": "glass.cobalt.json"
+    },
+    {
+      "id": "glass.crystal",
+      "name": "Кристалл (алмаз)",
+      "category": "Стекло и жидкости",
+      "tags": [
+        "gem",
+        "crystal"
+      ],
+      "file": "glass.crystal.json"
+    },
+    {
+      "id": "glass.drops",
+      "name": "Капли на стекле",
+      "category": "Стекло и жидкости",
+      "tags": [
+        "water",
+        "glass"
+      ],
+      "file": "glass.drops.json"
+    },
+    {
+      "id": "glass.frost",
+      "name": "Иней",
+      "category": "Стекло и жидкости",
+      "tags": [
+        "ice",
+        "frost"
+      ],
+      "file": "glass.frost.json"
+    },
+    {
+      "id": "glass.frosted",
+      "name": "Стекло матовое",
+      "category": "Стекло и жидкости",
+      "tags": [
+        "glass",
+        "transparent"
+      ],
+      "file": "glass.frosted.json"
+    },
+    {
+      "id": "glass.honey",
+      "name": "Мёд / янтарь",
+      "category": "Стекло и жидкости",
+      "tags": [
+        "liquid",
+        "resin"
+      ],
+      "file": "glass.honey.json"
+    },
+    {
+      "id": "glass.ice",
+      "name": "Лёд",
+      "category": "Стекло и жидкости",
+      "tags": [
+        "ice",
+        "frozen"
+      ],
+      "file": "glass.ice.json"
+    },
+    {
+      "id": "glass.reeded",
+      "name": "Рифлёное стекло",
+      "category": "Стекло и жидкости",
+      "tags": [
+        "glass"
+      ],
+      "file": "glass.reeded.json"
+    },
+    {
+      "id": "liquid.sea",
+      "name": "Морская вода",
+      "category": "Стекло и жидкости",
+      "tags": [
+        "water",
+        "liquid"
+      ],
+      "file": "liquid.sea.json"
+    },
+    {
+      "id": "liquid.water",
+      "name": "Вода",
+      "category": "Стекло и жидкости",
+      "tags": [
+        "water",
+        "liquid"
+      ],
+      "file": "liquid.water.json"
+    },
+    {
+      "id": "fabric.denim",
+      "name": "Джинса",
+      "category": "Ткани, кожа, пластик",
+      "tags": [
+        "fabric",
+        "textile"
+      ],
+      "file": "fabric.denim.json"
+    },
+    {
+      "id": "fabric.linen",
+      "name": "Лён",
+      "category": "Ткани, кожа, пластик",
+      "tags": [
+        "fabric",
+        "textile"
+      ],
+      "file": "fabric.linen.json"
+    },
+    {
+      "id": "fabric.velvet",
+      "name": "Бархат",
+      "category": "Ткани, кожа, пластик",
+      "tags": [
+        "fabric",
+        "textile"
+      ],
+      "file": "fabric.velvet.json"
+    },
+    {
+      "id": "leather.black",
+      "name": "Кожа чёрная",
+      "category": "Ткани, кожа, пластик",
+      "tags": [
+        "leather"
+      ],
+      "file": "leather.black.json"
+    },
+    {
+      "id": "leather.brown",
+      "name": "Кожа коричневая",
+      "category": "Ткани, кожа, пластик",
+      "tags": [
+        "leather"
+      ],
+      "file": "leather.brown.json"
+    },
+    {
+      "id": "leather.tan",
+      "name": "Кожа светлая",
+      "category": "Ткани, кожа, пластик",
+      "tags": [
+        "leather"
+      ],
+      "file": "leather.tan.json"
+    },
+    {
+      "id": "synth.abs",
+      "name": "Пластик матовый (ABS)",
+      "category": "Ткани, кожа, пластик",
+      "tags": [
+        "plastic"
+      ],
+      "file": "synth.abs.json"
+    },
+    {
+      "id": "synth.cardboard",
+      "name": "Картон",
+      "category": "Ткани, кожа, пластик",
+      "tags": [
+        "paper"
+      ],
+      "file": "synth.cardboard.json"
+    },
+    {
+      "id": "synth.carpaint",
+      "name": "Автоэмаль металлик",
+      "category": "Ткани, кожа, пластик",
+      "tags": [
+        "paint",
+        "automotive"
+      ],
+      "file": "synth.carpaint.json"
+    },
+    {
+      "id": "synth.cork",
+      "name": "Пробка",
+      "category": "Ткани, кожа, пластик",
+      "tags": [
+        "organic"
+      ],
+      "file": "synth.cork.json"
+    },
+    {
+      "id": "synth.pearl",
+      "name": "Жемчуг",
+      "category": "Ткани, кожа, пластик",
+      "tags": [
+        "iridescent",
+        "gem"
+      ],
+      "file": "synth.pearl.json"
+    },
+    {
+      "id": "synth.plastic",
+      "name": "Пластик глянцевый",
+      "category": "Ткани, кожа, пластик",
+      "tags": [
+        "plastic"
+      ],
+      "file": "synth.plastic.json"
+    },
+    {
+      "id": "synth.porcelain",
+      "name": "Фарфор",
+      "category": "Ткани, кожа, пластик",
+      "tags": [
+        "ceramic"
+      ],
+      "file": "synth.porcelain.json"
+    },
+    {
+      "id": "synth.rubber",
+      "name": "Резина",
+      "category": "Ткани, кожа, пластик",
+      "tags": [
+        "rubber"
+      ],
+      "file": "synth.rubber.json"
+    },
+    {
+      "id": "synth.wax",
+      "name": "Воск (парафин)",
+      "category": "Ткани, кожа, пластик",
+      "tags": [
+        "wax",
+        "translucent"
+      ],
+      "file": "synth.wax.json"
+    }
+  ]
+}

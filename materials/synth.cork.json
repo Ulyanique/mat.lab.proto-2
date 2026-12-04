@@ -1,0 +1,235 @@
+{
+  "schema": "procmat/1",
+  "id": "synth.cork",
+  "name": "Пробка",
+  "category": "Ткани, кожа, пластик",
+  "tags": [
+    "organic"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "warp.noise",
+      "params": {
+        "scale": 6,
+        "amount": 0.02,
+        "octaves": 3,
+        "seed": 2
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.cellular",
+      "params": {
+        "scaleX": 30,
+        "scaleY": 30,
+        "jitter": 1,
+        "seed": 3
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "noise.spots",
+      "params": {
+        "scaleX": 40,
+        "scaleY": 40,
+        "density": 0.28,
+        "rmin": 0.05,
+        "rmax": 0.28,
+        "soft": 0.2,
+        "seed": 6
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 18,
+        "scaleY": 18,
+        "octaves": 5,
+        "contrast": 1.8,
+        "seed": 7
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#9c6338"
+          },
+          {
+            "p": 0.5,
+            "c": "#bd8650"
+          },
+          {
+            "p": 1,
+            "c": "#d9a96e"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n4"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#c8b09a"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n2.id"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.7
+      },
+      "in": {
+        "a": "n5",
+        "b": "n6"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.75
+      },
+      "in": {
+        "a": "n3.mask"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "b": "#38200f"
+      },
+      "in": {
+        "a": "n7",
+        "fac": "n8"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.85,
+        "outHigh": 1
+      },
+      "in": {
+        "in": "n4"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.2
+      },
+      "in": {
+        "a": "n2.dist"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.5
+      },
+      "in": {
+        "b": "n11"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.4
+      },
+      "in": {
+        "a": "n3.mask"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.op",
+      "params": {
+        "op": "sub"
+      },
+      "in": {
+        "a": "n12",
+        "b": "n13"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.6
+      },
+      "in": {
+        "a": "n3.mask"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.op",
+      "params": {
+        "op": "sub",
+        "a": 1
+      },
+      "in": {
+        "b": "n15"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.02
+      },
+      "in": {
+        "baseColor": "n9",
+        "roughness": "n10",
+        "height": "n14",
+        "ao": "n16"
+      }
+    }
+  ]
+}
