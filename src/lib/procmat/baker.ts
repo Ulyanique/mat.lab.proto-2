@@ -71,10 +71,18 @@ function applyUniforms(prog: CompiledProgram, graph: MaterialGraph, u: Record<st
     const slot = u[b.name];
     if (!slot) continue;
     switch (b.kind) {
-      case "float": slot.value = finite(raw, finite(b.fallback, 0)); break;
-      case "int": slot.value = Math.round(finite(raw, finite(b.fallback, 0))); break;
-      case "bool": slot.value = raw ? 1 : 0; break;
-      case "enum": slot.value = Math.max(0, (b.options ?? []).indexOf(String(raw))); break;
+      case "float":
+        slot.value = finite(raw, finite(b.fallback, 0));
+        break;
+      case "int":
+        slot.value = Math.round(finite(raw, finite(b.fallback, 0)));
+        break;
+      case "bool":
+        slot.value = raw ? 1 : 0;
+        break;
+      case "enum":
+        slot.value = Math.max(0, (b.options ?? []).indexOf(String(raw)));
+        break;
       case "color": {
         const hex = typeof raw === "string" && /^#[0-9a-fA-F]{6}$/.test(raw) ? raw : "#808080";
         (slot.value as THREE.Color).set(hex);
@@ -83,7 +91,13 @@ function applyUniforms(prog: CompiledProgram, graph: MaterialGraph, u: Record<st
       case "ramp": {
         const list = Array.isArray(raw) ? raw : [];
         const stops = list
-          .filter((s) => typeof s?.p === "number" && Number.isFinite(s.p) && typeof s?.c === "string" && /^#[0-9a-fA-F]{6}$/.test(s.c))
+          .filter(
+            (s) =>
+              typeof s?.p === "number" &&
+              Number.isFinite(s.p) &&
+              typeof s?.c === "string" &&
+              /^#[0-9a-fA-F]{6}$/.test(s.c),
+          )
           .sort((a, c) => a.p - c.p)
           .slice(0, RAMP_MAX);
         const arr = slot.value as THREE.Vector4[];
@@ -122,8 +136,12 @@ export class Baker {
       depthTest: false,
       depthWrite: false,
       uniforms: {
-        tA1: { value: null }, tA3: { value: null },
-        u_size: { value: new THREE.Vector2() }, u_full: { value: 1024 }, u_hs: { value: 0.02 }, u_wrap: { value: 1 },
+        tA1: { value: null },
+        tA3: { value: null },
+        u_size: { value: new THREE.Vector2() },
+        u_full: { value: 1024 },
+        u_hs: { value: 0.02 },
+        u_wrap: { value: 1 },
       },
     });
     this.encode = new THREE.ShaderMaterial({
@@ -133,8 +151,13 @@ export class Baker {
       depthTest: false,
       depthWrite: false,
       uniforms: {
-        tA0: { value: null }, tA1: { value: null }, tA2: { value: null }, tA3: { value: null }, tN: { value: null },
-        u_mode: { value: 0 }, u_emit: { value: 1 },
+        tA0: { value: null },
+        tA1: { value: null },
+        tA2: { value: null },
+        tA3: { value: null },
+        tN: { value: null },
+        u_mode: { value: 0 },
+        u_emit: { value: 1 },
       },
     });
   }
@@ -191,7 +214,16 @@ export class Baker {
       height: rtB.textures[1],
       coat: rtB.textures[2],
     };
-    return { size, rtA, rtB, maps, dispose: () => { rtA.dispose(); rtB.dispose(); } };
+    return {
+      size,
+      rtA,
+      rtB,
+      maps,
+      dispose: () => {
+        rtA.dispose();
+        rtB.dispose();
+      },
+    };
   }
 
   private run(material: THREE.ShaderMaterial, rt: THREE.WebGLRenderTarget) {
@@ -227,17 +259,27 @@ export class Baker {
   }
 
   /** Экспорт карт в PNG (8 бит). Большие разрешения рендерятся тайлами по 1024. */
-  async exportMaps(graph: MaterialGraph, res: number, ids: ExportMapId[], onProgress?: (p: number, label: string) => void): Promise<Record<string, Blob>> {
-    if (!Number.isInteger(res) || res < 64 || res > 8192) throw new Error(`Некорректное разрешение экспорта: ${res} (нужно целое 64..8192)`);
-    if (res > 1024 && res % 1024 !== 0) throw new Error(`Разрешение экспорта должно делиться на 1024 (получено ${res})`);
+  async exportMaps(
+    graph: MaterialGraph,
+    res: number,
+    ids: ExportMapId[],
+    onProgress?: (p: number, label: string) => void,
+  ): Promise<Record<string, Blob>> {
+    if (!Number.isInteger(res) || res < 64 || res > 8192)
+      throw new Error(`Некорректное разрешение экспорта: ${res} (нужно целое 64..8192)`);
+    if (res > 1024 && res % 1024 !== 0)
+      throw new Error(`Разрешение экспорта должно делиться на 1024 (получено ${res})`);
     const tile = Math.min(res, 1024);
     const tiled = res > tile;
     const margin = tiled ? 1 : 0;
     const size = tile + margin * 2;
     const slot = this.createSlot(size, false);
     const enc = new THREE.WebGLRenderTarget(size, size, {
-      type: THREE.UnsignedByteType, format: THREE.RGBAFormat, depthBuffer: false,
-      minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter,
+      type: THREE.UnsignedByteType,
+      format: THREE.RGBAFormat,
+      depthBuffer: false,
+      minFilter: THREE.NearestFilter,
+      magFilter: THREE.NearestFilter,
     });
     const buf = new Uint8Array(tile * tile * 4);
     const result: Record<string, Blob> = {};
@@ -270,7 +312,9 @@ export class Baker {
         const canvas = document.createElement("canvas");
         canvas.width = canvas.height = res;
         canvas.getContext("2d")!.putImageData(new ImageData(full, res, res), 0, 0);
-        result[m.file] = await new Promise<Blob>((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error("toBlob"))), "image/png"));
+        result[m.file] = await new Promise<Blob>((ok, fail) =>
+          canvas.toBlob((b) => (b ? ok(b) : fail(new Error("toBlob"))), "image/png"),
+        );
         step++;
         onProgress?.(step / list.length, m.label);
         await new Promise((r) => setTimeout(r, 0));

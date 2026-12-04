@@ -12,7 +12,8 @@ import type { MaterialGraph } from "@/lib/procmat/types";
 
 export type Primitive = "sphere" | "cube" | "torus" | "cylinder" | "plane" | "teapot" | "knot";
 export type EnvName = "studio" | "sky" | "contrast" | "overcast";
-export type Channel = "render" | "color" | "normal" | "roughness" | "metalness" | "ao" | "height" | "emission" | "transmission" | "node";
+export type Channel =
+  "render" | "color" | "normal" | "roughness" | "metalness" | "ao" | "height" | "emission" | "transmission" | "node";
 export type Tone = "neutral" | "aces" | "agx" | "none";
 
 export interface ViewSettings {
@@ -30,19 +31,35 @@ export interface ViewSettings {
 }
 
 export const DEFAULT_VIEW: ViewSettings = {
-  primitive: "sphere", env: "studio", background: "env", floor: false, channel: "render",
-  tiling: 1, displace: false, res: 1024, autoRotate: false, exposure: 1, tone: "neutral",
+  primitive: "sphere",
+  env: "studio",
+  background: "env",
+  floor: false,
+  channel: "render",
+  tiling: 1,
+  displace: false,
+  res: 1024,
+  autoRotate: false,
+  exposure: 1,
+  tone: "neutral",
 };
 
 function makeGeometry(p: Primitive): THREE.BufferGeometry {
   switch (p) {
-    case "sphere": return new THREE.SphereGeometry(0.5, 192, 128);
-    case "cube": return new RoundedBoxGeometry(0.8, 0.8, 0.8, 12, 0.035);
-    case "torus": return new THREE.TorusGeometry(0.34, 0.15, 96, 192);
-    case "cylinder": return new THREE.CylinderGeometry(0.38, 0.38, 0.9, 160, 96);
-    case "plane": return new THREE.PlaneGeometry(1.1, 1.1, 256, 256);
-    case "teapot": return new TeapotGeometry(0.42, 20);
-    case "knot": return new THREE.TorusKnotGeometry(0.3, 0.11, 320, 64);
+    case "sphere":
+      return new THREE.SphereGeometry(0.5, 192, 128);
+    case "cube":
+      return new RoundedBoxGeometry(0.8, 0.8, 0.8, 12, 0.035);
+    case "torus":
+      return new THREE.TorusGeometry(0.34, 0.15, 96, 192);
+    case "cylinder":
+      return new THREE.CylinderGeometry(0.38, 0.38, 0.9, 160, 96);
+    case "plane":
+      return new THREE.PlaneGeometry(1.1, 1.1, 256, 256);
+    case "teapot":
+      return new TeapotGeometry(0.42, 20);
+    case "knot":
+      return new THREE.TorusKnotGeometry(0.3, 0.11, 320, 64);
   }
 }
 
@@ -62,11 +79,14 @@ function skyScene(zenith: number[], horizon: number[], ground: number[], sunPowe
   const scene = new THREE.Scene();
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
-    vertexShader: "varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    vertexShader:
+      "varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
     fragmentShader: SKY_FRAG,
     uniforms: {
-      zenith: { value: new THREE.Vector3(...zenith) }, horizon: { value: new THREE.Vector3(...horizon) },
-      ground: { value: new THREE.Vector3(...ground) }, sunDir: { value: new THREE.Vector3(0.55, 0.62, 0.45) },
+      zenith: { value: new THREE.Vector3(...zenith) },
+      horizon: { value: new THREE.Vector3(...horizon) },
+      ground: { value: new THREE.Vector3(...ground) },
+      sunDir: { value: new THREE.Vector3(0.55, 0.62, 0.45) },
       sunPower: { value: sunPower },
     },
   });
@@ -79,7 +99,10 @@ function contrastScene() {
   const strip = (w: number, h: number, pos: number[], rot: number[], k: number, tint = [1, 1, 1]) => {
     const m = new THREE.Mesh(
       new THREE.PlaneGeometry(w, h),
-      new THREE.MeshBasicMaterial({ color: new THREE.Color(tint[0], tint[1], tint[2]).multiplyScalar(k), side: THREE.DoubleSide }),
+      new THREE.MeshBasicMaterial({
+        color: new THREE.Color(tint[0], tint[1], tint[2]).multiplyScalar(k),
+        side: THREE.DoubleSide,
+      }),
     );
     m.position.set(pos[0], pos[1], pos[2]);
     m.rotation.set(rot[0], rot[1], rot[2]);
@@ -118,10 +141,27 @@ export class Studio {
   private lastError: string | null = null;
   private w = 1;
   private h = 1;
-  private thumb?: { slot: BakeSlot; scene: THREE.Scene; cam: THREE.PerspectiveCamera; mat: THREE.MeshPhysicalMaterial; ctx: CanvasRenderingContext2D; canvas: HTMLCanvasElement };
+  private thumb?: {
+    slot: BakeSlot;
+    scene: THREE.Scene;
+    cam: THREE.PerspectiveCamera;
+    mat: THREE.MeshPhysicalMaterial;
+    ctx: CanvasRenderingContext2D;
+    canvas: HTMLCanvasElement;
+  };
+  /** Малый слот для интерактивных правок: бейк за ~1 мс при драге слайдера */
+  private previewSlot: BakeSlot;
+  /** Последний слот, в который выполнялся бейк (для шейдер-вью и обновления материала) */
+  private lastBaked: BakeSlot | null = null;
+  private fullTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(public canvas: HTMLCanvasElement) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
+    this.renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: false,
+      powerPreference: "high-performance",
+    });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.debug.onShaderError = (gl, program, _vs, fs) => {
       const log = (gl.getShaderInfoLog(fs) || gl.getProgramInfoLog(program) || "ошибка шейдера").trim();
@@ -132,6 +172,7 @@ export class Studio {
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
     this.baker = new Baker(this.renderer);
     this.slot = this.baker.createSlot(this.view.res);
+    this.previewSlot = this.baker.createSlot(256);
 
     this.camera.position.set(0.0, 0.28, 2.15);
     this.controls = new OrbitControls(this.camera, canvas);
@@ -149,19 +190,27 @@ export class Studio {
     const cv = document.createElement("canvas");
     cv.width = cv.height = 256;
     const cx = cv.getContext("2d")!;
-    for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) { cx.fillStyle = (x + y) % 2 ? "#4b4b50" : "#1b1b1e"; cx.fillRect(x * 128, y * 128, 128, 128); }
+    for (let y = 0; y < 2; y++)
+      for (let x = 0; x < 2; x++) {
+        cx.fillStyle = (x + y) % 2 ? "#4b4b50" : "#1b1b1e";
+        cx.fillRect(x * 128, y * 128, 128, 128);
+      }
     const ct = new THREE.CanvasTexture(cv);
     ct.colorSpace = THREE.SRGBColorSpace;
     ct.wrapS = ct.wrapT = THREE.RepeatWrapping;
     ct.repeat.set(6, 6);
     ct.anisotropy = 8;
-    this.floor = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshStandardMaterial({ map: ct, roughness: 0.75 }));
+    this.floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(10, 10),
+      new THREE.MeshStandardMaterial({ map: ct, roughness: 0.75 }),
+    );
     this.floor.rotation.x = -Math.PI / 2;
     this.floor.visible = false;
     this.scene.add(this.floor);
 
     this.viewMat = new THREE.ShaderMaterial({
-      vertexShader: VERT_VIEW, fragmentShader: FRAG_VIEW,
+      vertexShader: VERT_VIEW,
+      fragmentShader: FRAG_VIEW,
       uniforms: { tex: { value: null }, u_mode: { value: 0 }, u_gain: { value: 1 }, u_tile: { value: 1 } },
     });
 
@@ -182,8 +231,15 @@ export class Studio {
     let t = this.envs.get(name);
     if (t) return t;
     if (name === "studio") t = this.pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
-    else if (name === "sky") t = this.pmrem.fromScene(skyScene([0.16, 0.36, 0.85], [0.8, 0.88, 1.0], [0.22, 0.2, 0.18], 60), 0, 0.1, 100).texture;
-    else if (name === "overcast") t = this.pmrem.fromScene(skyScene([0.7, 0.74, 0.8], [0.9, 0.9, 0.9], [0.18, 0.18, 0.18], 0), 0, 0.1, 100).texture;
+    else if (name === "sky")
+      t = this.pmrem.fromScene(
+        skyScene([0.16, 0.36, 0.85], [0.8, 0.88, 1.0], [0.22, 0.2, 0.18], 60),
+        0,
+        0.1,
+        100,
+      ).texture;
+    else if (name === "overcast")
+      t = this.pmrem.fromScene(skyScene([0.7, 0.74, 0.8], [0.9, 0.9, 0.9], [0.18, 0.18, 0.18], 0), 0, 0.1, 100).texture;
     else t = this.pmrem.fromScene(contrastScene(), 0.01, 0.1, 100).texture;
     this.envs.set(name, t);
     return t;
@@ -196,8 +252,9 @@ export class Studio {
     if (patch.res !== undefined && patch.res !== prev.res) {
       this.slot.dispose();
       this.slot = this.baker.createSlot(this.view.res);
+      this.lastBaked = null;
       this.material.userData.key = "";
-      this.rebuild();
+      this.rebuild(this.slot);
     }
     this.applyView(patch.primitive !== undefined || patch.channel !== undefined);
     if (patch.channel !== undefined && (patch.channel === "node" || prev.channel === "node")) this.rebuild();
@@ -210,9 +267,16 @@ export class Studio {
     const env = this.getEnv(v.env);
     this.scene.environment = env;
     if (!isRender) this.scene.background = new THREE.Color(0x0e0e10);
-    else if (v.background === "env") { this.scene.background = env; this.scene.backgroundBlurriness = 0.3; }
-    else this.scene.background = new THREE.Color(v.background === "dark" ? 0x101012 : 0xe6e6e8);
-    this.renderer.toneMapping = { neutral: THREE.NeutralToneMapping, aces: THREE.ACESFilmicToneMapping, agx: THREE.AgXToneMapping, none: THREE.NoToneMapping }[v.tone];
+    else if (v.background === "env") {
+      this.scene.background = env;
+      this.scene.backgroundBlurriness = 0.3;
+    } else this.scene.background = new THREE.Color(v.background === "dark" ? 0x101012 : 0xe6e6e8);
+    this.renderer.toneMapping = {
+      neutral: THREE.NeutralToneMapping,
+      aces: THREE.ACESFilmicToneMapping,
+      agx: THREE.AgXToneMapping,
+      none: THREE.NoToneMapping,
+    }[v.tone];
     this.renderer.toneMappingExposure = v.exposure;
     this.controls.autoRotate = v.autoRotate && isRender;
 
@@ -231,8 +295,14 @@ export class Studio {
       this.mesh.geometry = this.planeGeo;
     }
     if (force) {
-      if (!isRender) { this.camera.position.set(0, 0, 2.3); this.controls.target.set(0, 0, 0); }
-      else if (this.camera.position.z < 0.1 || Math.abs(this.camera.position.x) < 1e-6 && this.camera.position.y === 0) this.camera.position.set(0, 0.28, 2.15);
+      if (!isRender) {
+        this.camera.position.set(0, 0, 2.3);
+        this.controls.target.set(0, 0, 0);
+      } else if (
+        this.camera.position.z < 0.1 ||
+        (Math.abs(this.camera.position.x) < 1e-6 && this.camera.position.y === 0)
+      )
+        this.camera.position.set(0, 0.28, 2.15);
       this.controls.update();
     }
     this.mesh.geometry.computeBoundingBox();
@@ -245,10 +315,16 @@ export class Studio {
 
   private updateViewMat() {
     const u = this.viewMat.uniforms;
-    const m = this.slot.maps;
+    const m = (this.lastBaked ?? this.slot).maps;
     const map: Record<string, [THREE.Texture, number]> = {
-      color: [m.color, 0], normal: [m.normal, 1], roughness: [m.orm, 3], metalness: [m.orm, 4], ao: [m.orm, 2],
-      height: [m.height, 2], emission: [m.emission, 0], transmission: [m.trans, 2],
+      color: [m.color, 0],
+      normal: [m.normal, 1],
+      roughness: [m.orm, 3],
+      metalness: [m.orm, 4],
+      ao: [m.orm, 2],
+      height: [m.height, 2],
+      emission: [m.emission, 0],
+      transmission: [m.trans, 2],
     };
     let sel: [THREE.Texture, number] = map[this.view.channel] ?? [m.color, 0];
     if (this.view.channel === "node") sel = [m.color, this.previewIsColor ? 0 : 1];
@@ -258,19 +334,44 @@ export class Studio {
   }
   private previewIsColor = false;
 
-  private applyMaterialExtras() {
+  private applyMaterialExtras(slot: BakeSlot = this.lastBaked ?? this.slot) {
     if (!this.graph) return;
-    applyTiling(this.slot.maps, this.view.tiling);
-    applyDisplacement(this.material, this.slot.maps, { ...this.graph, tiling: this.view.tiling }, this.view.displace && this.view.channel === "render", 1);
+    applyTiling(slot.maps, this.view.tiling);
+    applyDisplacement(
+      this.material,
+      slot.maps,
+      { ...this.graph, tiling: this.view.tiling },
+      this.view.displace && this.view.channel === "render",
+      1,
+    );
     this.updateViewMat();
     this.dirty = true;
   }
 
   /* ---------- граф ---------- */
-  setGraph(graph: MaterialGraph, previewNode: string | null = null) {
+  /**
+   * Обновление графа. Во время интерактивных правок (драг слайдера, ввод текста)
+   * сначала выполняется быстрый бейк в малый слот 256², а через FULL_DELAY_MS после
+   * последнего изменения — полный бейк в рабочем разрешении. `final` пропускает
+   * превью-стадию (например, при загрузке материала из библиотеки не во время драга).
+   */
+  setGraph(graph: MaterialGraph, previewNode: string | null = null, opts: { final?: boolean } = {}) {
     this.graph = graph;
     this.previewNode = previewNode;
-    this.rebuild();
+    if (opts.final) {
+      if (this.fullTimer) {
+        clearTimeout(this.fullTimer);
+        this.fullTimer = null;
+      }
+      this.rebuild(this.slot);
+      return;
+    }
+    this.rebuild(this.previewSlot);
+    if (this.fullTimer) clearTimeout(this.fullTimer);
+    this.fullTimer = setTimeout(() => {
+      this.fullTimer = null;
+      if (this.graph) this.rebuild(this.slot);
+    }, 280);
   }
 
   private previewGraph(graph: MaterialGraph, node: string): MaterialGraph | null {
@@ -281,20 +382,25 @@ export class Studio {
     this.previewIsColor = def.outputs[0].type === "c";
     return {
       ...graph,
-      nodes: [...graph.nodes.filter((n) => n.type !== "output"), { id: "__pv", type: "output", params: {}, in: { baseColor: `${node}.${def.outputs[0].name}` } }],
+      nodes: [
+        ...graph.nodes.filter((n) => n.type !== "output"),
+        { id: "__pv", type: "output", params: {}, in: { baseColor: `${node}.${def.outputs[0].name}` } },
+      ],
     };
   }
 
-  rebuild() {
+  rebuild(slot: BakeSlot = this.slot) {
     if (!this.graph) return;
     try {
       this.lastError = null;
       let g = this.graph;
-      if (this.view.channel === "node" && this.previewNode) g = this.previewGraph(this.graph, this.previewNode) ?? this.graph;
-      this.baker.bake(g, this.slot);
-      buildMaterial(this.graph, this.slot.maps, this.material);
-      this.applyMaterialExtras();
-      this.onStats?.(this.baker.lastBakeMs, this.slot.size);
+      if (this.view.channel === "node" && this.previewNode)
+        g = this.previewGraph(this.graph, this.previewNode) ?? this.graph;
+      this.baker.bake(g, slot);
+      this.lastBaked = slot;
+      buildMaterial(this.graph, slot.maps, this.material);
+      this.applyMaterialExtras(slot);
+      if (slot === this.slot) this.onStats?.(this.baker.lastBakeMs, slot.size);
       this.onError?.(this.lastError);
     } catch (e) {
       this.onError?.(e instanceof Error ? e.message : String(e));
@@ -312,7 +418,9 @@ export class Studio {
     this.dirty = true;
   }
 
-  invalidate() { this.dirty = true; }
+  invalidate() {
+    this.dirty = true;
+  }
 
   screenshot(): Promise<Blob | null> {
     this.renderer.render(this.scene, this.camera);
@@ -361,20 +469,29 @@ export class Studio {
     }
   }
 
-  async exportMaps(graph: MaterialGraph, res: number, ids: Parameters<Baker["exportMaps"]>[2], onProgress?: (p: number, l: string) => void) {
+  async exportMaps(
+    graph: MaterialGraph,
+    res: number,
+    ids: Parameters<Baker["exportMaps"]>[2],
+    onProgress?: (p: number, l: string) => void,
+  ) {
     return this.baker.exportMaps(graph, res, ids, onProgress);
   }
 
   outputInfo() {
     return this.graph ? analyzeOutput(this.graph) : null;
   }
-  heightScale() { return this.graph ? num(analyzeOutput(this.graph).params.heightScale, 0.02) : 0; }
+  heightScale() {
+    return this.graph ? num(analyzeOutput(this.graph).params.heightScale, 0.02) : 0;
+  }
 
   dispose() {
     cancelAnimationFrame(this.raf);
+    if (this.fullTimer) clearTimeout(this.fullTimer);
     this.controls.dispose();
     this.baker.dispose();
     this.slot.dispose();
+    this.previewSlot.dispose();
     for (const t of this.envs.values()) t.dispose();
     this.envs.clear();
     this.pmrem.dispose();

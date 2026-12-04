@@ -32,16 +32,22 @@ function NodeParams({ nodeId }: { nodeId: string }) {
               return (
                 <Row key={s.name} label={s.label}>
                   <span className="mono truncate text-[10.5px] text-mute">← {parseLink(link).join(".")}</span>
-                  <button className="ghost" style={{ height: 20 }} onClick={() => disconnect(node.id, s.name)}>отсоед.</button>
+                  <button className="ghost" style={{ height: 20 }} onClick={() => disconnect(node.id, s.name)}>
+                    отсоед.
+                  </button>
                 </Row>
               );
-            return <SocketWidget key={s.name} def={s} value={val(s.name)} onChange={(v) => setParam(node.id, s.name, v)} />;
+            return (
+              <SocketWidget key={s.name} def={s} value={val(s.name)} onChange={(v) => setParam(node.id, s.name, v)} />
+            );
           })}
         </Section>
       )}
       {[...groups].map(([g, ps]) => (
         <Section key={g} title={g}>
-          {ps.map((p) => <ParamWidget key={p.key} def={p} value={val(p.key)} onChange={(v) => setParam(node.id, p.key, v)} />)}
+          {ps.map((p) => (
+            <ParamWidget key={p.key} def={p} value={val(p.key)} onChange={(v) => setParam(node.id, p.key, v)} />
+          ))}
         </Section>
       ))}
     </>
@@ -59,30 +65,50 @@ function MaterialTab() {
   return (
     <>
       <Section title="Материал">
-        <Row label="Название"><input type="text" className="w-full" value={graph.name} onChange={(e) => rename(e.target.value)} /></Row>
+        <Row label="Название">
+          <input type="text" className="w-full" value={graph.name} onChange={(e) => rename(e.target.value)} />
+        </Row>
         <Row label="Категория">
           <select className="w-full" value={graph.category} onChange={(e) => setCategory(e.target.value)}>
             {!cats.includes(graph.category) && <option>{graph.category}</option>}
-            {cats.map((c) => <option key={c}>{c}</option>)}
+            {cats.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
           </select>
         </Row>
-        <Row label="ID"><span className="mono truncate text-[10.5px] text-mute">{graph.id}</span></Row>
-        <Row label="Узлов"><span className="mono text-[10.5px] text-mute">{graph.nodes.length}</span></Row>
+        <Row label="ID">
+          <span className="mono truncate text-[10.5px] text-mute">{graph.id}</span>
+        </Row>
+        <Row label="Узлов">
+          <span className="mono text-[10.5px] text-mute">{graph.nodes.length}</span>
+        </Row>
       </Section>
       <Section title="Генерация">
         <div className="grid grid-cols-2 gap-1.5">
           <button onClick={vary}>Вариация</button>
           <button onClick={newSeed}>Новый seed</button>
-          <button className="acc col-span-2" onClick={randomMaterial}>Случайный материал</button>
+          <button className="acc col-span-2" onClick={randomMaterial}>
+            Случайный материал
+          </button>
         </div>
         <Row label="Интенсивность">
-          <input type="range" className="slim" min={0.05} max={1} step={0.05} value={amount} onChange={(e) => setUi({ varyAmount: +e.target.value })} />
+          <input
+            type="range"
+            className="slim"
+            min={0.05}
+            max={1}
+            step={0.05}
+            value={amount}
+            onChange={(e) => setUi({ varyAmount: +e.target.value })}
+          />
           <span className="mono w-8 text-right text-[10.5px] text-dim">{amount.toFixed(2)}</span>
         </Row>
         {graph.variants && graph.variants.length > 0 && (
           <div className="mt-1 flex flex-wrap gap-1">
             {graph.variants.map((v, i) => (
-              <button key={v.name} className="ghost !border-line2" onClick={() => applyVariantAt(i)}>{v.name}</button>
+              <button key={v.name} className="ghost !border-line2" onClick={() => applyVariantAt(i)}>
+                {v.name}
+              </button>
             ))}
           </div>
         )}
@@ -105,9 +131,20 @@ function NodeTab() {
       <Section title={def.category}>
         <div className="text-[13px]">{def.label}</div>
         {def.desc && <div className="text-dim leading-snug">{def.desc}</div>}
-        <Row label="ID / тип"><span className="mono truncate text-[10.5px] text-mute">{node.id} · {node.type}</span></Row>
+        <Row label="ID / тип">
+          <span className="mono truncate text-[10.5px] text-mute">
+            {node.id} · {node.type}
+          </span>
+        </Row>
         <div className="mt-1 flex gap-1.5">
-          {def.outputs.length > 0 && <button className={channel === "node" ? "on" : ""} onClick={() => setView({ channel: channel === "node" ? "render" : "node" })}>Просмотр узла</button>}
+          {def.outputs.length > 0 && (
+            <button
+              className={channel === "node" ? "on" : ""}
+              onClick={() => setView({ channel: channel === "node" ? "render" : "node" })}
+            >
+              Просмотр узла
+            </button>
+          )}
           {node.type !== "output" && <button onClick={() => removeNode(node.id)}>Удалить</button>}
         </div>
       </Section>
@@ -128,7 +165,10 @@ function ExportTab() {
   const [maps, setMaps] = useState<Set<ExportMapId>>(new Set(DEFAULT_MAPS));
   const [busy, setBusy] = useState<{ p: number; l: string } | null>(null);
   const [edit, setEdit] = useState<string | null>(null);
-  const json = useMemo(() => JSON.stringify({ ...graph, tiling }, (k, v) => (k === "pos" ? undefined : v), 2), [graph, tiling]);
+  const json = useMemo(
+    () => JSON.stringify({ ...graph, tiling }, (k, v) => (k === "pos" ? undefined : v), 2),
+    [graph, tiling],
+  );
   const slug = graph.id.replace(/[^a-z0-9]+/gi, "_");
 
   const exportZip = async () => {
@@ -152,7 +192,12 @@ function ExportTab() {
   };
   const bundle = () => {
     const all = [...LIBRARY, ...user];
-    download(new Blob([JSON.stringify({ schema: "procmat-library/1", count: all.length, materials: all }, null, 1)], { type: "application/json" }), "procmat-library.json");
+    download(
+      new Blob([JSON.stringify({ schema: "procmat-library/1", count: all.length, materials: all }, null, 1)], {
+        type: "application/json",
+      }),
+      "procmat-library.json",
+    );
   };
 
   return (
@@ -160,17 +205,26 @@ function ExportTab() {
       <Section title="Карты текстур (PNG)">
         <Row label="Разрешение">
           <select value={res} onChange={(e) => setRes(+e.target.value)}>
-            {[512, 1024, 2048, 4096].map((r) => <option key={r} value={r}>{r} × {r}</option>)}
+            {[512, 1024, 2048, 4096].map((r) => (
+              <option key={r} value={r}>
+                {r} × {r}
+              </option>
+            ))}
           </select>
         </Row>
         <div className="grid grid-cols-2 gap-x-2 gap-y-1">
           {EXPORT_MAPS.map((m) => (
             <label key={m.id} className="flex cursor-pointer items-center gap-1.5 text-dim hover:text-fg">
-              <input type="checkbox" checked={maps.has(m.id)} onChange={(e) => {
-                const n = new Set(maps);
-                if (e.target.checked) n.add(m.id); else n.delete(m.id);
-                setMaps(n);
-              }} />
+              <input
+                type="checkbox"
+                checked={maps.has(m.id)}
+                onChange={(e) => {
+                  const n = new Set(maps);
+                  if (e.target.checked) n.add(m.id);
+                  else n.delete(m.id);
+                  setMaps(n);
+                }}
+              />
               {m.label}
             </label>
           ))}
@@ -178,30 +232,54 @@ function ExportTab() {
         <button className="acc mt-1" disabled={!!busy || maps.size === 0} onClick={exportZip}>
           {busy ? `${Math.round(busy.p * 100)}% · ${busy.l}` : "Скачать ZIP (PNG + JSON)"}
         </button>
-        <div className="text-[10.5px] leading-snug text-mute">Тайлы по 1024 px с перекрытием — 4K без ограничений видеопамяти. Все карты бесшовные.</div>
+        <div className="text-[10.5px] leading-snug text-mute">
+          Тайлы по 1024 px с перекрытием — 4K без ограничений видеопамяти. Все карты бесшовные.
+        </div>
       </Section>
       <Section title="Материал как JSON">
         <div className="grid grid-cols-2 gap-1.5">
-          <button onClick={() => download(new Blob([json], { type: "application/json" }), `${slug}.json`)}>Скачать .json</button>
-          <button onClick={() => navigator.clipboard?.writeText(json).then(() => setUi({ notice: "JSON скопирован" }))}>Копировать</button>
+          <button onClick={() => download(new Blob([json], { type: "application/json" }), `${slug}.json`)}>
+            Скачать .json
+          </button>
+          <button onClick={() => navigator.clipboard?.writeText(json).then(() => setUi({ notice: "JSON скопирован" }))}>
+            Копировать
+          </button>
           <button onClick={bundle}>Вся библиотека .json</button>
           <label className="flex h-6 cursor-pointer items-center justify-center border border-line2 hover:border-mute hover:bg-bg3">
             Импорт .json
-            <input type="file" accept=".json,application/json" className="hidden" onChange={async (e) => {
-              const f = e.target.files?.[0];
-              if (f) importText(await f.text());
-              e.target.value = "";
-            }} />
+            <input
+              type="file"
+              accept=".json,application/json"
+              className="hidden"
+              onChange={async (e) => {
+                const f = e.target.files?.[0];
+                if (f) importText(await f.text());
+                e.target.value = "";
+              }}
+            />
           </label>
         </div>
         <textarea rows={14} spellCheck={false} value={edit ?? json} onChange={(e) => setEdit(e.target.value)} />
         <div className="flex gap-1.5">
-          <button disabled={edit === null} onClick={() => { importText(edit!); setEdit(null); }}>Применить</button>
-          <button disabled={edit === null} onClick={() => setEdit(null)}>Сбросить</button>
+          <button
+            disabled={edit === null}
+            onClick={() => {
+              importText(edit!);
+              setEdit(null);
+            }}
+          >
+            Применить
+          </button>
+          <button disabled={edit === null} onClick={() => setEdit(null)}>
+            Сбросить
+          </button>
         </div>
       </Section>
       <Section title="Использование в проекте">
-        <pre className="mono overflow-x-auto whitespace-pre text-[10px] leading-relaxed text-dim" style={{ userSelect: "text" }}>{`import { Baker, buildMaterial,
+        <pre
+          className="mono overflow-x-auto whitespace-pre text-[10px] leading-relaxed text-dim"
+          style={{ userSelect: "text" }}
+        >{`import { Baker, buildMaterial,
   applyTiling } from "./procmat";
 
 const baker = new Baker(renderer);
@@ -210,7 +288,9 @@ baker.bake(graph, slot);   // graph = JSON
 const mat = buildMaterial(graph, slot.maps);
 applyTiling(slot.maps, 2);
 mesh.material = mat;`}</pre>
-        <div className="text-[10.5px] leading-snug text-mute">Папка src/lib/procmat самодостаточна (зависит только от three). Подробности — README.md внутри.</div>
+        <div className="text-[10.5px] leading-snug text-mute">
+          Папка src/lib/procmat самодостаточна (зависит только от three). Подробности — README.md внутри.
+        </div>
       </Section>
     </>
   );
@@ -219,13 +299,20 @@ mesh.material = mat;`}</pre>
 export function Inspector() {
   const tab = useStore((s) => s.rightTab);
   const setUi = useStore((s) => s.setUi);
-  const tabs: [typeof tab, string][] = [["material", "Материал"], ["node", "Нода"], ["export", "Экспорт"]];
+  const tabs: [typeof tab, string][] = [
+    ["material", "Материал"],
+    ["node", "Нода"],
+    ["export", "Экспорт"],
+  ];
   return (
     <aside className="flex w-[324px] shrink-0 flex-col border-l border-line bg-bg1">
       <div className="flex h-8 shrink-0 border-b border-line">
         {tabs.map(([k, l]) => (
-          <button key={k} onClick={() => setUi({ rightTab: k })}
-            className={`!h-full flex-1 !border-0 !border-b ${tab === k ? "!border-fg text-fg" : "!border-transparent text-dim"} lbl !tracking-[0.1em]`}>
+          <button
+            key={k}
+            onClick={() => setUi({ rightTab: k })}
+            className={`!h-full flex-1 !border-0 !border-b ${tab === k ? "!border-fg text-fg" : "!border-transparent text-dim"} lbl !tracking-[0.1em]`}
+          >
             {l}
           </button>
         ))}

@@ -41,17 +41,17 @@ npm run visual       # визуальный smoke-тест в headless Chromium 
 ```ts
 import { Baker, buildMaterial, applyTiling, LIBRARY } from "./procmat";
 
-const baker = new Baker(renderer);          // WebGLRenderer (WebGL2)
-const slot  = baker.createSlot(1024);       // набор render-target-ов
-const graph = LIBRARY.find(m => m.id === "wood.oak")!;   // или ваш JSON
+const baker = new Baker(renderer); // WebGLRenderer (WebGL2)
+const slot = baker.createSlot(1024); // набор render-target-ов
+const graph = LIBRARY.find((m) => m.id === "wood.oak")!; // или ваш JSON
 
-baker.bake(graph, slot);                    // граф → текстуры
-const material = buildMaterial(graph, slot.maps);       // MeshPhysicalMaterial
+baker.bake(graph, slot); // граф → текстуры
+const material = buildMaterial(graph, slot.maps); // MeshPhysicalMaterial
 applyTiling(slot.maps, 2);
 mesh.material = material;
 
 // изменили параметр — перезапекаем (без перекомпиляции шейдера):
-graph.nodes.find(n => n.id === "wood")!.params!.rings = 20;
+graph.nodes.find((n) => n.id === "wood")!.params!.rings = 20;
 baker.bake(graph, slot);
 
 // экспорт PNG-карт (4K и выше рендерится тайлами):
@@ -81,13 +81,13 @@ src/
 
 ## Горячие клавиши
 
-| Клавиша | Действие |
-|---|---|
-| `Ctrl+Z` / `Ctrl+Shift+Z` | Отменить / повторить |
-| `Delete` | Удалить выбранный узел |
-| `R` | Случайный материал |
-| `V` | Вариация текущего |
-| `G` | Свернуть/развернуть граф |
+| Клавиша                   | Действие                 |
+| ------------------------- | ------------------------ |
+| `Ctrl+Z` / `Ctrl+Shift+Z` | Отменить / повторить     |
+| `Delete`                  | Удалить выбранный узел   |
+| `R`                       | Случайный материал       |
+| `V`                       | Вариация текущего        |
+| `G`                       | Свернуть/развернуть граф |
 
 ## Лицензия
 

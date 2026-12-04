@@ -5,20 +5,20 @@
 
 ## Сравнение реализаций
 
-| Аспект | proto-1 «matgen» | proto-2 «procmat» (этот репозиторий) |
-|---|---|---|
-| Ядро | `src/lib/matgen/` (~19 файлов) | `src/lib/procmat/` (11 файлов) |
-| Схема | `procmat/1`, doc = `phys` + `nodes[]` | `procmat/1`, graph = `nodes[]` (физика в output-ноде) |
-| Ноды | ~30 типов, входы c инлайн-дефолтами (`inputs: { color: {node} \| 0.5 }`) | ~25 типов, связи `in: { socket: "id.out" }`, значения в `params` |
-| Материалы | 64 шт., **отдельные JSON** в `/materials/*.json` + `index.json` | 79 шт., **фабрики GraphBuilder** в коде (`library/*.ts`) |
-| Вариации | `varyDoc` + **`vary`-коэффициенты в ParamDef** и doc-level `vary: { path: [min,max] }` | `varyGraph`/`randomizeGraph`, `vary: "abs"\|"rel"\|"none"` — настроен редко |
-| Санитизация | `normalizeDoc` (дефолты, выкинуть неизвестные ноды/связи) | `validateGraph` (жёсткая: циклы, диапазоны, лимиты) + лимиты импорта |
-| Кэш шейдеров | нет (bake пересобирает программу) | `graphSignature` + LRU 24 программы в Baker |
-| Валидация графа | нет цикл-детекта | DFS-циклы, дубликаты id, self-link, диапазоны, лимит 500 узлов |
-| UI | панель + один GraphEditor | док-редактор, инспектор, библиотека с миниатюрами, каналы просмотра |
-| Тесты | нет | Vitest 21 тест + визуальный smoke (sparticuz Chromium) |
-| Ошибки UI | нет boundary | ErrorBoundary + понятный текст при отсутствии WebGL2 |
-| Dispose | частичный | полный (env, PMREM, геометрии, материалы, RT) |
+| Аспект          | proto-1 «matgen»                                                                       | proto-2 «procmat» (этот репозиторий)                                        |
+| --------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Ядро            | `src/lib/matgen/` (~19 файлов)                                                         | `src/lib/procmat/` (11 файлов)                                              |
+| Схема           | `procmat/1`, doc = `phys` + `nodes[]`                                                  | `procmat/1`, graph = `nodes[]` (физика в output-ноде)                       |
+| Ноды            | ~30 типов, входы c инлайн-дефолтами (`inputs: { color: {node} \| 0.5 }`)               | ~25 типов, связи `in: { socket: "id.out" }`, значения в `params`            |
+| Материалы       | 64 шт., **отдельные JSON** в `/materials/*.json` + `index.json`                        | 79 шт., **фабрики GraphBuilder** в коде (`library/*.ts`)                    |
+| Вариации        | `varyDoc` + **`vary`-коэффициенты в ParamDef** и doc-level `vary: { path: [min,max] }` | `varyGraph`/`randomizeGraph`, `vary: "abs"\|"rel"\|"none"` — настроен редко |
+| Санитизация     | `normalizeDoc` (дефолты, выкинуть неизвестные ноды/связи)                              | `validateGraph` (жёсткая: циклы, диапазоны, лимиты) + лимиты импорта        |
+| Кэш шейдеров    | нет (bake пересобирает программу)                                                      | `graphSignature` + LRU 24 программы в Baker                                 |
+| Валидация графа | нет цикл-детекта                                                                       | DFS-циклы, дубликаты id, self-link, диапазоны, лимит 500 узлов              |
+| UI              | панель + один GraphEditor                                                              | док-редактор, инспектор, библиотека с миниатюрами, каналы просмотра         |
+| Тесты           | нет                                                                                    | Vitest 21 тест + визуальный smoke (sparticuz Chromium)                      |
+| Ошибки UI       | нет boundary                                                                           | ErrorBoundary + понятный текст при отсутствии WebGL2                        |
+| Dispose         | частичный                                                                              | полный (env, PMREM, геометрии, материалы, RT)                               |
 
 ## Взять из proto-1 в proto-2 (backlog → в порядке приоритета)
 

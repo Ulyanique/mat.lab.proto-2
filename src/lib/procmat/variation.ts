@@ -31,8 +31,15 @@ function jitterColor(hex: string, r: Rng, amount: number, k = 1): string {
   return "#" + c.getHexString(THREE.SRGBColorSpace);
 }
 
-function varyNumber(def: Pick<ParamDef, "min" | "max" | "kind" | "vary">, cur: number, r: Rng, amount: number, strength = 1): number {
-  const min = def.min ?? 0, max = def.max ?? 1;
+function varyNumber(
+  def: Pick<ParamDef, "min" | "max" | "kind" | "vary">,
+  cur: number,
+  r: Rng,
+  amount: number,
+  strength = 1,
+): number {
+  const min = def.min ?? 0,
+    max = def.max ?? 1;
   let v: number;
   if (def.vary === "rel") v = cur * (1 + tri(r) * 0.35 * amount * strength);
   else v = cur + tri(r) * (max - min) * 0.12 * amount * strength;
@@ -54,7 +61,8 @@ export function applyVariant(graph: MaterialGraph, variant: Variant): MaterialGr
   const g = cloneGraph(graph);
   for (const [path, val] of Object.entries(variant.set)) {
     const i = path.indexOf(".");
-    const id = path.slice(0, i), key = path.slice(i + 1);
+    const id = path.slice(0, i),
+      key = path.slice(i + 1);
     const n = g.nodes.find((x) => x.id === id);
     if (n) n.params = { ...n.params, [key]: JSON.parse(JSON.stringify(val)) };
   }
@@ -71,7 +79,8 @@ export function varyGraph(graph: MaterialGraph, r: Rng, amount = 0.5): MaterialG
     for (const p of def.params) {
       if (p.key === "seed" || p.vary === "none") continue;
       const cur: ParamValue = params[p.key] ?? p.default;
-      if ((p.kind === "float" || p.kind === "int") && typeof cur === "number") params[p.key] = varyNumber(p, cur, r, amount);
+      if ((p.kind === "float" || p.kind === "int") && typeof cur === "number")
+        params[p.key] = varyNumber(p, cur, r, amount);
       else if (p.kind === "color" && typeof cur === "string") params[p.key] = jitterColor(cur, r, amount);
       else if (p.kind === "ramp" && Array.isArray(cur)) {
         const stops = (cur as RampStop[]).map((s, i, arr) => ({
@@ -87,7 +96,13 @@ export function varyGraph(graph: MaterialGraph, r: Rng, amount = 0.5): MaterialG
       if (isOut && !["roughness", "clearcoatRoughness", "thickness", "ao"].includes(s.name)) continue;
       const cur = params[s.name] ?? s.default;
       if (s.type === "f" && typeof cur === "number") {
-        params[s.name] = varyNumber({ min: s.min ?? 0, max: s.max ?? 1, kind: "float", vary: "abs" }, cur, r, amount, 0.6);
+        params[s.name] = varyNumber(
+          { min: s.min ?? 0, max: s.max ?? 1, kind: "float", vary: "abs" },
+          cur,
+          r,
+          amount,
+          0.6,
+        );
       } else if (s.type === "c" && typeof cur === "string" && !isOut) {
         params[s.name] = jitterColor(cur, r, amount, 0.7);
       }

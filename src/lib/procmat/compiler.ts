@@ -42,17 +42,24 @@ function convert(expr: string, from: SocketType, to: SocketType): string {
 /** Проверка графа: возвращает список проблем (пустой — граф корректен) */
 export function validateGraph(graph: MaterialGraph): string[] {
   const errs: string[] = [];
-  if (!graph || graph.schema !== "procmat/1") errs.push(`Неверная схема: ${String((graph as MaterialGraph | null)?.schema)} (нужна "procmat/1")`);
+  if (!graph || graph.schema !== "procmat/1")
+    errs.push(`Неверная схема: ${String((graph as MaterialGraph | null)?.schema)} (нужна "procmat/1")`);
   if (!graph || !Array.isArray(graph.nodes)) return [...errs, "Нет массива nodes"];
   if (graph.nodes.length > 500) errs.push(`Слишком много узлов: ${graph.nodes.length} (лимит 500)`);
   const ids = new Set<string>();
   let outputs = 0;
   for (const n of graph.nodes) {
-    if (!n || typeof n.id !== "string" || !n.id) { errs.push("Узел без id"); continue; }
+    if (!n || typeof n.id !== "string" || !n.id) {
+      errs.push("Узел без id");
+      continue;
+    }
     if (ids.has(n.id)) errs.push(`Дубликат id: ${n.id}`);
     ids.add(n.id);
     if (n.id.includes(".")) errs.push(`id не должен содержать точку: ${n.id}`);
-    if (!NODE_DEFS[n.type]) { errs.push(`Неизвестный тип узла "${n.type}" (${n.id})`); continue; }
+    if (!NODE_DEFS[n.type]) {
+      errs.push(`Неизвестный тип узла "${n.type}" (${n.id})`);
+      continue;
+    }
     if (n.type === "output") outputs++;
   }
   if (outputs !== 1) errs.push(`Нужен ровно один узел output (найдено ${outputs})`);
@@ -62,38 +69,59 @@ export function validateGraph(graph: MaterialGraph): string[] {
     if (!def) continue;
     for (const [inp, link] of Object.entries(n.in ?? {})) {
       if (!def.inputs.find((s) => s.name === inp)) errs.push(`${n.id}: нет входа "${inp}" у ${n.type}`);
-      if (typeof link !== "string" || !link) { errs.push(`${n.id}.${inp}: пустая связь`); continue; }
+      if (typeof link !== "string" || !link) {
+        errs.push(`${n.id}.${inp}: пустая связь`);
+        continue;
+      }
       const [sid, so] = parseLink(link);
       if (sid === n.id) errs.push(`${n.id}.${inp}: связь на самого себя`);
       const src = byId.get(sid);
-      if (!src) { errs.push(`${n.id}.${inp}: источник "${sid}" не найден`); continue; }
+      if (!src) {
+        errs.push(`${n.id}.${inp}: источник "${sid}" не найден`);
+        continue;
+      }
       const sdef = NODE_DEFS[src.type];
-      if (sdef && so && !sdef.outputs.find((o) => o.name === so)) errs.push(`${n.id}.${inp}: у ${src.type} нет выхода "${so}"`);
+      if (sdef && so && !sdef.outputs.find((o) => o.name === so))
+        errs.push(`${n.id}.${inp}: у ${src.type} нет выхода "${so}"`);
       if (sdef && !so && sdef.outputs.length === 0) errs.push(`${n.id}.${inp}: у ${src.type} нет выходов`);
     }
     for (const [k, v] of Object.entries(n.params ?? {})) {
       const pdef = def.params.find((p) => p.key === k);
       const sdef = def.inputs.find((s) => s.name === k);
-      if (!pdef && !sdef) { errs.push(`${n.id}: неизвестный параметр "${k}" у ${n.type}`); continue; }
+      if (!pdef && !sdef) {
+        errs.push(`${n.id}: неизвестный параметр "${k}" у ${n.type}`);
+        continue;
+      }
       const kind = pdef?.kind ?? (sdef?.type === "c" ? "color" : "float");
       const min = pdef?.min ?? sdef?.min;
       const max = pdef?.max ?? sdef?.max;
       if (kind === "float" || kind === "int") {
-        if (typeof v !== "number" || !Number.isFinite(v)) errs.push(`${n.id}.${k}: ожидается число, получено ${JSON.stringify(v)}`);
+        if (typeof v !== "number" || !Number.isFinite(v))
+          errs.push(`${n.id}.${k}: ожидается число, получено ${JSON.stringify(v)}`);
         else if (min !== undefined && v < min - 1e-9) errs.push(`${n.id}.${k}: ${v} < минимума ${min}`);
         else if (max !== undefined && v > max + 1e-9) errs.push(`${n.id}.${k}: ${v} > максимума ${max}`);
       } else if (kind === "bool") {
         if (typeof v !== "boolean") errs.push(`${n.id}.${k}: ожидается boolean`);
       } else if (kind === "enum") {
-        if (typeof v !== "string" || !(pdef?.options ?? []).includes(v)) errs.push(`${n.id}.${k}: неверное значение enum ${JSON.stringify(v)}`);
+        if (typeof v !== "string" || !(pdef?.options ?? []).includes(v))
+          errs.push(`${n.id}.${k}: неверное значение enum ${JSON.stringify(v)}`);
       } else if (kind === "color") {
-        if (typeof v !== "string" || !/^#[0-9a-fA-F]{6}$/.test(v)) errs.push(`${n.id}.${k}: ожидается hex-цвет #rrggbb, получено ${JSON.stringify(v)}`);
+        if (typeof v !== "string" || !/^#[0-9a-fA-F]{6}$/.test(v))
+          errs.push(`${n.id}.${k}: ожидается hex-цвет #rrggbb, получено ${JSON.stringify(v)}`);
       } else if (kind === "ramp") {
-        if (!Array.isArray(v) || v.length < 2 || v.length > 8) errs.push(`${n.id}.${k}: рамп должен содержать 2..8 стопов`);
-        else for (const s of v) {
-          if (typeof s?.p !== "number" || s.p < 0 || s.p > 1 || typeof s?.c !== "string" || !/^#[0-9a-fA-F]{6}$/.test(s.c))
-            errs.push(`${n.id}.${k}: неверный стоп рампа ${JSON.stringify(s)}`);
-        }
+        if (!Array.isArray(v) || v.length < 2 || v.length > 8)
+          errs.push(`${n.id}.${k}: рамп должен содержать 2..8 стопов`);
+        else
+          for (const s of v) {
+            if (
+              typeof s?.p !== "number" ||
+              s.p < 0 ||
+              s.p > 1 ||
+              typeof s?.c !== "string" ||
+              !/^#[0-9a-fA-F]{6}$/.test(s.c)
+            )
+              errs.push(`${n.id}.${k}: неверный стоп рампа ${JSON.stringify(s)}`);
+          }
       }
     }
   }
@@ -141,7 +169,14 @@ export function compileGraph(graph: MaterialGraph): CompiledProgram {
   const ctxIds = new Map<string, number>([["uv", 0]]);
   const uname = (idx: number, key: string) => `u${idx}_${key}`;
 
-  const addUniform = (idx: number, nodeId: string, key: string, kind: ParamKind, options: string[] | undefined, fallback: ParamValue) => {
+  const addUniform = (
+    idx: number,
+    nodeId: string,
+    key: string,
+    kind: ParamKind,
+    options: string[] | undefined,
+    fallback: ParamValue,
+  ) => {
     const name = uname(idx, key);
     if (kind === "float") decls.push(`uniform float ${name};`);
     else if (kind === "color") decls.push(`uniform vec3 ${name};`);
@@ -154,10 +189,18 @@ export function compileGraph(graph: MaterialGraph): CompiledProgram {
     if (declared.has(e.n.id)) return;
     declared.add(e.n.id);
     const def = getDef(e.n.type);
-    if (e.n.type !== "output") for (const p of def.params) addUniform(e.idx, e.n.id, p.key, p.kind, p.options, p.default);
+    if (e.n.type !== "output")
+      for (const p of def.params) addUniform(e.idx, e.n.id, p.key, p.kind, p.options, p.default);
     for (const s of def.inputs) {
       if (s.type === "v") continue;
-      addUniform(e.idx, e.n.id, s.name, s.type === "c" ? "color" : "float", undefined, s.default ?? (s.type === "c" ? "#808080" : 0));
+      addUniform(
+        e.idx,
+        e.n.id,
+        s.name,
+        s.type === "c" ? "color" : "float",
+        undefined,
+        s.default ?? (s.type === "c" ? "#808080" : 0),
+      );
     }
   };
 
@@ -190,7 +233,10 @@ export function compileGraph(graph: MaterialGraph): CompiledProgram {
     const def = getDef(e.n.type);
     declareNode(e);
     let ci = ctxIds.get(ctx);
-    if (ci === undefined) { ci = ctxIds.size; ctxIds.set(ctx, ci); }
+    if (ci === undefined) {
+      ci = ctxIds.size;
+      ctxIds.set(ctx, ci);
+    }
     const base = `n${e.idx}c${ci}`;
     const outs: Record<string, { v: string; t: SocketType }> = {};
     for (const o of def.outputs) {
@@ -212,7 +258,9 @@ export function compileGraph(graph: MaterialGraph): CompiledProgram {
         if (link && src) {
           const uvName = `${base}_tuv${k}`;
           ctxIds.set(uvName, ctxIds.size);
-          body.push(`vec2 ${uvName} = ${ctx} + vec2(${dx.toFixed(4)}, ${dy.toFixed(4)}) * (${uname(e.idx, def.taps!.radius)} / 1024.0);`);
+          body.push(
+            `vec2 ${uvName} = ${ctx} + vec2(${dx.toFixed(4)}, ${dy.toFixed(4)}) * (${uname(e.idx, def.taps!.radius)} / 1024.0);`,
+          );
           const [sid, so] = parseLink(link);
           const outs2 = emit(sid, uvName);
           const o = outs2[so ?? getDef(src.n.type).outputs[0].name];
@@ -254,7 +302,12 @@ export function compileGraph(graph: MaterialGraph): CompiledProgram {
   /* ---- выходной узел ---- */
   declareNode(outEntry);
   const outDef = getDef("output");
-  const get = (name: string) => resolveInput(outEntry, outDef.inputs.find((s) => s.name === name)!, "uv");
+  const get = (name: string) =>
+    resolveInput(
+      outEntry,
+      outDef.inputs.find((s) => s.name === name)!,
+      "uv",
+    );
   const main = [
     `  vec3 oBase = clamp(${get("baseColor")}, 0.0, 1.0);`,
     `  float oOpacity = clamp(${get("opacity")}, 0.0, 1.0);`,
