@@ -831,5 +831,10 @@
       "size": 150,
       "seed": 11
     }
+  },
+  "view": {
+    "tone": "aces",
+    "background": "dark",
+    "bloom": true
   }
 }

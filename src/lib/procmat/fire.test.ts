@@ -9,7 +9,12 @@ describe("procmat: узлы анимации (input.time, uv.scroll)", () => {
   it("input.time компилируется в uniform u_time и делает граф анимированным", () => {
     const g = new GraphBuilder("t.min", "Минимум", "Тест");
     const t = g.add("input.time", {}, {}, "time");
-    g.out({ baseColor: g.ramp(t, [[0, "#000000"], [1, "#ffffff"]]) });
+    g.out({
+      baseColor: g.ramp(t, [
+        [0, "#000000"],
+        [1, "#ffffff"],
+      ]),
+    });
     expect(validateGraph(g.build())).toEqual([]);
     expect(graphUsesTime(g.build())).toBe(true);
     const prog = compileGraph(g.build());
@@ -68,7 +73,11 @@ describe("procmat: горящие материалы (LABS-022)", () => {
   });
 
   it("материалы огня входят в библиотеку и снапшот", () => {
-    for (const m of fire) expect(LIBRARY.some((x) => x.id === m.id), m.id).toBe(true);
+    for (const m of fire)
+      expect(
+        LIBRARY.some((x) => x.id === m.id),
+        m.id,
+      ).toBe(true);
   });
 
   it("старые горячие материалы (лавa, угли) тоже анимированы", () => {
@@ -135,5 +144,17 @@ describe("procmat: дым lab.fx/1", () => {
     expect(lava.fx?.sparks).toBeDefined();
     expect(lava.fx?.smoke?.count).toBeGreaterThan(0);
     expect(validateGraph(lava)).toEqual([]);
+  });
+});
+
+describe("procmat: рекомендация показа (graph.view)", () => {
+  it("огневые материалы несут view {aces, dark, bloom}; валидация проходит", async () => {
+    const { validateGraph } = await import("./compiler");
+    for (const m of FIRE) {
+      expect(m.view?.tone, m.id).toBe("aces");
+      expect(m.view?.background, m.id).toBe("dark");
+      expect(m.view?.bloom, m.id).toBe(true);
+      expect(validateGraph(m)).toEqual([]);
+    }
   });
 });

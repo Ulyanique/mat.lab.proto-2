@@ -18,6 +18,25 @@ import { DEFAULT_VIEW, type ViewSettings } from "./Studio";
 
 export type RightTab = "material" | "node" | "export";
 
+const TONES = ["neutral", "aces", "agx", "none"];
+const BGS = ["env", "dark", "light"];
+
+/**
+ * Накладывает рекомендацию показа материала (graph.view) на настройки вьюпорта.
+ * Применяются только известные поля; остальное пользовательское — не трогается.
+ */
+export function mergeViewHint(base: ViewSettings, g: MaterialGraph | null | undefined): ViewSettings {
+  const hint = g?.view;
+  if (!hint) return base;
+  const next = { ...base };
+  if (hint.tone && TONES.includes(hint.tone)) next.tone = hint.tone as ViewSettings["tone"];
+  if (hint.background && BGS.includes(hint.background)) next.background = hint.background as ViewSettings["background"];
+  if (typeof hint.bloom === "boolean") next.bloom = hint.bloom;
+  if (typeof hint.exposure === "number" && Number.isFinite(hint.exposure) && hint.exposure >= 0.3 && hint.exposure <= 3)
+    next.exposure = hint.exposure;
+  return next;
+}
+
 interface State {
   graph: MaterialGraph;
   rev: number;
@@ -150,7 +169,13 @@ export const useStore = create<State>((set, get) => {
     loadMaterial: (g) =>
       set((s) => {
         const graph = ensureLayout(cloneGraph(g));
-        return { ...hist(s), graph, rev: s.rev + 1, selected: null, view: { ...s.view, tiling: graph.tiling ?? 1 } };
+        return {
+          ...hist(s),
+          graph,
+          rev: s.rev + 1,
+          selected: null,
+          view: { ...mergeViewHint(s.view, graph), tiling: graph.tiling ?? 1 },
+        };
       }),
     setParam: (id, key, value) =>
       set((s) => ({ ...hist(s, `${id}.${key}`), graph: setParam(s.graph, id, key, value), rev: s.rev + 1 })),
@@ -191,7 +216,13 @@ export const useStore = create<State>((set, get) => {
       for (let i = 0; i < 6 && pick.id === cur; i++) pick = all[Math.floor(Math.random() * all.length)];
       set((s) => {
         const g = ensureLayout(randomizeGraph(cloneGraph(pick), randomRng(), Math.max(0.35, s.varyAmount)));
-        return { ...hist(s), graph: g, rev: s.rev + 1, selected: null, view: { ...s.view, tiling: g.tiling ?? 1 } };
+        return {
+          ...hist(s),
+          graph: g,
+          rev: s.rev + 1,
+          selected: null,
+          view: { ...mergeViewHint(s.view, g), tiling: g.tiling ?? 1 },
+        };
       });
     },
     applyVariantAt: (i) =>

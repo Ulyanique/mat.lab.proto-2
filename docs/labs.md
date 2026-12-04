@@ -112,7 +112,7 @@ UI/UX-язык и контракты данных, поэтому любой и�
 ## 7. Состояние на 2026-12-04
 
 - Стандарт 0.1-draft: стек/слои/UI-токены/тесты/экспорт — зафиксированы, см. `lab-standards.md`.
-- mat.lab.proto-2: **81 тест**, `npm run verify` зелёный, visual PASS (freeze + ACES + bloom), снапшот 83 материалов — LABS-022 (огонь: лава/пламени + искры/дым `lab.fx/1` + bloom; freeze `?freeze=1&t=2`).
+- mat.lab.proto-2: **82 теста**, `npm run verify` зелёный, visual PASS (freeze + ACES + bloom), снапшот 83 материалов — LABS-022 (огонь: лава/пламени + искры/дым `lab.fx/1` + bloom; freeze `?freeze=1&t=2`). Подсказка показа `view` в графе (tone/background/bloom/exposure): студия применяет при выборе из библиотеки; интероп-читатели игнорируют.
 - parts.lab.proto-1…4: анализ проведён (`parts-lab-exchange.md`), предложение стандарта в обменных документах.
 - Сделано из roadmap: **И-1, И-2, И-7, И-8, И-9**, снапшот-мост `materials/`, шрифты-унификация.
 - LABS-пакет (Drive `arena.ai/LABS` + `docs/labs/`, версия 0.1.1, 2026-12-04): канон-документы

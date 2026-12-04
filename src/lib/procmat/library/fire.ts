@@ -111,13 +111,21 @@ function lava(): MaterialGraph {
     },
     smoke: { count: 22, life: 3.2, rise: 0.75, size: 150, seed: 11 },
   };
+  // Рекомендация показа: ACES (roll-off бережёт насыщенность) + тёмный фон + bloom
+  out.view = { tone: "aces", background: "dark", bloom: true };
   return out;
 }
 const lavaM = lava();
 lavaM.variants = [
   {
     name: "Медленная корка",
-    set: { "drift.speedX": 0.003, "drift.speedY": 0.001, "under.speedX": 0.008, "under.speedY": -0.004, "flick.freq": 1 },
+    set: {
+      "drift.speedX": 0.003,
+      "drift.speedY": 0.001,
+      "under.speedX": 0.008,
+      "under.speedY": -0.004,
+      "flick.freq": 1,
+    },
   },
   {
     name: "Бурный поток",
@@ -166,7 +174,7 @@ function flame(spec: FlameSpec): MaterialGraph {
   ]);
   const emiCore = g.mix(emi, g.color(spec.hot, "coreColor"), g.mul(core, 0.75));
 
-  return g.out(
+  const out = g.out(
     {
       baseColor: g.mix(g.color(spec.deep, "deepbase"), g.color(spec.main, "mantle"), g.mul(flow, 0.1)),
       roughness: g.minus(0.5, g.mul(flare, 0.25)),
@@ -175,6 +183,8 @@ function flame(spec: FlameSpec): MaterialGraph {
     },
     { emissionStrength: 3.6, heightScale: 0.015 },
   );
+  out.view = { tone: "aces", background: "dark", bloom: true };
+  return out;
 }
 
 const FLAMES: FlameSpec[] = [

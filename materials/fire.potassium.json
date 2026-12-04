@@ -271,5 +271,10 @@
         "emission": "n10"
       }
     }
-  ]
+  ],
+  "view": {
+    "tone": "aces",
+    "background": "dark",
+    "bloom": true
+  }
 }

@@ -130,6 +130,21 @@ export interface FxDesc {
   smoke?: FxSmoke;
 }
 
+/**
+ * Рекомендация показа (необязательная): как вьюпорт должен показывать материал.
+ * Читатель-интероп без вьюпорта просто игнорирует поле; валидатор — тоже.
+ */
+export interface MaterialViewHint {
+  /** tone mapping: "neutral" | "aces" | "agx" | "none" */
+  tone?: string;
+  /** фон: "env" | "dark" | "light" */
+  background?: string;
+  /** включить bloom-постпроцесс */
+  bloom?: boolean;
+  /** экспозиция 0.3..3 */
+  exposure?: number;
+}
+
 export interface MaterialGraph {
   schema: "procmat/1";
   id: string;
@@ -142,6 +157,8 @@ export interface MaterialGraph {
   variants?: Variant[];
   /** эффекты поверх материала (схема lab.fx/1) — искры, в перспективе дым */
   fx?: FxDesc;
+  /** рекомендация показа вьюпортом (ACES/bloom/фон) */
+  view?: MaterialViewHint;
 }
 
 /** Набор запечённых текстур (GPU). Все линейные, кроме оговорённого. */

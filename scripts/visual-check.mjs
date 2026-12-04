@@ -75,16 +75,16 @@ function startServer() {
 }
 
 async function main() {
-    let server = null;
-    let url = BASE_URL;
-    try {
-      if (!url) {
-        server = await startServer();
-        url = `http://127.0.0.1:${PORT}/`;
-      }
-      // Freeze-режим детерминизма: время анимации остановлено → кадры воспроизводимы (LABS-015)
-      url += (url.includes("?") ? "&" : "?") + "freeze=1&t=2";
-      console.log(`[visual] target: ${url}`);
+  let server = null;
+  let url = BASE_URL;
+  try {
+    if (!url) {
+      server = await startServer();
+      url = `http://127.0.0.1:${PORT}/`;
+    }
+    // Freeze-режим детерминизма: время анимации остановлено → кадры воспроизводимы (LABS-015)
+    url += (url.includes("?") ? "&" : "?") + "freeze=1&t=2";
+    console.log(`[visual] target: ${url}`);
 
     // @sparticuz/chromium извлекает системные библиотеки (al2023.tar.br) только в Lambda/AWS.
     // В обычной Linux-песочнице делаем это сами и прописываем LD_LIBRARY_PATH.
@@ -176,25 +176,23 @@ async function main() {
       }, label);
 
     if (await clickByName("текущий поток")) {
-      // ACES для огня: теплый roll-off вместо выбеливания (урок сравнения с earth.lava)
-      await page.evaluate(() => {
-        const selects = [...document.querySelectorAll("select")];
-        const bg = selects.find((s) => [...s.options].some((o) => o.value === "dark"));
-        if (bg) {
-          bg.value = "dark";
-          bg.dispatchEvent(new Event("change", { bubbles: true }));
-        }
-        window.__store.getState().setView({ tone: "aces", res: 2048, bloom: true });
-      });
+      // Подсказка показа (graph.view: aces/dark/bloom) применяется loadMaterial автоматически
+      await page.evaluate(() => window.__store.getState().setView({ res: 2048 }));
       await new Promise((r) => setTimeout(r, 3000));
       const fireState = await page.evaluate(() => ({
         frozenTime: window.__studio ? window.__studio.time : null,
         header: document.body.innerText.slice(0, 120),
+        view: window.__store ? window.__store.getState().view : null,
       }));
       if (!fireState.header.includes("FIRE.LAVA"))
         console.log(
           `[visual] WARNING: ожидался fire.lava, заголовок: ${fireState.header.split("\n").slice(0, 2).join(" ")}`,
         );
+      const v = fireState.view ?? {};
+      console.log(`[visual] fire view hint applied: tone=${v.tone} bg=${v.background} bloom=${v.bloom}`);
+      if (!(v.tone === "aces" && v.background === "dark" && v.bloom === true)) {
+        console.log("[visual] WARNING: view-подсказка огня не применилась");
+      }
       console.log(`[visual] fire material loaded, frozen t=${fireState.frozenTime}`);
       await page.screenshot({ path: path.join(SHOTS, "studio-fire-lava.png") });
       console.log("[visual] fire screenshot: studio-fire-lava.png");
