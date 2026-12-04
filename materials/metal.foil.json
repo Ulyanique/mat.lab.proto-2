@@ -1,0 +1,197 @@
+{
+  "schema": "procmat/1",
+  "id": "metal.foil",
+  "name": "Мятая фольга",
+  "category": "Металл",
+  "tags": [
+    "metal",
+    "foil"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "warp.noise",
+      "params": {
+        "scale": 4,
+        "amount": 0.07,
+        "octaves": 4,
+        "seed": 4
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 4,
+        "scaleY": 4,
+        "type": "ridged",
+        "octaves": 6,
+        "gain": 0.55,
+        "contrast": 1.4,
+        "seed": 5
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "noise.cellular",
+      "params": {
+        "scaleX": 9,
+        "scaleY": 9,
+        "jitter": 1,
+        "seed": 6
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 64,
+        "scaleY": 64,
+        "octaves": 3,
+        "contrast": 1.6,
+        "seed": 7
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "math.invert",
+      "params": {},
+      "in": {
+        "in": "n3.dist"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.35
+      },
+      "in": {
+        "a": "n5"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.5
+      },
+      "in": {
+        "a": "n2"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.05
+      },
+      "in": {
+        "a": "n4"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n7",
+        "b": "n8"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n6",
+        "b": "n9"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#b9bdbf"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "a": "#f2f3f3",
+        "fac": 0.6
+      },
+      "in": {
+        "b": "n11"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.12
+      },
+      "in": {
+        "a": "n4"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.2
+      },
+      "in": {
+        "b": "n13"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.035,
+        "metalness": 1
+      },
+      "in": {
+        "baseColor": "n12",
+        "roughness": "n14",
+        "height": "n10"
+      }
+    }
+  ]
+}

@@ -1,0 +1,320 @@
+{
+  "schema": "procmat/1",
+  "id": "build_ceramic_tiles",
+  "name": "Керамическая плитка",
+  "category": "Строительные",
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "tiles",
+      "type": "pattern.bricks",
+      "pos": [
+        30,
+        20
+      ],
+      "params": {
+        "cols": 4,
+        "rows": 4,
+        "mortar": 0.014,
+        "bevel": 0.012,
+        "offset": 0,
+        "seed": 3
+      }
+    },
+    {
+      "id": "cloud",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        368
+      ],
+      "params": {
+        "scaleX": 6,
+        "scaleY": 6,
+        "octaves": 4,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 4
+      }
+    },
+    {
+      "id": "fine",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        628
+      ],
+      "params": {
+        "scaleX": 140,
+        "scaleY": 140,
+        "octaves": 3,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 5
+      }
+    },
+    {
+      "id": "tilevar",
+      "type": "math.levels",
+      "pos": [
+        296,
+        20
+      ],
+      "params": {
+        "inLow": 0,
+        "inHigh": 1,
+        "gamma": 1,
+        "outLow": 0.96,
+        "outHigh": 1.03,
+        "clamp": true
+      },
+      "in": {
+        "in": "tiles.id"
+      }
+    },
+    {
+      "id": "mulvar",
+      "type": "color.mix",
+      "pos": [
+        562,
+        20
+      ],
+      "params": {
+        "mode": "multiply",
+        "clamp": true,
+        "a": "#f1efe8",
+        "fac": 1
+      },
+      "in": {
+        "b": "tilevar.value"
+      }
+    },
+    {
+      "id": "cloudmask",
+      "type": "math.levels",
+      "pos": [
+        296,
+        258
+      ],
+      "params": {
+        "inLow": 0.4,
+        "inHigh": 0.8,
+        "gamma": 1,
+        "outLow": 0,
+        "outHigh": 0.5,
+        "clamp": true
+      },
+      "in": {
+        "in": "cloud.value"
+      }
+    },
+    {
+      "id": "glaze",
+      "type": "color.mix",
+      "pos": [
+        828,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "b": "#d8d4c8"
+      },
+      "in": {
+        "a": "mulvar.color",
+        "fac": "cloudmask.value"
+      }
+    },
+    {
+      "id": "grout",
+      "type": "color.ramp",
+      "pos": [
+        296,
+        496
+      ],
+      "params": {
+        "interp": "smooth",
+        "ramp": [
+          {
+            "p": 0.2,
+            "c": "#85827b"
+          },
+          {
+            "p": 0.8,
+            "c": "#a39f97"
+          }
+        ]
+      },
+      "in": {
+        "in": "fine.value"
+      }
+    },
+    {
+      "id": "color",
+      "type": "color.mix",
+      "pos": [
+        1094,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true
+      },
+      "in": {
+        "a": "grout.color",
+        "b": "glaze.color",
+        "fac": "tiles.mask"
+      }
+    },
+    {
+      "id": "tr",
+      "type": "math.levels",
+      "pos": [
+        296,
+        686
+      ],
+      "params": {
+        "inLow": 0.3,
+        "inHigh": 0.7,
+        "gamma": 1,
+        "outLow": 0.05,
+        "outHigh": 0.12,
+        "clamp": true
+      },
+      "in": {
+        "in": "fine.value"
+      }
+    },
+    {
+      "id": "rough",
+      "type": "color.mix",
+      "pos": [
+        562,
+        214
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "a": "#e6e6e6"
+      },
+      "in": {
+        "b": "tr.value",
+        "fac": "tiles.mask"
+      }
+    },
+    {
+      "id": "bevel",
+      "type": "math.levels",
+      "pos": [
+        296,
+        924
+      ],
+      "params": {
+        "inLow": 0,
+        "inHigh": 1,
+        "gamma": 0.5,
+        "outLow": 0,
+        "outHigh": 1,
+        "clamp": true
+      },
+      "in": {
+        "in": "tiles.height"
+      }
+    },
+    {
+      "id": "math1",
+      "type": "math.op",
+      "pos": [
+        562,
+        408
+      ],
+      "params": {
+        "op": "mul",
+        "b": 0.3
+      },
+      "in": {
+        "a": "bevel.value"
+      }
+    },
+    {
+      "id": "math2",
+      "type": "math.op",
+      "pos": [
+        828,
+        214
+      ],
+      "params": {
+        "op": "add",
+        "b": 0.7
+      },
+      "in": {
+        "a": "math1.value"
+      }
+    },
+    {
+      "id": "height",
+      "type": "color.mix",
+      "pos": [
+        1094,
+        214
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "a": "#0d0d0d"
+      },
+      "in": {
+        "b": "math2.value",
+        "fac": "tiles.mask"
+      }
+    },
+    {
+      "id": "__autoao",
+      "type": "filter.ao",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "radius": 12,
+        "strength": 2.88
+      },
+      "in": {
+        "in": "height.color"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        1360,
+        20
+      ],
+      "params": {
+        "heightScale": 0.06,
+        "ior": 1.5,
+        "specularIntensity": 1,
+        "attenuationColor": "#ffffff",
+        "attenuationDistance": 100,
+        "clearcoat": 1,
+        "clearcoatRoughness": 0.04,
+        "sheen": 0,
+        "sheenRoughness": 0.5,
+        "sheenColor": "#ffffff",
+        "iridescence": 0,
+        "iridescenceIOR": 1.3,
+        "iridMax": 400,
+        "anisotropy": 0,
+        "anisotropyRotation": 0,
+        "dispersion": 0,
+        "emissionStrength": 1
+      },
+      "in": {
+        "baseColor": "color.color",
+        "roughness": "rough.color",
+        "height": "height.color",
+        "ao": "__autoao.ao"
+      }
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "schema": "procmat/1",
+  "id": "glass.honey",
+  "name": "Мёд / янтарь",
+  "category": "Стекло и жидкости",
+  "tags": [
+    "liquid",
+    "resin"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "warp.noise",
+      "params": {
+        "scale": 3,
+        "amount": 0.03,
+        "octaves": 3,
+        "seed": 2
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.spots",
+      "params": {
+        "scaleX": 12,
+        "scaleY": 12,
+        "density": 0.5,
+        "rmin": 0.04,
+        "rmax": 0.16,
+        "soft": 0.3,
+        "seed": 3
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 3,
+        "scaleY": 3,
+        "octaves": 5,
+        "contrast": 1.6,
+        "seed": 4
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.8
+      },
+      "in": {
+        "a": "n2.mask"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "a": "#ffffff",
+        "b": "#ffe9b0"
+      },
+      "in": {
+        "fac": "n4"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.05
+      },
+      "in": {
+        "a": "n2.mask"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.05
+      },
+      "in": {
+        "b": "n6"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.2
+      },
+      "in": {
+        "a": "n3"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.2
+      },
+      "in": {
+        "a": "n2.dome"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n8",
+        "b": "n9"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "ior": 1.49,
+        "attenuationColor": "#e08a0c",
+        "attenuationDistance": 0.28,
+        "heightScale": 0.012,
+        "clearcoat": 0,
+        "transmission": 1,
+        "thickness": 1.2
+      },
+      "in": {
+        "baseColor": "n5",
+        "roughness": "n7",
+        "height": "n10"
+      }
+    }
+  ]
+}

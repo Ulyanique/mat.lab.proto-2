@@ -1,0 +1,126 @@
+{
+  "schema": "procmat/1",
+  "count": 20,
+  "materials": [
+    {
+      "id": "parts.aluminium",
+      "name": "Алюминий, анод. (EN AW-6082)",
+      "category": "Покрытия (parts)",
+      "file": "parts.aluminium.json"
+    },
+    {
+      "id": "parts.bearing_ring",
+      "name": "Сталь 100Cr6 / ШХ15, шлифованная",
+      "category": "Покрытия (parts)",
+      "file": "parts.bearing_ring.json"
+    },
+    {
+      "id": "parts.bearing_steel",
+      "name": "Сталь 100Cr6 / ШХ15, полированная",
+      "category": "Покрытия (parts)",
+      "file": "parts.bearing_steel.json"
+    },
+    {
+      "id": "parts.black_oxide",
+      "name": "Сталь, оксидирование (чёрное)",
+      "category": "Покрытия (parts)",
+      "file": "parts.black_oxide.json"
+    },
+    {
+      "id": "parts.brass",
+      "name": "Латунь Л63 (CuZn37)",
+      "category": "Покрытия (parts)",
+      "file": "parts.brass.json"
+    },
+    {
+      "id": "parts.ceramic_si3n4",
+      "name": "Керамика Si₃N₄",
+      "category": "Покрытия (parts)",
+      "file": "parts.ceramic_si3n4.json"
+    },
+    {
+      "id": "parts.hdg",
+      "name": "Сталь, горячее цинкование",
+      "category": "Покрытия (parts)",
+      "file": "parts.hdg.json"
+    },
+    {
+      "id": "parts.nylon_blue",
+      "name": "Полиамид PA6 (вставка, синий)",
+      "category": "Покрытия (parts)",
+      "file": "parts.nylon_blue.json"
+    },
+    {
+      "id": "parts.phosphate",
+      "name": "Сталь, фосфатирование",
+      "category": "Покрытия (parts)",
+      "file": "parts.phosphate.json"
+    },
+    {
+      "id": "parts.plain_steel",
+      "name": "Сталь, светлая (без покрытия)",
+      "category": "Покрытия (parts)",
+      "file": "parts.plain_steel.json"
+    },
+    {
+      "id": "parts.polyamide",
+      "name": "Полиамид PA66-GF25",
+      "category": "Покрытия (parts)",
+      "file": "parts.polyamide.json"
+    },
+    {
+      "id": "parts.rubber_fkm",
+      "name": "Фторкаучук FKM 75 Sh A",
+      "category": "Покрытия (parts)",
+      "file": "parts.rubber_fkm.json"
+    },
+    {
+      "id": "parts.rubber_nbr",
+      "name": "Резина NBR 70 Sh A",
+      "category": "Покрытия (parts)",
+      "file": "parts.rubber_nbr.json"
+    },
+    {
+      "id": "parts.silicone_red",
+      "name": "Силикон VMQ 70 Sh A, красный",
+      "category": "Покрытия (parts)",
+      "file": "parts.silicone_red.json"
+    },
+    {
+      "id": "parts.stainless_440c",
+      "name": "Нерж. сталь AISI 440C, полированная",
+      "category": "Покрытия (parts)",
+      "file": "parts.stainless_440c.json"
+    },
+    {
+      "id": "parts.stainless_a2",
+      "name": "Нерж. сталь A2-70 (AISI 304)",
+      "category": "Покрытия (parts)",
+      "file": "parts.stainless_a2.json"
+    },
+    {
+      "id": "parts.steel_cage",
+      "name": "Сталь листовая, штамповка",
+      "category": "Покрытия (parts)",
+      "file": "parts.steel_cage.json"
+    },
+    {
+      "id": "parts.steel_plate",
+      "name": "Сталь S235 (прокат)",
+      "category": "Покрытия (parts)",
+      "file": "parts.steel_plate.json"
+    },
+    {
+      "id": "parts.zinc_blue",
+      "name": "Сталь, цинк белый (Zn8/A2C)",
+      "category": "Покрытия (parts)",
+      "file": "parts.zinc_blue.json"
+    },
+    {
+      "id": "parts.zinc_yellow",
+      "name": "Сталь, цинк жёлтый (Zn8/C)",
+      "category": "Покрытия (parts)",
+      "file": "parts.zinc_yellow.json"
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "schema": "procmat/1",
+  "id": "glass_bottle_green",
+  "name": "Стекло бутылочное",
+  "category": "Стекло и жидкости",
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "wobble",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        20
+      ],
+      "params": {
+        "scaleX": 3,
+        "scaleY": 3,
+        "octaves": 4,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 11
+      }
+    },
+    {
+      "id": "bubbles",
+      "type": "noise.cellular",
+      "pos": [
+        30,
+        280
+      ],
+      "params": {
+        "scaleX": 22,
+        "scaleY": 22,
+        "jitter": 1,
+        "metric": "euclid",
+        "seed": 6
+      }
+    },
+    {
+      "id": "radius",
+      "type": "math.levels",
+      "pos": [
+        296,
+        20
+      ],
+      "params": {
+        "inLow": 0,
+        "inHigh": 1,
+        "gamma": 1,
+        "outLow": 0.08,
+        "outHigh": 0.3,
+        "clamp": true
+      },
+      "in": {
+        "in": "bubbles.id"
+      }
+    },
+    {
+      "id": "sparse",
+      "type": "math.levels",
+      "pos": [
+        296,
+        258
+      ],
+      "params": {
+        "inLow": 0.8,
+        "inHigh": 0.82,
+        "gamma": 1,
+        "outLow": 0,
+        "outHigh": 1,
+        "clamp": true
+      },
+      "in": {
+        "in": "bubbles.id"
+      }
+    },
+    {
+      "id": "dome",
+      "type": "math.op",
+      "pos": [
+        562,
+        20
+      ],
+      "params": {
+        "op": "div"
+      },
+      "in": {
+        "a": "bubbles.dist",
+        "b": "radius.value"
+      }
+    },
+    {
+      "id": "bubbleh",
+      "type": "math.op",
+      "pos": [
+        828,
+        20
+      ],
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "dome.value",
+        "b": "sparse.value"
+      }
+    },
+    {
+      "id": "height",
+      "type": "color.mix",
+      "pos": [
+        1094,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.5
+      },
+      "in": {
+        "a": "wobble.value",
+        "b": "bubbleh.value"
+      }
+    },
+    {
+      "id": "__autoao",
+      "type": "filter.ao",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "radius": 12,
+        "strength": 1.2
+      },
+      "in": {
+        "in": "height.color"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        1360,
+        20
+      ],
+      "params": {
+        "baseColor": "#f0fff2",
+        "roughness": 0.02,
+        "heightScale": 0.02,
+        "ior": 1.52,
+        "specularIntensity": 1,
+        "attenuationColor": "#2f9a45",
+        "attenuationDistance": 0.5,
+        "transmission": 1,
+        "thickness": 1.4,
+        "clearcoat": 0,
+        "clearcoatRoughness": 0.1,
+        "sheen": 0,
+        "sheenRoughness": 0.5,
+        "sheenColor": "#ffffff",
+        "iridescence": 0,
+        "iridescenceIOR": 1.3,
+        "iridMax": 400,
+        "anisotropy": 0,
+        "anisotropyRotation": 0,
+        "dispersion": 0.2,
+        "emissionStrength": 1
+      },
+      "in": {
+        "height": "height.color",
+        "ao": "__autoao.ao"
+      }
+    }
+  ]
+}

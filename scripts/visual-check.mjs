@@ -1,0 +1,410 @@
+/**
+ * Визуальный smoke-тест студии PROCMAT.
+ *
+ * Использует портативный Chromium от @sparticuz/chromium (библиотеки в комплекте),
+ * поэтому работает в любой Linux-песочнице без системных зависимостей.
+ * WebGL2 рендерится программно (SwiftShader).
+ *
+ * Запуск:
+ *   npm run visual                     — соберёт dist, поднимет vite preview и проверит
+ *   BASE_URL=http://localhost:5173 npm run visual   — проверить уже запущенный dev-сервер
+ *
+ * Артефакты: screenshots/*.png (в .gitignore), отчёт в stdout.
+ * Код выхода: 0 — успех, 1 — ошибка (консольные ошибки, отсутствие canvas/WebGL2, пустой скриншот).
+ */
+import { spawn } from "node:child_process";
+import { existsSync, mkdirSync, statSync, readFileSync } from "node:fs";
+import JSZip from "jszip";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import chromium, { inflate } from "@sparticuz/chromium";
+import puppeteer from "puppeteer-core";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+const SHOTS = path.join(ROOT, "screenshots");
+const PORT = 4999;
+
+const BASE_URL = process.env.BASE_URL; // внешний сервер (например, запущенный dev)
+
+function startServer() {
+  // detached: true — запуск в отдельной группе процессов, чтобы kill(-pid) убивал
+  // и npx, и его ребёнка vite (иначе vite-сирота держит порт и node не завершается)
+  const child = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], {
+    cwd: ROOT,
+    stdio: ["ignore", "pipe", "pipe"],
+    detached: true,
+  });
+  return new Promise((resolve, reject) => {
+    let done = false;
+    const kill = () => {
+      try {
+        if (child.pid) process.kill(-child.pid, "SIGTERM");
+      } catch {
+        try {
+          child.kill("SIGKILL");
+        } catch {
+          /* уже мёртв */
+        }
+      }
+    };
+    const timer = setTimeout(() => {
+      if (!done) {
+        done = true;
+        kill();
+        reject(new Error("vite preview не поднялся за 30 с"));
+      }
+    }, 30_000);
+    // vite с --host 127.0.0.1 печатает «http://127.0.0.1:PORT/», а не «localhost»
+    const onData = (d) => {
+      if (!done && String(d).includes(`:${PORT}/`)) {
+        done = true;
+        clearTimeout(timer);
+        resolve(child);
+      }
+    };
+    child.stdout.on("data", onData);
+    child.stderr.on("data", onData);
+    child.on("exit", (code) => {
+      if (!done) {
+        done = true;
+        clearTimeout(timer);
+        reject(new Error(`vite preview exited: ${code}`));
+      }
+    });
+  });
+}
+
+async function main() {
+  let server = null;
+  let url = BASE_URL;
+  try {
+    if (!url) {
+      server = await startServer();
+      url = `http://127.0.0.1:${PORT}/`;
+    }
+    // Freeze-режим детерминизма: время анимации остановлено → кадры воспроизводимы (LABS-015)
+    url += (url.includes("?") ? "&" : "?") + "freeze=1&t=2";
+    console.log(`[visual] target: ${url}`);
+
+    // @sparticuz/chromium извлекает системные библиотеки (al2023.tar.br) только в Lambda/AWS.
+    // В обычной Linux-песочнице делаем это сами и прописываем LD_LIBRARY_PATH.
+    const alLib = path.join("/tmp", "al2023", "lib");
+    if (!existsSync(alLib)) {
+      await inflate(path.join(ROOT, "node_modules", "@sparticuz", "chromium", "bin", "al2023.tar.br"));
+    }
+    process.env.LD_LIBRARY_PATH = [alLib, "/tmp/al2023/nss", process.env.LD_LIBRARY_PATH].filter(Boolean).join(":");
+
+    const executablePath = await chromium.executablePath();
+    console.log(`[visual] chromium: ${executablePath}`);
+    const browser = await puppeteer.launch({
+      args: [...chromium.args, "--disable-dev-shm-usage"],
+      executablePath,
+      headless: "shell",
+      defaultViewport: { width: 1600, height: 1000 },
+    });
+
+    const page = await browser.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
+    page.on("console", (m) => {
+      if (m.type() === "error") errors.push(`console.error: ${m.text()}`);
+    });
+
+    await page.goto(url, { waitUntil: "networkidle0", timeout: 120_000 });
+
+    // Студия публикует себя в window.__studio (Viewport.tsx)
+    const probe = await page.evaluate(() => {
+      const canvas = document.querySelector("canvas");
+      let gl2 = false;
+      try {
+        gl2 = !!document.createElement("canvas").getContext("webgl2");
+      } catch {
+        gl2 = false;
+      }
+      return {
+        title: document.title,
+        hasCanvas: !!canvas,
+        canvasSize: canvas ? [canvas.clientWidth, canvas.clientHeight] : null,
+        webgl2: gl2,
+        studio: typeof window.__studio === "object" && window.__studio !== null,
+        materials: document.querySelectorAll("[data-library-item]").length,
+        bodyText: document.body.innerText.slice(0, 200),
+      };
+    });
+    console.log("[visual] probe:", JSON.stringify(probe, null, 2));
+
+    // Даём первому бейку материалов отработать
+    await new Promise((r) => setTimeout(r, 3000));
+
+    mkdirSync(SHOTS, { recursive: true });
+    const shotPath = path.join(SHOTS, "studio.png");
+    await page.screenshot({ path: shotPath });
+    const shotSize = statSync(shotPath).size;
+    console.log(`[visual] screenshot: ${shotPath} (${shotSize} bytes)`);
+
+    // Переключаем пару материалов из библиотеки и снимаем повтор
+    const clicked = await page.evaluate(() => {
+      const items = [...document.querySelectorAll("[data-library-item]")];
+      if (!items.length) return 0;
+      items[Math.min(3, items.length - 1)].click();
+      return items.length;
+    });
+    if (clicked > 0) {
+      await new Promise((r) => setTimeout(r, 1500));
+      await page.screenshot({ path: path.join(SHOTS, "studio-material-2.png") });
+      console.log("[visual] second screenshot after switching material");
+    }
+
+    // Горящие материалы (LABS-022): тёмный фон + freeze-режим — кадр детерминирован.
+    const setDarkBackground = async () => {
+      await page.evaluate(() => {
+        const selects = [...document.querySelectorAll("select")];
+        const bg = selects.find((s) => [...s.options].some((o) => o.value === "dark"));
+        if (bg) {
+          bg.value = "dark";
+          bg.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      });
+    };
+    const clickByName = async (label) =>
+      page.evaluate((name) => {
+        const items = [...document.querySelectorAll("[data-library-item]")];
+        const el = items.find((x) => x.textContent && x.textContent.includes(name));
+        if (!el) return false;
+        el.click();
+        return true;
+      }, label);
+
+    if (await clickByName("текущий поток")) {
+      // Подсказка показа (graph.view: aces/dark/bloom) применяется loadMaterial автоматически
+      await page.evaluate(() => window.__store.getState().setView({ res: 2048 }));
+      await new Promise((r) => setTimeout(r, 3000));
+      const fireState = await page.evaluate(() => ({
+        frozenTime: window.__studio ? window.__studio.time : null,
+        header: document.body.innerText.slice(0, 120),
+        view: window.__store ? window.__store.getState().view : null,
+      }));
+      if (!fireState.header.includes("FIRE.LAVA"))
+        console.log(
+          `[visual] WARNING: ожидался fire.lava, заголовок: ${fireState.header.split("\n").slice(0, 2).join(" ")}`,
+        );
+      const v = fireState.view ?? {};
+      console.log(`[visual] fire view hint applied: tone=${v.tone} bg=${v.background} bloom=${v.bloom}`);
+      if (!(v.tone === "aces" && v.background === "dark" && v.bloom === true)) {
+        console.log("[visual] WARNING: view-подсказка огня не применилась");
+      }
+      console.log(`[visual] fire material loaded, frozen t=${fireState.frozenTime}`);
+      await page.screenshot({ path: path.join(SHOTS, "studio-fire-lava.png") });
+      console.log("[visual] fire screenshot: studio-fire-lava.png");
+    } else {
+      console.log('[visual] material "Лава (текущий поток)" not found in library');
+    }
+
+    // Газовое пламя (метан, голубое)
+    if (await clickByName("метан")) {
+      await new Promise((r) => setTimeout(r, 2000));
+      await page.screenshot({ path: path.join(SHOTS, "studio-fire-methane.png") });
+      console.log("[visual] methane screenshot: studio-fire-methane.png");
+    } else {
+      console.log('[visual] material "Пламя: метан" not found in library');
+    }
+
+    // ZIP: настоящий GPU-бейк, загрузка в браузер и повторный импорт графа.
+    const failPackage = [];
+    try {
+      await page.evaluate(() => window.__store.getState().setUi({ rightTab: "export" }));
+      await page.waitForSelector("[data-package-export]");
+      await page.evaluate(() => {
+        const select = [...document.querySelectorAll("select")].find((s) =>
+          [...s.options].some((o) => o.value === "512"),
+        );
+        select.value = "512";
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+        const scale = document.querySelector("[data-package-scale]");
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+        setter.call(scale, "25");
+        scale.dispatchEvent(new Event("input", { bubbles: true }));
+        const checks = [...document.querySelectorAll('input[type="checkbox"]')];
+        const base = checks.find((el) => el.parentElement.textContent.includes("Base Color"));
+        for (const el of checks)
+          if (
+            el !== base &&
+            el.checked &&
+            el
+              .closest("label")
+              ?.textContent.match(
+                /Normal|Roughness|Metalness|Ambient|Height|ORM|Emission|Opacity|Transmission|Thickness|Clearcoat/,
+              )
+          )
+            el.click();
+      });
+      const cdp = await page.createCDPSession();
+      await cdp.send("Browser.setDownloadBehavior", {
+        behavior: "allowAndName",
+        downloadPath: SHOTS,
+        eventsEnabled: true,
+      });
+      const completed = new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("таймаут скачивания ZIP")), 120000);
+        cdp.on("Browser.downloadProgress", (event) => {
+          if (event.state === "completed") {
+            clearTimeout(timer);
+            resolve(event.guid);
+          }
+          if (event.state === "canceled") {
+            clearTimeout(timer);
+            reject(new Error("скачивание отменено"));
+          }
+        });
+      });
+      await page.click("[data-package-export]");
+      const guid = await completed;
+      const zipPath = path.join(SHOTS, guid);
+      const zip = await JSZip.loadAsync(readFileSync(zipPath));
+      const manifest = JSON.parse(await zip.file("material.json").async("string"));
+      if (
+        manifest.schema !== "appearance/1" ||
+        manifest.scaleMm !== 25 ||
+        !zip.file("graph.json") ||
+        !zip.file("maps/basecolor.png")
+      )
+        throw new Error("некорректное содержимое ZIP");
+      const importedId = manifest.id;
+      await page.evaluate(() => window.__store.getState().rename("temporary"));
+      page.once("dialog", (dialog) => dialog.accept());
+      const upload = await page.$("[data-package-import]");
+      await upload.uploadFile(zipPath);
+      await page.waitForFunction(
+        (id) => window.__store.getState().graph.id === id && window.__store.getState().graph.name !== "temporary",
+        { timeout: 30000 },
+        importedId,
+      );
+      console.log(`[visual] ZIP export/import: ${manifest.id}, scaleMm=${manifest.scaleMm}`);
+      await cdp.detach();
+    } catch (e) {
+      failPackage.push(e.message);
+    }
+
+    // —— ГАЛЕРЕЯ (И-5): фильтр «Огонь» — подсказка показа применяется в карточках и просмотре
+    const failGallery = [];
+    try {
+      const gal = new URL("gallery.html?only=" + encodeURIComponent("Огонь"), url).toString();
+      console.log(`[visual] gallery target: ${gal}`);
+      await page.goto(gal, { waitUntil: "domcontentloaded", timeout: 60000 });
+      await page.waitForFunction(
+        () => document.querySelector("[data-gallery-state]")?.getAttribute("data-gallery-state") === "ready",
+        { timeout: 90000, polling: 400 },
+      );
+      const fire = await page.evaluate(() => {
+        const cards = [...document.querySelectorAll("[data-gallery-item]")];
+        const imgs = cards.filter((c) => c.querySelector("img")?.src.startsWith("data:image"));
+        const lava = document.querySelector('[data-gallery-item="fire.lava"] img');
+        return {
+          cards: cards.length,
+          baked: imgs.length,
+          lavaBaked: !!lava,
+          badges: [...document.querySelectorAll("[data-gallery-item] .text-amber-300")].map((b) => b.textContent),
+        };
+      });
+      console.log(`[visual] gallery fire: ${JSON.stringify(fire)}`);
+      if (fire.cards < 4 || fire.baked < fire.cards || !fire.lavaBaked)
+        failGallery.push(`огневой фильтр: карточек ${fire.cards}, испечено ${fire.baked}, лава ${fire.lavaBaked}`);
+      if (!fire.badges.some((b) => b?.includes("ACES")))
+        failGallery.push(`бейдж подсказки без ACES: ${fire.badges.join("; ")}`);
+      await page.screenshot({ path: path.join(SHOTS, "gallery-fire.png") });
+      console.log("[visual] gallery screenshot: gallery-fire.png");
+
+      // живой просмотр лавы: форма/тайлинг/подсказка показа
+      await page.click('[data-gallery-item="fire.lava"]');
+      await page.waitForSelector("[data-gallery-viewer] canvas", { timeout: 30000 });
+      await new Promise((r) => setTimeout(r, 1500));
+      const viewer = await page.evaluate(() => {
+        const host = document.querySelector("[data-gallery-viewer]");
+        const canvas = host?.querySelector("canvas");
+        if (!canvas) return { ok: false };
+        // Canvas 2D-копия WebGL-канваса: замер перепада яркости центра (не пустой ли кадр)
+        const c = document.createElement("canvas");
+        c.width = canvas.width;
+        c.height = canvas.height;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(canvas, 0, 0);
+        const d = ctx.getImageData(
+          (c.width / 10) | 0,
+          (c.height / 10) | 0,
+          ((c.width * 4) / 5) | 0,
+          ((c.height * 4) / 5) | 0,
+        ).data;
+        let min = 255,
+          max = 0;
+        for (let i = 0; i < d.length; i += 400) {
+          const l = (d[i] + d[i + 1] + d[i + 2]) / 3;
+          if (l < min) min = l;
+          if (l > max) max = l;
+        }
+        return { ok: true, contrast: Math.round(max - min), text: host.textContent };
+      });
+      console.log(`[visual] gallery viewer: ok=${viewer.ok} contrast=${viewer.contrast}`);
+      if (!viewer.ok) failGallery.push("просмотр без canvas");
+      else if (viewer.contrast < 30) failGallery.push(`кадр просмотрщика подозрительно однотонный: ${viewer.contrast}`);
+      if (!viewer.text?.includes("ACES")) failGallery.push("в просмотре нет строки показа ACES");
+      await page.screenshot({ path: path.join(SHOTS, "gallery-lava-viewer.png") });
+      console.log("[visual] gallery screenshot: gallery-lava-viewer.png");
+
+      // сетка с лимитом (тест-крючок limit): детерминированная готовность
+      await page.goto(new URL("gallery.html?limit=12&freeze=1&t=2", url).toString(), {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      await page.waitForFunction(
+        () => document.querySelector("[data-gallery-state]")?.getAttribute("data-gallery-state") === "ready",
+        { timeout: 120000, polling: 400 },
+      );
+      const grid = await page.evaluate(() => ({
+        cards: document.querySelectorAll("[data-gallery-item]").length,
+        baked: [...document.querySelectorAll("[data-gallery-item] img")].filter((i) => i.src.startsWith("data:image"))
+          .length,
+        thumbH: Math.round(document.querySelector("[data-gallery-item] > div")?.getBoundingClientRect().height ?? 0),
+        cardH: Math.round(document.querySelector("[data-gallery-item]")?.getBoundingClientRect().height ?? 0),
+      }));
+      console.log(`[visual] gallery grid: ${JSON.stringify(grid)}`);
+      if (grid.cards !== 12 || grid.baked !== 12) failGallery.push(`сетка limit=12: ${JSON.stringify(grid)}`);
+      if (grid.thumbH < 150 || grid.cardH < 200)
+        failGallery.push(`карточка/миниатюра схлопнулись: ${grid.cardH}/${grid.thumbH}px`);
+      await page.screenshot({ path: path.join(SHOTS, "gallery-grid.png") });
+      console.log("[visual] gallery screenshot: gallery-grid.png");
+    } catch (e) {
+      failGallery.push(`галерея: ${e.message}`);
+    }
+
+    const fail = [];
+    if (!probe.hasCanvas) fail.push("нет <canvas> на странице");
+    if (!probe.webgl2) fail.push("WebGL2 контекст не создался (SwiftShader)");
+    if (!probe.studio) fail.push("window.__studio не найден — Studio не смонтировалась");
+    if (shotSize < 20_000) fail.push(`скриншот подозрительно мал: ${shotSize} байт (вероятно пустой экран)`);
+    if (failPackage.length) fail.push(`ZIP: ${failPackage.join("; ")}`);
+    if (failGallery.length) fail.push(`галерея: ${failGallery.join("; ")}`);
+    if (errors.length) fail.push(`ошибки консоли: ${errors.slice(0, 5).join(" | ")}`);
+
+    await browser.close();
+    if (fail.length) {
+      console.error("[visual] FAIL:", fail.join("; "));
+      process.exitCode = 1;
+    } else {
+      console.log("[visual] PASS");
+    }
+  } catch (e) {
+    console.error("[visual] ERROR:", e.message);
+    process.exitCode = 1;
+  } finally {
+    if (server) {
+      try {
+        if (server.pid) process.kill(-server.pid, "SIGTERM");
+      } catch {
+        server.kill("SIGTERM");
+      }
+    }
+  }
+}
+
+main();

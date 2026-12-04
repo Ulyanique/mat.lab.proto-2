@@ -1,0 +1,155 @@
+{
+  "schema": "procmat/1",
+  "id": "synth.plastic",
+  "name": "Пластик глянцевый",
+  "category": "Ткани, кожа, пластик",
+  "tags": [
+    "plastic"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 48,
+        "scaleY": 48,
+        "octaves": 3,
+        "contrast": 1.6,
+        "seed": 3
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 5,
+        "scaleY": 5,
+        "octaves": 4,
+        "contrast": 1.4,
+        "seed": 4
+      },
+      "in": {}
+    },
+    {
+      "id": "plastic",
+      "type": "input.color",
+      "params": {
+        "color": "#c8201c"
+      },
+      "in": {}
+    },
+    {
+      "id": "n3",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#e4e4e4"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.8
+      },
+      "in": {
+        "a": "plastic",
+        "b": "n3"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.05
+      },
+      "in": {
+        "a": "n1"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.22
+      },
+      "in": {
+        "b": "n5"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.3
+      },
+      "in": {
+        "a": "n1"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.5
+      },
+      "in": {
+        "b": "n7"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.0012,
+        "ior": 1.46,
+        "clearcoat": 0,
+        "clearcoatRoughness": 0.04
+      },
+      "in": {
+        "baseColor": "n4",
+        "roughness": "n6",
+        "height": "n8"
+      }
+    }
+  ],
+  "variants": [
+    {
+      "name": "Синий пластик",
+      "set": {
+        "plastic.color": "#1e4fc0"
+      }
+    },
+    {
+      "name": "Жёлтый пластик",
+      "set": {
+        "plastic.color": "#e8b81c"
+      }
+    },
+    {
+      "name": "Зелёный пластик",
+      "set": {
+        "plastic.color": "#1f9a4a"
+      }
+    }
+  ]
+}

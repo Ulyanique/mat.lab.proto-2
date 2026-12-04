@@ -1,0 +1,322 @@
+{
+  "schema": "procmat/1",
+  "id": "wood.weathered",
+  "name": "Старая доска",
+  "category": "Дерево",
+  "tags": [
+    "wood",
+    "aged"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "warp.noise",
+      "params": {
+        "scale": 2,
+        "amount": 0.02,
+        "octaves": 3,
+        "seed": 6
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "pattern.wood",
+      "params": {
+        "rings": 8,
+        "warp": 1.6,
+        "bow": 2,
+        "shape": 3,
+        "seed": 9
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 4,
+        "scaleY": 260,
+        "octaves": 4,
+        "gain": 0.6,
+        "contrast": 2.2,
+        "seed": 5
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "noise.cellular",
+      "params": {
+        "scaleX": 3,
+        "scaleY": 40,
+        "jitter": 1,
+        "seed": 4
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.06,
+        "soft": 0.03
+      },
+      "in": {
+        "in": "n4.border"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.invert",
+      "params": {},
+      "in": {
+        "in": "n5"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 3,
+        "scaleY": 5,
+        "octaves": 5,
+        "contrast": 1.8,
+        "seed": 3
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#a8a095"
+          },
+          {
+            "p": 0.7,
+            "c": "#8d857a"
+          },
+          {
+            "p": 1,
+            "c": "#5d564c"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n2.ring"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#6a645b"
+          },
+          {
+            "p": 1,
+            "c": "#d9d3c8"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.75
+      },
+      "in": {
+        "a": "n8",
+        "b": "n9"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#c6bdae"
+          },
+          {
+            "p": 1,
+            "c": "#6e6556"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n7"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "color.mix",
+      "params": {
+        "mode": "overlay",
+        "fac": 0.4
+      },
+      "in": {
+        "a": "n10",
+        "b": "n11"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.9
+      },
+      "in": {
+        "a": "n6"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "b": "#17120d"
+      },
+      "in": {
+        "a": "n12",
+        "fac": "n13"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.25
+      },
+      "in": {
+        "a": "n2.ring"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.18
+      },
+      "in": {
+        "a": "n3"
+      }
+    },
+    {
+      "id": "n17",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n15",
+        "b": "n16"
+      }
+    },
+    {
+      "id": "n18",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.5
+      },
+      "in": {
+        "a": "n6"
+      }
+    },
+    {
+      "id": "n19",
+      "type": "math.op",
+      "params": {
+        "op": "sub"
+      },
+      "in": {
+        "a": "n17",
+        "b": "n18"
+      }
+    },
+    {
+      "id": "n20",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.78,
+        "outHigh": 0.98
+      },
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "n21",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "b": 0.45
+      },
+      "in": {
+        "a": "n19"
+      }
+    },
+    {
+      "id": "n22",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.7
+      },
+      "in": {
+        "a": "n6"
+      }
+    },
+    {
+      "id": "n23",
+      "type": "math.op",
+      "params": {
+        "op": "sub",
+        "a": 1
+      },
+      "in": {
+        "b": "n22"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.02
+      },
+      "in": {
+        "baseColor": "n14",
+        "roughness": "n20",
+        "height": "n21",
+        "ao": "n23"
+      }
+    }
+  ]
+}

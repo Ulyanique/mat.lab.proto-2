@@ -2,14 +2,43 @@ import { useEffect, useRef } from "react";
 import { Studio, type Channel, type EnvName, type Primitive, type Tone } from "@/studio/Studio";
 import { studioHolder, download, useStore } from "@/studio/store";
 
-const PRIMS: [Primitive, string][] = [["sphere", "Сфера"], ["cube", "Куб"], ["torus", "Тор"], ["cylinder", "Цилиндр"], ["plane", "Плоскость"], ["teapot", "Чайник"], ["knot", "Узел"]];
-const CHANNELS: [Channel, string][] = [["render", "Рендер"], ["color", "Цвет"], ["normal", "Нормаль"], ["roughness", "Шерох."], ["metalness", "Металл"], ["ao", "AO"], ["height", "Высота"], ["emission", "Эмиссия"], ["transmission", "Пропуск."], ["node", "Нода"]];
+const PRIMS: [Primitive, string][] = [
+  ["sphere", "Сфера"],
+  ["cube", "Куб"],
+  ["torus", "Тор"],
+  ["cylinder", "Цилиндр"],
+  ["plane", "Плоскость"],
+  ["teapot", "Чайник"],
+  ["knot", "Узел"],
+];
+const CHANNELS: [Channel, string][] = [
+  ["render", "Рендер"],
+  ["color", "Цвет"],
+  ["normal", "Нормаль"],
+  ["roughness", "Шерох."],
+  ["metalness", "Металл"],
+  ["ao", "AO"],
+  ["height", "Высота"],
+  ["emission", "Эмиссия"],
+  ["transmission", "Пропуск."],
+  ["node", "Нода"],
+];
 
-function Seg<T extends string>({ items, value, onChange }: { items: [T, string][]; value: T; onChange: (v: T) => void }) {
+function Seg<T extends string>({
+  items,
+  value,
+  onChange,
+}: {
+  items: [T, string][];
+  value: T;
+  onChange: (v: T) => void;
+}) {
   return (
     <div className="flex">
       {items.map(([k, l], i) => (
-        <button key={k} className={`${value === k ? "on" : ""} ${i > 0 ? "!-ml-px" : ""}`} onClick={() => onChange(k)}>{l}</button>
+        <button key={k} className={`${value === k ? "on" : ""} ${i > 0 ? "!-ml-px" : ""}`} onClick={() => onChange(k)}>
+          {l}
+        </button>
       ))}
     </div>
   );
@@ -26,11 +55,29 @@ export function Viewport() {
 
   useEffect(() => {
     const canvas = canvasRef.current!;
-    const studio = new Studio(canvas);
+    let studio: Studio;
+    try {
+      studio = new Studio(canvas);
+    } catch (e) {
+      useStore
+        .getState()
+        .setUi({ error: "WebGL2 недоступен в этом браузере: " + (e instanceof Error ? e.message : String(e)) });
+      return;
+    }
     studioHolder.current = studio;
     (window as unknown as { __studio?: Studio }).__studio = studio;
+    (window as unknown as { __store?: typeof useStore }).__store = useStore;
     studio.onError = (m) => useStore.getState().setUi({ error: m });
     studio.onStats = (ms, res) => useStore.getState().setUi({ stats: { ms, res } });
+    // Freeze-режим детерминизма: ?freeze=1&t=2.5 останавливает время анимации (для visual-тестов)
+    try {
+      const q = new URLSearchParams(window.location.search);
+      if (q.has("freeze") || q.has("t")) {
+        studio.setFrozen(q.has("freeze") && q.get("freeze") !== "0", q.has("t") ? Number(q.get("t")) : undefined);
+      }
+    } catch {
+      /* ignore */
+    }
     const st = useStore.getState();
     studio.previewNode = st.selected;
     studio.setView(st.view);
@@ -46,7 +93,10 @@ export function Viewport() {
       });
     };
     const unsub = useStore.subscribe((s, p) => {
-      if (s.view !== p.view) { studio.previewNode = s.selected; studio.setView(s.view); }
+      if (s.view !== p.view) {
+        studio.previewNode = s.selected;
+        studio.setView(s.view);
+      }
       if (s.rev !== p.rev || (s.selected !== p.selected && s.view.channel === "node")) schedule();
     });
     const ro = new ResizeObserver(() => {
@@ -54,7 +104,13 @@ export function Viewport() {
       studio.resize(r.width, r.height);
     });
     ro.observe(wrapRef.current!);
-    return () => { unsub(); ro.disconnect(); cancelAnimationFrame(raf); studioHolder.current = null; studio.dispose(); };
+    return () => {
+      unsub();
+      ro.disconnect();
+      cancelAnimationFrame(raf);
+      studioHolder.current = null;
+      studio.dispose();
+    };
   }, []);
 
   const shot = async () => {
@@ -72,42 +128,102 @@ export function Viewport() {
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
         <div className="pointer-events-none absolute left-3 top-2.5 flex flex-col gap-0.5">
           <span className="lbl !text-fg/70">{name}</span>
-          {stats && <span className="mono text-[10px] text-mute">{stats.res}² · {stats.ms.toFixed(1)} мс</span>}
+          {stats && (
+            <span className="mono text-[10px] text-mute">
+              {stats.res}² · {stats.ms.toFixed(1)} мс
+            </span>
+          )}
         </div>
-        {error && <div className="absolute inset-x-3 bottom-3 border border-acc bg-bg0/90 p-2 text-acc mono text-[10.5px]">{error}</div>}
+        {error && (
+          <div className="absolute inset-x-3 bottom-3 border border-acc bg-bg0/90 p-2 text-acc mono text-[10.5px]">
+            {error}
+          </div>
+        )}
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line bg-bg1 px-2.5 py-1.5">
-        <label className="flex items-center gap-1.5"><span className="lbl">Среда</span>
+        <label className="flex items-center gap-1.5">
+          <span className="lbl">Среда</span>
           <select value={view.env} onChange={(e) => setView({ env: e.target.value as EnvName })}>
-            <option value="studio">Студия</option><option value="sky">Небо + солнце</option><option value="contrast">Контрастная</option><option value="overcast">Пасмурно</option>
+            <option value="studio">Студия</option>
+            <option value="sky">Небо + солнце</option>
+            <option value="contrast">Контрастная</option>
+            <option value="overcast">Пасмурно</option>
           </select>
         </label>
-        <label className="flex items-center gap-1.5"><span className="lbl">Фон</span>
-          <select value={view.background} onChange={(e) => setView({ background: e.target.value as "env" | "dark" | "light" })}>
-            <option value="env">Среда</option><option value="dark">Тёмный</option><option value="light">Светлый</option>
+        <label className="flex items-center gap-1.5">
+          <span className="lbl">Фон</span>
+          <select
+            value={view.background}
+            onChange={(e) => setView({ background: e.target.value as "env" | "dark" | "light" })}
+          >
+            <option value="env">Среда</option>
+            <option value="dark">Тёмный</option>
+            <option value="light">Светлый</option>
           </select>
         </label>
-        <button className={view.floor ? "on" : ""} onClick={() => setView({ floor: !view.floor })}>Подложка</button>
-        <button className={view.displace ? "on" : ""} onClick={() => setView({ displace: !view.displace })}>Смещение</button>
-        <button className={view.autoRotate ? "on" : ""} onClick={() => setView({ autoRotate: !view.autoRotate })}>Вращение</button>
-        <label className="flex items-center gap-1.5"><span className="lbl">Тайлинг</span>
-          <input type="range" className="slim !w-20 !flex-none" min={1} max={8} step={0.5} value={view.tiling} onChange={(e) => setView({ tiling: +e.target.value })} />
+        <button className={view.floor ? "on" : ""} onClick={() => setView({ floor: !view.floor })}>
+          Подложка
+        </button>
+        <button className={view.displace ? "on" : ""} onClick={() => setView({ displace: !view.displace })}>
+          Смещение
+        </button>
+        <button className={view.autoRotate ? "on" : ""} onClick={() => setView({ autoRotate: !view.autoRotate })}>
+          Вращение
+        </button>
+        <button
+          className={view.bloom ? "on" : ""}
+          onClick={() => setView({ bloom: !view.bloom })}
+          title="Постпроцесс свечения (UnrealBloom); эмиссия расцветает ореолом"
+        >
+          Свечение
+        </button>
+        <label className="flex items-center gap-1.5">
+          <span className="lbl">Тайлинг</span>
+          <input
+            type="range"
+            className="slim !w-20 !flex-none"
+            min={1}
+            max={8}
+            step={0.5}
+            value={view.tiling}
+            onChange={(e) => setView({ tiling: +e.target.value })}
+          />
           <span className="mono w-6 text-[10.5px] text-dim">{view.tiling}×</span>
         </label>
-        <label className="flex items-center gap-1.5"><span className="lbl">Эксп.</span>
-          <input type="range" className="slim !w-16 !flex-none" min={0.3} max={3} step={0.05} value={view.exposure} onChange={(e) => setView({ exposure: +e.target.value })} />
+        <label className="flex items-center gap-1.5">
+          <span className="lbl">Эксп.</span>
+          <input
+            type="range"
+            className="slim !w-16 !flex-none"
+            min={0.3}
+            max={3}
+            step={0.05}
+            value={view.exposure}
+            onChange={(e) => setView({ exposure: +e.target.value })}
+          />
         </label>
-        <label className="flex items-center gap-1.5"><span className="lbl">Тон</span>
+        <label className="flex items-center gap-1.5">
+          <span className="lbl">Тон</span>
           <select value={view.tone} onChange={(e) => setView({ tone: e.target.value as Tone })}>
-            <option value="neutral">Neutral</option><option value="aces">ACES</option><option value="agx">AgX</option><option value="none">Linear</option>
+            <option value="neutral">Neutral</option>
+            <option value="aces">ACES</option>
+            <option value="agx">AgX</option>
+            <option value="none">Linear</option>
           </select>
         </label>
-        <label className="flex items-center gap-1.5"><span className="lbl">Карты</span>
+        <label className="flex items-center gap-1.5">
+          <span className="lbl">Карты</span>
           <select value={view.res} onChange={(e) => setView({ res: +e.target.value })}>
-            {[512, 1024, 2048].map((r) => <option key={r} value={r}>{r}</option>)}
+            {[512, 1024, 2048].map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
           </select>
         </label>
-        <button className="ml-auto" onClick={shot}>Снимок PNG</button>
+        <button className="ml-auto" onClick={shot}>
+          Снимок PNG
+        </button>
       </div>
     </div>
   );

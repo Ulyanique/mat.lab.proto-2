@@ -1,0 +1,253 @@
+{
+  "schema": "procmat/1",
+  "id": "stone.nero",
+  "name": "Мрамор Неро Маркина",
+  "category": "Камень и строительные",
+  "tags": [
+    "stone",
+    "marble",
+    "polished"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "warp.noise",
+      "params": {
+        "scale": 2,
+        "amount": 0.2,
+        "octaves": 4,
+        "seed": 21
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 3,
+        "scaleY": 3,
+        "octaves": 5,
+        "contrast": 1.7,
+        "seed": 22
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 7,
+        "scaleY": 7,
+        "octaves": 5,
+        "contrast": 1.7,
+        "seed": 23
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 2,
+        "scaleY": 2,
+        "octaves": 6,
+        "contrast": 1.5,
+        "seed": 24
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "math.band",
+      "params": {
+        "center": 0.5,
+        "width": 0.012,
+        "soft": 0.06
+      },
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.band",
+      "params": {
+        "center": 0.5,
+        "width": 0.006,
+        "soft": 0.04
+      },
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "cloud",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#070708"
+          },
+          {
+            "p": 1,
+            "c": "#161618"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n4"
+      }
+    },
+    {
+      "id": "vein",
+      "type": "input.color",
+      "params": {
+        "color": "#f0efec"
+      },
+      "in": {}
+    },
+    {
+      "id": "n7",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.8
+      },
+      "in": {
+        "a": "n5"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix"
+      },
+      "in": {
+        "a": "cloud",
+        "b": "vein",
+        "fac": "n7"
+      }
+    },
+    {
+      "id": "vein2",
+      "type": "input.color",
+      "params": {
+        "color": "#a8a8aa"
+      },
+      "in": {}
+    },
+    {
+      "id": "n9",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.55
+      },
+      "in": {
+        "a": "n6"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix"
+      },
+      "in": {
+        "a": "n8",
+        "b": "vein2",
+        "fac": "n9"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.05,
+        "outHigh": 0.15000000000000002
+      },
+      "in": {
+        "in": "n4"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "math.op",
+      "params": {
+        "op": "max"
+      },
+      "in": {
+        "a": "n5",
+        "b": "n6"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.06
+      },
+      "in": {
+        "a": "n12"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n11",
+        "b": "n13"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.04
+      },
+      "in": {
+        "a": "n4"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.5
+      },
+      "in": {
+        "b": "n15"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.002,
+        "clearcoat": 0.15,
+        "clearcoatRoughness": 0.08
+      },
+      "in": {
+        "baseColor": "n10",
+        "roughness": "n14",
+        "height": "n16"
+      }
+    }
+  ]
+}

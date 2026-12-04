@@ -1,0 +1,413 @@
+{
+  "schema": "procmat/1",
+  "id": "wood.pine",
+  "name": "Сосна",
+  "category": "Дерево",
+  "tags": [
+    "wood"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "warp.noise",
+      "params": {
+        "scale": 2,
+        "amount": 0.012,
+        "octaves": 3,
+        "seed": 3
+      },
+      "in": {}
+    },
+    {
+      "id": "wood",
+      "type": "pattern.wood",
+      "params": {
+        "rings": 11,
+        "warp": 0.8,
+        "bow": 4,
+        "shape": 3.5,
+        "seed": 14
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n2",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 5,
+        "scaleY": 220,
+        "octaves": 3,
+        "gain": 0.62,
+        "contrast": 1.8,
+        "seed": 11
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 18,
+        "scaleY": 600,
+        "octaves": 2,
+        "gain": 0.5,
+        "contrast": 2,
+        "seed": 12
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 120,
+        "scaleY": 28,
+        "octaves": 2,
+        "gain": 0.5,
+        "contrast": 2.4,
+        "seed": 21
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.93,
+        "soft": 0.05
+      },
+      "in": {
+        "in": "n4"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.invert",
+      "params": {},
+      "in": {
+        "in": "wood.ring"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.op",
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "n5",
+        "b": "n6"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.08
+      },
+      "in": {
+        "a": "n7"
+      }
+    },
+    {
+      "id": "cRing",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#ecce92"
+          },
+          {
+            "p": 0.55,
+            "c": "#dfb372"
+          },
+          {
+            "p": 0.88,
+            "c": "#bc8040"
+          },
+          {
+            "p": 1,
+            "c": "#a96d2e"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "wood.ring"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#d9d2c8"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "wood.id"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.9
+      },
+      "in": {
+        "a": "cRing",
+        "b": "n10"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#9f978d"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.5
+      },
+      "in": {
+        "a": "n11",
+        "b": "n12"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "b": "#2a190c"
+      },
+      "in": {
+        "a": "n13",
+        "fac": "n8"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.55,
+        "outHigh": 0.75
+      },
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.2
+      },
+      "in": {
+        "a": "n7"
+      }
+    },
+    {
+      "id": "n17",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n15",
+        "b": "n16"
+      }
+    },
+    {
+      "id": "n18",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.15
+      },
+      "in": {
+        "a": "wood.ring"
+      }
+    },
+    {
+      "id": "n19",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.1
+      },
+      "in": {
+        "a": "n2"
+      }
+    },
+    {
+      "id": "n20",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n18",
+        "b": "n19"
+      }
+    },
+    {
+      "id": "n21",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.35
+      },
+      "in": {
+        "a": "n7"
+      }
+    },
+    {
+      "id": "n22",
+      "type": "math.op",
+      "params": {
+        "op": "sub"
+      },
+      "in": {
+        "a": "n20",
+        "b": "n21"
+      }
+    },
+    {
+      "id": "n23",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "b": 0.55
+      },
+      "in": {
+        "a": "n22"
+      }
+    },
+    {
+      "id": "n24",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.5
+      },
+      "in": {
+        "a": "n7"
+      }
+    },
+    {
+      "id": "n25",
+      "type": "math.op",
+      "params": {
+        "op": "sub",
+        "a": 1
+      },
+      "in": {
+        "b": "n24"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.006,
+        "clearcoat": 0.1,
+        "clearcoatRoughness": 0.25,
+        "ior": 1.45,
+        "specularIntensity": 0.8
+      },
+      "in": {
+        "baseColor": "n14",
+        "roughness": "n17",
+        "height": "n23",
+        "ao": "n25"
+      }
+    }
+  ],
+  "variants": [
+    {
+      "name": "Белёная сосна",
+      "set": {
+        "cRing.ramp": [
+          {
+            "p": 0,
+            "c": "#f1e3c6"
+          },
+          {
+            "p": 0.55,
+            "c": "#e6d1a8"
+          },
+          {
+            "p": 0.88,
+            "c": "#cfaf7c"
+          },
+          {
+            "p": 1,
+            "c": "#bd9964"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Медовая сосна",
+      "set": {
+        "cRing.ramp": [
+          {
+            "p": 0,
+            "c": "#e6a95a"
+          },
+          {
+            "p": 0.55,
+            "c": "#d6913e"
+          },
+          {
+            "p": 0.88,
+            "c": "#a8631c"
+          },
+          {
+            "p": 1,
+            "c": "#8f5114"
+          }
+        ]
+      }
+    }
+  ]
+}

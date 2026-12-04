@@ -1,0 +1,266 @@
+{
+  "schema": "procmat/1",
+  "id": "stone.terracotta",
+  "name": "Плитка терракотовая",
+  "category": "Камень и строительные",
+  "tags": [
+    "tile",
+    "ceramic"
+  ],
+  "tiling": 2,
+  "nodes": [
+    {
+      "id": "tiles",
+      "type": "pattern.bricks",
+      "params": {
+        "cols": 4,
+        "rows": 4,
+        "offset": 0,
+        "mortar": 0.012,
+        "bevel": 0.006,
+        "seed": 5
+      },
+      "in": {}
+    },
+    {
+      "id": "n1",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 40,
+        "scaleY": 40,
+        "octaves": 3,
+        "contrast": 1.6,
+        "seed": 4
+      },
+      "in": {}
+    },
+    {
+      "id": "glaze",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#a4512f"
+          },
+          {
+            "p": 0.5,
+            "c": "#b8643d"
+          },
+          {
+            "p": 1,
+            "c": "#c97b50"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "tiles.id"
+      }
+    },
+    {
+      "id": "n2",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#e6e6e6"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.7
+      },
+      "in": {
+        "a": "glaze",
+        "b": "n2"
+      }
+    },
+    {
+      "id": "grout",
+      "type": "input.color",
+      "params": {
+        "color": "#7d756a"
+      },
+      "in": {}
+    },
+    {
+      "id": "n4",
+      "type": "noise.grain",
+      "params": {
+        "scale": 1024,
+        "seed": 7
+      },
+      "in": {}
+    },
+    {
+      "id": "n5",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#b0b0b0"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n4"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.8
+      },
+      "in": {
+        "a": "grout",
+        "b": "n5"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix"
+      },
+      "in": {
+        "a": "n6",
+        "b": "n3",
+        "fac": "tiles.mask"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.invert",
+      "params": {},
+      "in": {
+        "in": "tiles.mask"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.25
+      },
+      "in": {
+        "a": "n8"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.55
+      },
+      "in": {
+        "b": "n9"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.04
+      },
+      "in": {
+        "a": "n1"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n10",
+        "b": "n11"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.6
+      },
+      "in": {
+        "a": "tiles.height"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.02
+      },
+      "in": {
+        "a": "n1"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n13",
+        "b": "n14"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.4,
+        "outHigh": 1
+      },
+      "in": {
+        "in": "tiles.height"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.012,
+        "clearcoatRoughness": 0.05,
+        "clearcoat": 0
+      },
+      "in": {
+        "baseColor": "n7",
+        "roughness": "n12",
+        "height": "n15",
+        "ao": "n16"
+      }
+    }
+  ]
+}

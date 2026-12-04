@@ -1,0 +1,371 @@
+{
+  "schema": "procmat/1",
+  "id": "stone.brick",
+  "name": "Кирпичная кладка",
+  "category": "Камень и строительные",
+  "tags": [
+    "brick",
+    "wall"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "bricks",
+      "type": "pattern.bricks",
+      "params": {
+        "cols": 5,
+        "rows": 16,
+        "offset": 0.5,
+        "mortar": 0.012,
+        "bevel": 0.004,
+        "seed": 3
+      },
+      "in": {}
+    },
+    {
+      "id": "n1",
+      "type": "uv.shift",
+      "params": {
+        "strength": 1
+      },
+      "in": {
+        "amount": "bricks.id"
+      }
+    },
+    {
+      "id": "n2",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 20,
+        "scaleY": 20,
+        "octaves": 5,
+        "contrast": 1.7,
+        "seed": 3
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 90,
+        "scaleY": 90,
+        "octaves": 3,
+        "contrast": 1.7,
+        "seed": 4
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "brickColor",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#8b3a26"
+          },
+          {
+            "p": 0.35,
+            "c": "#a24a2e"
+          },
+          {
+            "p": 0.7,
+            "c": "#7b3322"
+          },
+          {
+            "p": 1,
+            "c": "#b8613a"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "bricks.id"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.6
+      },
+      "in": {
+        "a": "n2"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.4
+      },
+      "in": {
+        "a": "n3"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n4",
+        "b": "n5"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#7d6e65"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n6"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.8
+      },
+      "in": {
+        "a": "brickColor",
+        "b": "n7"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "noise.grain",
+      "params": {
+        "scale": 1024,
+        "seed": 6
+      },
+      "in": {}
+    },
+    {
+      "id": "n10",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#8a8274"
+          },
+          {
+            "p": 1,
+            "c": "#d8d0c0"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n9"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "a": "#a39a8b",
+        "fac": 0.7
+      },
+      "in": {
+        "b": "n10"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix"
+      },
+      "in": {
+        "a": "n11",
+        "b": "n8",
+        "fac": "bricks.mask"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.78,
+        "outHigh": 0.96
+      },
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.7
+      },
+      "in": {
+        "a": "bricks.height"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.1
+      },
+      "in": {
+        "a": "n2"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.06
+      },
+      "in": {
+        "a": "n3"
+      }
+    },
+    {
+      "id": "n17",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n15",
+        "b": "n16"
+      }
+    },
+    {
+      "id": "n18",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n14",
+        "b": "n17"
+      }
+    },
+    {
+      "id": "n19",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.35,
+        "outHigh": 1
+      },
+      "in": {
+        "in": "bricks.height"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.03
+      },
+      "in": {
+        "baseColor": "n12",
+        "roughness": "n13",
+        "height": "n18",
+        "ao": "n19"
+      }
+    }
+  ],
+  "variants": [
+    {
+      "name": "Светлый кирпич",
+      "set": {
+        "brickColor.ramp": [
+          {
+            "p": 0,
+            "c": "#c9a07a"
+          },
+          {
+            "p": 0.35,
+            "c": "#d6b08a"
+          },
+          {
+            "p": 0.7,
+            "c": "#b88f6a"
+          },
+          {
+            "p": 1,
+            "c": "#e2c19c"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Тёмный кирпич",
+      "set": {
+        "brickColor.ramp": [
+          {
+            "p": 0,
+            "c": "#4a2a22"
+          },
+          {
+            "p": 0.35,
+            "c": "#5e3328"
+          },
+          {
+            "p": 0.7,
+            "c": "#3c211b"
+          },
+          {
+            "p": 1,
+            "c": "#6e4030"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Белый кирпич",
+      "set": {
+        "brickColor.ramp": [
+          {
+            "p": 0,
+            "c": "#d8d4cc"
+          },
+          {
+            "p": 0.35,
+            "c": "#e6e2da"
+          },
+          {
+            "p": 0.7,
+            "c": "#c9c5bc"
+          },
+          {
+            "p": 1,
+            "c": "#efece5"
+          }
+        ]
+      }
+    }
+  ]
+}

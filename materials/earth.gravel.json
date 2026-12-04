@@ -1,0 +1,239 @@
+{
+  "schema": "procmat/1",
+  "id": "earth.gravel",
+  "name": "Галька",
+  "category": "Земля и топливо",
+  "tags": [
+    "ground",
+    "stone"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "warp.noise",
+      "params": {
+        "scale": 6,
+        "amount": 0.01,
+        "octaves": 3,
+        "seed": 2
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.cellular",
+      "params": {
+        "scaleX": 9,
+        "scaleY": 9,
+        "jitter": 0.85,
+        "seed": 3
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.06,
+        "soft": 0.04
+      },
+      "in": {
+        "in": "n2.border"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "math.levels",
+      "params": {
+        "inHigh": 0.5,
+        "gamma": 0.7
+      },
+      "in": {
+        "in": "n2.border"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 40,
+        "scaleY": 40,
+        "octaves": 4,
+        "contrast": 1.7,
+        "seed": 4
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#5f5a54"
+          },
+          {
+            "p": 0.25,
+            "c": "#9a9186"
+          },
+          {
+            "p": 0.5,
+            "c": "#c7bdae"
+          },
+          {
+            "p": 0.75,
+            "c": "#7a6e60"
+          },
+          {
+            "p": 1,
+            "c": "#a39a8e"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n2.id"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#9c9c9c"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n5"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.8
+      },
+      "in": {
+        "a": "n6",
+        "b": "n7"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "a": "#1d1812"
+      },
+      "in": {
+        "b": "n8",
+        "fac": "n3"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.25
+      },
+      "in": {
+        "a": "n5"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.55
+      },
+      "in": {
+        "b": "n10"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.8
+      },
+      "in": {
+        "a": "n4"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.08
+      },
+      "in": {
+        "a": "n5"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n12",
+        "b": "n13"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.op",
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "n14",
+        "b": "n3"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.1,
+        "outHigh": 1
+      },
+      "in": {
+        "in": "n4"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.07
+      },
+      "in": {
+        "baseColor": "n9",
+        "roughness": "n11",
+        "height": "n15",
+        "ao": "n16"
+      }
+    }
+  ]
+}

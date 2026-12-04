@@ -1,0 +1,68 @@
+{
+  "schema": "procmat/1",
+  "id": "glass.bubble",
+  "name": "Мыльный пузырь",
+  "category": "Стекло и жидкости",
+  "tags": [
+    "iridescent",
+    "thin-film"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 3,
+        "scaleY": 3,
+        "octaves": 4,
+        "contrast": 1.5,
+        "seed": 2
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.1
+      },
+      "in": {
+        "a": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.5
+      },
+      "in": {
+        "b": "n2"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "ior": 1.05,
+        "iridescence": 1,
+        "iridescenceIOR": 1.33,
+        "iridMin": 200,
+        "iridMax": 800,
+        "specularIntensity": 1,
+        "heightScale": 0.004,
+        "attenuationColor": "#ffffff",
+        "baseColor": "#ffffff",
+        "roughness": 0,
+        "transmission": 1,
+        "thickness": 0.03
+      },
+      "in": {
+        "height": "n3"
+      }
+    }
+  ]
+}

@@ -1,0 +1,286 @@
+{
+  "schema": "procmat/1",
+  "id": "organic_leather",
+  "name": "Кожа",
+  "category": "Органика",
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "warp",
+      "type": "warp.noise",
+      "pos": [
+        30,
+        20
+      ],
+      "params": {
+        "octaves": 4,
+        "amount": 0.02,
+        "seed": 3
+      }
+    },
+    {
+      "id": "grainpattern",
+      "type": "noise.cellular",
+      "pos": [
+        296,
+        20
+      ],
+      "params": {
+        "scaleX": 36,
+        "scaleY": 36,
+        "jitter": 1,
+        "metric": "euclid",
+        "seed": 9
+      }
+    },
+    {
+      "id": "blotches",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        236
+      ],
+      "params": {
+        "scaleX": 5,
+        "scaleY": 5,
+        "octaves": 4,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 4
+      }
+    },
+    {
+      "id": "folds",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        496
+      ],
+      "params": {
+        "scaleX": 4,
+        "scaleY": 4,
+        "octaves": 5,
+        "gain": 0.5,
+        "type": "ridged",
+        "seed": 6
+      }
+    },
+    {
+      "id": "fine",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        756
+      ],
+      "params": {
+        "scaleX": 170,
+        "scaleY": 170,
+        "octaves": 3,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 2
+      }
+    },
+    {
+      "id": "puffy",
+      "type": "math.levels",
+      "pos": [
+        562,
+        20
+      ],
+      "params": {
+        "inLow": 0,
+        "inHigh": 0.35,
+        "gamma": 0.6,
+        "outLow": 0,
+        "outHigh": 1,
+        "clamp": true
+      },
+      "in": {
+        "in": "grainpattern.edge"
+      }
+    },
+    {
+      "id": "tone",
+      "type": "color.mix",
+      "pos": [
+        296,
+        346
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.2
+      },
+      "in": {
+        "a": "blotches.value",
+        "b": "fine.value"
+      }
+    },
+    {
+      "id": "leather",
+      "type": "color.ramp",
+      "pos": [
+        562,
+        258
+      ],
+      "params": {
+        "interp": "smooth",
+        "ramp": [
+          {
+            "p": 0.2,
+            "c": "#3a2216"
+          },
+          {
+            "p": 0.55,
+            "c": "#4d2e1c"
+          },
+          {
+            "p": 0.85,
+            "c": "#63402a"
+          }
+        ]
+      },
+      "in": {
+        "in": "tone.color"
+      }
+    },
+    {
+      "id": "lit",
+      "type": "math.levels",
+      "pos": [
+        828,
+        20
+      ],
+      "params": {
+        "inLow": 0,
+        "inHigh": 1,
+        "gamma": 1,
+        "outLow": 0.6,
+        "outHigh": 1.08,
+        "clamp": true
+      },
+      "in": {
+        "in": "puffy.value"
+      }
+    },
+    {
+      "id": "color",
+      "type": "color.mix",
+      "pos": [
+        1094,
+        20
+      ],
+      "params": {
+        "mode": "multiply",
+        "clamp": true,
+        "fac": 1
+      },
+      "in": {
+        "a": "leather.color",
+        "b": "lit.value"
+      }
+    },
+    {
+      "id": "rm",
+      "type": "color.mix",
+      "pos": [
+        828,
+        258
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.4
+      },
+      "in": {
+        "a": "fine.value",
+        "b": "puffy.value"
+      }
+    },
+    {
+      "id": "rough",
+      "type": "math.levels",
+      "pos": [
+        1094,
+        214
+      ],
+      "params": {
+        "inLow": 0.2,
+        "inHigh": 0.8,
+        "gamma": 1,
+        "outLow": 0.62,
+        "outHigh": 0.38,
+        "clamp": true
+      },
+      "in": {
+        "in": "rm.color"
+      }
+    },
+    {
+      "id": "height",
+      "type": "color.mix",
+      "pos": [
+        828,
+        452
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.25
+      },
+      "in": {
+        "a": "puffy.value",
+        "b": "folds.value"
+      }
+    },
+    {
+      "id": "__autoao",
+      "type": "filter.ao",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "radius": 12,
+        "strength": 2.4
+      },
+      "in": {
+        "in": "height.color"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        1360,
+        20
+      ],
+      "params": {
+        "heightScale": 0.1,
+        "ior": 1.5,
+        "specularIntensity": 1,
+        "attenuationColor": "#ffffff",
+        "attenuationDistance": 100,
+        "clearcoat": 0.12,
+        "clearcoatRoughness": 0.45,
+        "sheen": 0.25,
+        "sheenRoughness": 0.5,
+        "sheenColor": "#c8a58a",
+        "iridescence": 0,
+        "iridescenceIOR": 1.3,
+        "iridMax": 400,
+        "anisotropy": 0,
+        "anisotropyRotation": 0,
+        "dispersion": 0,
+        "emissionStrength": 1
+      },
+      "in": {
+        "baseColor": "color.color",
+        "roughness": "rough.value",
+        "height": "height.color",
+        "ao": "__autoao.ao"
+      }
+    }
+  ]
+}

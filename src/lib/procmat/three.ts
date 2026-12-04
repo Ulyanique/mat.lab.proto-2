@@ -8,7 +8,11 @@ const str = (v: unknown, d: string) => (typeof v === "string" ? v : d);
  * Создаёт / обновляет MeshPhysicalMaterial из графа и запечённых текстур.
  * Каналы упакованы как в glTF ORM: AO=R, Roughness=G, Metalness=B — одна текстура на три карты.
  */
-export function buildMaterial(graph: MaterialGraph, maps: BakedMaps, prev?: THREE.MeshPhysicalMaterial): THREE.MeshPhysicalMaterial {
+export function buildMaterial(
+  graph: MaterialGraph,
+  maps: BakedMaps,
+  prev?: THREE.MeshPhysicalMaterial,
+): THREE.MeshPhysicalMaterial {
   const { params: P, connected } = analyzeOutput(graph);
   const m = prev ?? new THREE.MeshPhysicalMaterial();
   const n = (k: string, d = 0) => num(P[k], d);
@@ -63,7 +67,17 @@ export function buildMaterial(graph: MaterialGraph, maps: BakedMaps, prev?: THRE
   m.alphaTest = alpha === "mask" ? n("alphaCutoff", 0.5) : 0;
   m.side = P.doubleSided ? THREE.DoubleSide : THREE.FrontSide;
 
-  const key = [emissive, trans, coat, m.sheen > 0, m.iridescence > 0, m.anisotropy > 0, m.dispersion > 0, alpha, !!P.doubleSided].join("|");
+  const key = [
+    emissive,
+    trans,
+    coat,
+    m.sheen > 0,
+    m.iridescence > 0,
+    m.anisotropy > 0,
+    m.dispersion > 0,
+    alpha,
+    !!P.doubleSided,
+  ].join("|");
   if (m.userData.key !== key) {
     m.userData.key = key;
     m.needsUpdate = true;
@@ -80,14 +94,26 @@ export function applyTiling(maps: BakedMaps, tiling: number) {
 }
 
 /** Смещение по карте высот: scale в мировых единицах */
-export function applyDisplacement(m: THREE.MeshPhysicalMaterial, maps: BakedMaps, graph: MaterialGraph, enabled: boolean, objectSize = 1) {
+export function applyDisplacement(
+  m: THREE.MeshPhysicalMaterial,
+  maps: BakedMaps,
+  graph: MaterialGraph,
+  enabled: boolean,
+  objectSize = 1,
+) {
   if (!enabled) {
-    if (m.displacementMap) { m.displacementMap = null; m.needsUpdate = true; }
+    if (m.displacementMap) {
+      m.displacementMap = null;
+      m.needsUpdate = true;
+    }
     return;
   }
   const hs = num(analyzeOutput(graph).params.heightScale, 0.02);
-  if (!m.displacementMap) { m.displacementMap = maps.height; m.needsUpdate = true; }
+  if (!m.displacementMap) {
+    m.displacementMap = maps.height;
+    m.needsUpdate = true;
+  }
   const tiling = graph.tiling ?? 1;
-  m.displacementScale = hs * objectSize / Math.max(tiling, 1) ;
+  m.displacementScale = (hs * objectSize) / Math.max(tiling, 1);
   m.displacementBias = -0.5 * m.displacementScale;
 }

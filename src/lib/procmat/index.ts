@@ -10,8 +10,18 @@ export { Baker, EXPORT_MAPS } from "./baker";
 export type { BakeSlot, BakeOptions, ExportMapId } from "./baker";
 export { buildMaterial, applyTiling, applyDisplacement } from "./three";
 export {
-  GraphBuilder, analyzeOutput, autoLayout, ensureLayout, cloneGraph,
-  setParam, connect, disconnect, addNode, removeNode, moveNode, wouldCycle,
+  GraphBuilder,
+  analyzeOutput,
+  autoLayout,
+  ensureLayout,
+  cloneGraph,
+  setParam,
+  connect,
+  disconnect,
+  addNode,
+  removeNode,
+  moveNode,
+  wouldCycle,
 } from "./graph";
 export { varyGraph, randomizeGraph, rerollSeeds, applyVariant, mulberry32, randomRng } from "./variation";
 export { LIBRARY, LIBRARY_CATEGORIES } from "./library";

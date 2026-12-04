@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useStore } from "@/studio/store";
+import { ErrorBoundary } from "@/ui/ErrorBoundary";
 import { Inspector } from "@/ui/Inspector";
 import { Library } from "@/ui/Library";
 import { NodeEditor } from "@/ui/NodeEditor";
@@ -10,31 +11,66 @@ function Header() {
   const meta = useStore((s) => `${s.graph.category} · ${s.graph.id}`);
   const canUndo = useStore((s) => s.past.length > 0);
   const canRedo = useStore((s) => s.future.length > 0);
+  const draftRestored = useStore((s) => s.draftRestored);
+  const discardDraft = useStore((s) => s.discardDraft);
   const { rename, undo, redo, vary, newSeed, randomMaterial, saveUser, setUi, importText } = useStore.getState();
   const file = useRef<HTMLInputElement>(null);
   return (
     <header className="flex h-10 shrink-0 items-center gap-3 border-b border-line bg-bg1 px-3">
       <div className="mono text-[11px] font-semibold tracking-[0.28em]">PROCMAT</div>
+      {draftRestored && (
+        <button
+          className="ghost !h-6 !text-[10px] !text-acc"
+          onClick={discardDraft}
+          title="При прошлом сеансе сессия была сохранена. Нажмите, чтобы вернуться к материалу библиотеки и стереть черновик"
+        >
+          ↺ черновик
+        </button>
+      )}
       <div className="h-4 w-px bg-line2" />
       <div className="flex">
-        <button className="ghost" disabled={!canUndo} onClick={undo} title="Отменить (Ctrl+Z)">↶</button>
-        <button className="ghost" disabled={!canRedo} onClick={redo} title="Повторить (Ctrl+Shift+Z)">↷</button>
+        <button className="ghost" disabled={!canUndo} onClick={undo} title="Отменить (Ctrl+Z)">
+          ↶
+        </button>
+        <button className="ghost" disabled={!canRedo} onClick={redo} title="Повторить (Ctrl+Shift+Z)">
+          ↷
+        </button>
       </div>
-      <input type="text" className="w-56 !border-transparent !bg-transparent text-[13px] hover:!border-line2 focus:!border-mute" value={name} onChange={(e) => rename(e.target.value)} />
+      <input
+        type="text"
+        className="w-56 !border-transparent !bg-transparent text-[13px] hover:!border-line2 focus:!border-mute"
+        value={name}
+        onChange={(e) => rename(e.target.value)}
+      />
       <span className="lbl hidden truncate !text-mute xl:block">{meta}</span>
       <div className="flex-1" />
-      <button onClick={newSeed} title="Перебросить все seed (R — случайный материал, V — вариация)">Новый seed</button>
-      <button onClick={vary} title="V">Вариация</button>
-      <button className="acc" onClick={randomMaterial} title="R">Случайный материал</button>
+      <button onClick={newSeed} title="Перебросить все seed (R — случайный материал, V — вариация)">
+        Новый seed
+      </button>
+      <button onClick={vary} title="V">
+        Вариация
+      </button>
+      <button className="acc" onClick={randomMaterial} title="R">
+        Случайный материал
+      </button>
       <div className="h-4 w-px bg-line2" />
+      <a href="/gallery.html" className="text-dim hover:text-fg" title="Витрина материалов">
+        Галерея
+      </a>
       <button onClick={saveUser}>В «Мои»</button>
       <button onClick={() => file.current?.click()}>Импорт</button>
       <button onClick={() => setUi({ rightTab: "export" })}>Экспорт</button>
-      <input ref={file} type="file" accept=".json,application/json" className="hidden" onChange={async (e) => {
-        const f = e.target.files?.[0];
-        if (f) importText(await f.text());
-        e.target.value = "";
-      }} />
+      <input
+        ref={file}
+        type="file"
+        accept=".json,application/json"
+        className="hidden"
+        onChange={async (e) => {
+          const f = e.target.files?.[0];
+          if (f) importText(await f.text());
+          e.target.value = "";
+        }}
+      />
     </header>
   );
 }
@@ -46,9 +82,14 @@ function GraphDock() {
   const setUi = useStore((s) => s.setUi);
   const drag = (e: React.PointerEvent) => {
     e.preventDefault();
-    const y0 = e.clientY, h0 = height;
-    const move = (ev: PointerEvent) => setUi({ graphHeight: Math.min(window.innerHeight * 0.8, Math.max(120, h0 + y0 - ev.clientY)) });
-    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
+    const y0 = e.clientY,
+      h0 = height;
+    const move = (ev: PointerEvent) =>
+      setUi({ graphHeight: Math.min(window.innerHeight * 0.8, Math.max(120, h0 + y0 - ev.clientY)) });
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+    };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
   };
@@ -59,7 +100,9 @@ function GraphDock() {
         <span className="lbl">Граф материала</span>
         <span className="mono text-[10px] text-mute">{count} узлов</span>
         <div className="flex-1" />
-        <button className="ghost !h-[18px]" onClick={() => setUi({ graphOpen: !open })} title="G">{open ? "свернуть ▾" : "развернуть ▴"}</button>
+        <button className="ghost !h-[18px]" onClick={() => setUi({ graphOpen: !open })} title="G">
+          {open ? "свернуть ▾" : "развернуть ▴"}
+        </button>
       </div>
       {open && (
         <div className="relative" style={{ height: height - 26 }}>
@@ -75,13 +118,25 @@ export default function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && (t as HTMLInputElement).type !== "range" && (t as HTMLInputElement).type !== "checkbox") return;
+      if (
+        /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) &&
+        (t as HTMLInputElement).type !== "range" &&
+        (t as HTMLInputElement).type !== "checkbox"
+      )
+        return;
       const S = useStore.getState();
       const mod = e.ctrlKey || e.metaKey;
-      if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); if (e.shiftKey) S.redo(); else S.undo(); }
-      else if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); S.redo(); }
-      else if (!mod && (e.key === "Delete" || e.key === "Backspace") && S.selected) { e.preventDefault(); S.removeNode(S.selected); }
-      else if (!mod && e.key.toLowerCase() === "r") S.randomMaterial();
+      if (mod && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey) S.redo();
+        else S.undo();
+      } else if (mod && e.key.toLowerCase() === "y") {
+        e.preventDefault();
+        S.redo();
+      } else if (!mod && (e.key === "Delete" || e.key === "Backspace") && S.selected) {
+        e.preventDefault();
+        S.removeNode(S.selected);
+      } else if (!mod && e.key.toLowerCase() === "r") S.randomMaterial();
       else if (!mod && e.key.toLowerCase() === "v") S.vary();
       else if (!mod && e.key.toLowerCase() === "g") S.setUi({ graphOpen: !S.graphOpen });
     };
@@ -89,17 +144,23 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   return (
-    <div className="flex h-full w-full flex-col">
-      <Header />
-      <div className="flex min-h-0 flex-1">
-        <Library />
-        <main className="flex min-w-0 flex-1 flex-col">
-          <Viewport />
-          <GraphDock />
-        </main>
-        <Inspector />
+    <ErrorBoundary>
+      <div className="flex h-full w-full flex-col">
+        <Header />
+        <div className="flex min-h-0 flex-1">
+          <Library />
+          <main className="flex min-w-0 flex-1 flex-col">
+            <Viewport />
+            <GraphDock />
+          </main>
+          <Inspector />
+        </div>
+        {notice && (
+          <div className="mono pointer-events-none fixed bottom-14 left-1/2 -translate-x-1/2 border border-line2 bg-bg1 px-3 py-1.5 text-[11px]">
+            {notice}
+          </div>
+        )}
       </div>
-      {notice && <div className="mono pointer-events-none fixed bottom-14 left-1/2 -translate-x-1/2 border border-line2 bg-bg1 px-3 py-1.5 text-[11px]">{notice}</div>}
-    </div>
+    </ErrorBoundary>
   );
 }

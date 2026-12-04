@@ -1,0 +1,262 @@
+{
+  "schema": "procmat/1",
+  "id": "metal_hammered_copper",
+  "name": "Медь чеканная",
+  "category": "Металл",
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "warp",
+      "type": "warp.noise",
+      "pos": [
+        30,
+        20
+      ],
+      "params": {
+        "octaves": 4,
+        "amount": 0.012,
+        "seed": 4
+      }
+    },
+    {
+      "id": "dimples",
+      "type": "noise.cellular",
+      "pos": [
+        296,
+        20
+      ],
+      "params": {
+        "scaleX": 13,
+        "scaleY": 13,
+        "jitter": 0.9,
+        "metric": "euclid",
+        "seed": 9
+      }
+    },
+    {
+      "id": "dimple",
+      "type": "math.op",
+      "pos": [
+        562,
+        20
+      ],
+      "params": {
+        "op": "div",
+        "b": 0.75
+      },
+      "in": {
+        "a": "dimples.dist"
+      }
+    },
+    {
+      "id": "height",
+      "type": "color.mix",
+      "pos": [
+        828,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.5
+      },
+      "in": {
+        "a": "dimple.value"
+      }
+    },
+    {
+      "id": "cellTone",
+      "type": "math.levels",
+      "pos": [
+        562,
+        192
+      ],
+      "params": {
+        "inLow": 0,
+        "inHigh": 1,
+        "gamma": 1,
+        "outLow": 0.78,
+        "outHigh": 1.05,
+        "clamp": true
+      },
+      "in": {
+        "in": "dimples.id"
+      }
+    },
+    {
+      "id": "patina",
+      "type": "noise.fbm",
+      "pos": [
+        296,
+        346
+      ],
+      "params": {
+        "scaleX": 5,
+        "scaleY": 5,
+        "octaves": 5,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 31
+      }
+    },
+    {
+      "id": "copper",
+      "type": "color.mix",
+      "pos": [
+        828,
+        214
+      ],
+      "params": {
+        "mode": "multiply",
+        "clamp": true,
+        "a": "#f0a07a",
+        "fac": 1
+      },
+      "in": {
+        "b": "cellTone.value"
+      }
+    },
+    {
+      "id": "patinamask",
+      "type": "math.levels",
+      "pos": [
+        562,
+        430
+      ],
+      "params": {
+        "inLow": 0.6,
+        "inHigh": 0.8,
+        "gamma": 1,
+        "outLow": 0,
+        "outHigh": 0.55,
+        "clamp": true
+      },
+      "in": {
+        "in": "patina.value"
+      }
+    },
+    {
+      "id": "oxide",
+      "type": "color.mix",
+      "pos": [
+        1094,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "b": "#5a9c8a"
+      },
+      "in": {
+        "a": "copper.color",
+        "fac": "patinamask.value"
+      }
+    },
+    {
+      "id": "rough",
+      "type": "math.levels",
+      "pos": [
+        562,
+        668
+      ],
+      "params": {
+        "inLow": 0,
+        "inHigh": 0.7,
+        "gamma": 1,
+        "outLow": 0.2,
+        "outHigh": 0.38,
+        "clamp": true
+      },
+      "in": {
+        "in": "dimples.dist"
+      }
+    },
+    {
+      "id": "pm2",
+      "type": "math.levels",
+      "pos": [
+        562,
+        906
+      ],
+      "params": {
+        "inLow": 0.6,
+        "inHigh": 0.8,
+        "gamma": 1,
+        "outLow": 0,
+        "outHigh": 1,
+        "clamp": true
+      },
+      "in": {
+        "in": "patina.value"
+      }
+    },
+    {
+      "id": "metalness",
+      "type": "math.levels",
+      "pos": [
+        828,
+        408
+      ],
+      "params": {
+        "inLow": 0,
+        "inHigh": 1,
+        "gamma": 1,
+        "outLow": 1,
+        "outHigh": 0.3,
+        "clamp": true
+      },
+      "in": {
+        "in": "pm2.value"
+      }
+    },
+    {
+      "id": "__autoao",
+      "type": "filter.ao",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "radius": 12,
+        "strength": 1.92
+      },
+      "in": {
+        "in": "height.color"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        1360,
+        20
+      ],
+      "params": {
+        "heightScale": 0.05,
+        "ior": 1.5,
+        "specularIntensity": 1,
+        "attenuationColor": "#ffffff",
+        "attenuationDistance": 100,
+        "clearcoat": 0,
+        "clearcoatRoughness": 0.1,
+        "sheen": 0,
+        "sheenRoughness": 0.5,
+        "sheenColor": "#ffffff",
+        "iridescence": 0,
+        "iridescenceIOR": 1.3,
+        "iridMax": 400,
+        "anisotropy": 0,
+        "anisotropyRotation": 0,
+        "dispersion": 0,
+        "emissionStrength": 1
+      },
+      "in": {
+        "baseColor": "oxide.color",
+        "roughness": "rough.value",
+        "metalness": "metalness.value",
+        "height": "height.color",
+        "ao": "__autoao.ao"
+      }
+    }
+  ]
+}

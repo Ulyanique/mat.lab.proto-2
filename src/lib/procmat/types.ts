@@ -39,6 +39,8 @@ export interface SocketDef {
   name: string;
   label: string;
   type: SocketType;
+  /** Не менять несвязанный вход при случайной вариации. */
+  vary?: "none";
   /** значение по умолчанию для несвязанного входа (f: число, c: hex) */
   default?: number | string;
   min?: number;
@@ -86,6 +88,65 @@ export interface Variant {
   set: Record<string, ParamValue>;
 }
 
+/**
+ * Слой эффектов (lab.fx/1) — необязательное поле материала. Частицы и пост-эффекты
+ * живут вне PBR-графа: экспортёры карт их игнорируют, интероп не затронут.
+ */
+export interface FxSparks {
+  /** максимум живых искр (клампится 0..600) */
+  count: number;
+  /** время жизни искры, с */
+  life: number;
+  /** начальная скорость (масштаб размера объекта), м/с */
+  speed: number;
+  /** гравитация вниз (0..2), м/с² */
+  gravity: number;
+  /** размер точки (px на расстоянии камеры ~2.5) */
+  size: number;
+  /** разброс направления от нормали (0..1) */
+  spread: number;
+  /** цвет горячей искры (sRGB hex) */
+  colHot: string;
+  /** цвет остывшей искры (sRGB hex) */
+  colCool: string;
+  /** seed детерминизма (labs-rng) */
+  seed: number;
+}
+
+export interface FxSmoke {
+  /** максимум клубов (клампится 0..80) */
+  count: number;
+  /** время жизни клуба, с */
+  life: number;
+  /** скорость подъёма (масштаб размера объекта) */
+  rise: number;
+  /** размер клуба в px на референсной дистанции камеры */
+  size: number;
+  /** seed детерминизма */
+  seed: number;
+}
+
+export interface FxDesc {
+  schema: "lab.fx/1";
+  sparks?: FxSparks;
+  smoke?: FxSmoke;
+}
+
+/**
+ * Рекомендация показа (необязательная): как вьюпорт должен показывать материал.
+ * Читатель-интероп без вьюпорта просто игнорирует поле; валидатор — тоже.
+ */
+export interface MaterialViewHint {
+  /** tone mapping: "neutral" | "aces" | "agx" | "none" */
+  tone?: string;
+  /** фон: "env" | "dark" | "light" */
+  background?: string;
+  /** включить bloom-постпроцесс */
+  bloom?: boolean;
+  /** экспозиция 0.3..3 */
+  exposure?: number;
+}
+
 export interface MaterialGraph {
   schema: "procmat/1";
   id: string;
@@ -96,6 +157,10 @@ export interface MaterialGraph {
   tiling?: number;
   nodes: NodeData[];
   variants?: Variant[];
+  /** эффекты поверх материала (схема lab.fx/1) — искры, в перспективе дым */
+  fx?: FxDesc;
+  /** рекомендация показа вьюпортом (ACES/bloom/фон) */
+  view?: MaterialViewHint;
 }
 
 /** Набор запечённых текстур (GPU). Все линейные, кроме оговорённого. */

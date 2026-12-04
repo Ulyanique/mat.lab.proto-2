@@ -1,0 +1,222 @@
+{
+  "schema": "procmat/1",
+  "id": "fabric_linen",
+  "name": "Лён",
+  "category": "Ткани",
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "weave",
+      "type": "pattern.weave",
+      "pos": [
+        30,
+        20
+      ],
+      "params": {
+        "count": 56,
+        "weave": "plain",
+        "roundness": 0.7,
+        "seed": 4
+      }
+    },
+    {
+      "id": "slubs1",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        280
+      ],
+      "params": {
+        "scaleX": 4,
+        "scaleY": 150,
+        "octaves": 3,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 3
+      }
+    },
+    {
+      "id": "slubs2",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        540
+      ],
+      "params": {
+        "scaleX": 150,
+        "scaleY": 4,
+        "octaves": 3,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 6
+      }
+    },
+    {
+      "id": "slub",
+      "type": "color.mix",
+      "pos": [
+        296,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.5
+      },
+      "in": {
+        "a": "slubs1.value",
+        "b": "slubs2.value"
+      }
+    },
+    {
+      "id": "t0",
+      "type": "color.mix",
+      "pos": [
+        296,
+        214
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.55
+      },
+      "in": {
+        "a": "weave.tint",
+        "b": "weave.height"
+      }
+    },
+    {
+      "id": "tone",
+      "type": "color.mix",
+      "pos": [
+        562,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.35
+      },
+      "in": {
+        "a": "t0.color",
+        "b": "slub.color"
+      }
+    },
+    {
+      "id": "linen",
+      "type": "color.ramp",
+      "pos": [
+        828,
+        20
+      ],
+      "params": {
+        "interp": "smooth",
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#a89a7e"
+          },
+          {
+            "p": 0.5,
+            "c": "#cfc2a4"
+          },
+          {
+            "p": 1,
+            "c": "#e9dfc8"
+          }
+        ]
+      },
+      "in": {
+        "in": "tone.color"
+      }
+    },
+    {
+      "id": "rough",
+      "type": "math.levels",
+      "pos": [
+        562,
+        214
+      ],
+      "params": {
+        "inLow": 0.2,
+        "inHigh": 0.8,
+        "gamma": 1,
+        "outLow": 0.85,
+        "outHigh": 1,
+        "clamp": true
+      },
+      "in": {
+        "in": "slub.color"
+      }
+    },
+    {
+      "id": "height",
+      "type": "color.mix",
+      "pos": [
+        562,
+        452
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.25
+      },
+      "in": {
+        "a": "weave.height",
+        "b": "slub.color"
+      }
+    },
+    {
+      "id": "ao",
+      "type": "math.levels",
+      "pos": [
+        296,
+        408
+      ],
+      "params": {
+        "inLow": 0,
+        "inHigh": 1,
+        "gamma": 1,
+        "outLow": 0.55,
+        "outHigh": 1,
+        "clamp": true
+      },
+      "in": {
+        "in": "weave.along"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        1094,
+        20
+      ],
+      "params": {
+        "heightScale": 0.14,
+        "ior": 1.5,
+        "specularIntensity": 1,
+        "attenuationColor": "#ffffff",
+        "attenuationDistance": 100,
+        "clearcoat": 0,
+        "clearcoatRoughness": 0.1,
+        "sheen": 0.6,
+        "sheenRoughness": 0.6,
+        "sheenColor": "#fff3dc",
+        "iridescence": 0,
+        "iridescenceIOR": 1.3,
+        "iridMax": 400,
+        "anisotropy": 0,
+        "anisotropyRotation": 0,
+        "dispersion": 0,
+        "emissionStrength": 1
+      },
+      "in": {
+        "baseColor": "linen.color",
+        "roughness": "rough.value",
+        "height": "height.color",
+        "ao": "ao.value"
+      }
+    }
+  ]
+}

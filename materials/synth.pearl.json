@@ -1,0 +1,143 @@
+{
+  "schema": "procmat/1",
+  "id": "synth.pearl",
+  "name": "Жемчуг",
+  "category": "Ткани, кожа, пластик",
+  "tags": [
+    "iridescent",
+    "gem"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 6,
+        "scaleY": 6,
+        "octaves": 5,
+        "contrast": 1.6,
+        "seed": 2
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 40,
+        "scaleY": 40,
+        "octaves": 3,
+        "contrast": 1.6,
+        "seed": 3
+      },
+      "in": {}
+    },
+    {
+      "id": "pearl",
+      "type": "input.color",
+      "params": {
+        "color": "#f1ebe3"
+      },
+      "in": {}
+    },
+    {
+      "id": "n3",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#e6dccf"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n1"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.7
+      },
+      "in": {
+        "a": "pearl",
+        "b": "n3"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.16,
+        "outHigh": 0.3
+      },
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.2
+      },
+      "in": {
+        "a": "n2"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.5
+      },
+      "in": {
+        "b": "n6"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "iridescence": 1,
+        "iridescenceIOR": 1.7,
+        "iridMin": 200,
+        "iridMax": 700,
+        "heightScale": 0.002,
+        "ior": 1.6,
+        "clearcoat": 1,
+        "clearcoatRoughness": 0.08
+      },
+      "in": {
+        "baseColor": "n4",
+        "roughness": "n5",
+        "height": "n7"
+      }
+    }
+  ],
+  "variants": [
+    {
+      "name": "Чёрный жемчуг",
+      "set": {
+        "pearl.color": "#2a2b30"
+      }
+    },
+    {
+      "name": "Золотой жемчуг",
+      "set": {
+        "pearl.color": "#e8cf9a"
+      }
+    }
+  ]
+}
