@@ -25,6 +25,8 @@ export interface BakeOptions {
   origin?: [number, number];
   /** заворачивать выборки нормалей по краям (true для целой текстуры) */
   wrap?: boolean;
+  /** время анимации u_time (секунды); по умолчанию 0 — детерминированный бейк */
+  time?: number;
 }
 
 export const EXPORT_MAPS = [
@@ -47,6 +49,7 @@ function createUniforms(prog: CompiledProgram) {
   const u: Record<string, { value: unknown }> = {
     u_origin: { value: new THREE.Vector2() },
     u_res: { value: 1024 },
+    u_time: { value: 0 },
   };
   for (const b of prog.bindings) {
     if (b.kind === "color") u[b.name] = { value: new THREE.Color() };
@@ -243,6 +246,7 @@ export class Baker {
     const full = opts.fullRes ?? slot.size;
     const origin = opts.origin ?? [0, 0];
     (material.uniforms.u_res as { value: number }).value = full;
+    (material.uniforms.u_time as { value: number }).value = opts.time ?? 0;
     (material.uniforms.u_origin.value as THREE.Vector2).set(origin[0], origin[1]);
     this.run(material, slot.rtA);
 

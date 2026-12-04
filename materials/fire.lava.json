@@ -1,0 +1,575 @@
+{
+  "schema": "procmat/1",
+  "id": "fire.lava",
+  "name": "Лава (текущий поток)",
+  "category": "Огонь и эмиссия",
+  "tags": [
+    "fire",
+    "lava",
+    "emissive",
+    "animated"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "time",
+      "type": "input.time",
+      "params": {},
+      "in": {}
+    },
+    {
+      "id": "scroll",
+      "type": "uv.scroll",
+      "params": {
+        "speedX": 0.012,
+        "speedY": 0.007
+      },
+      "in": {
+        "t": "time.t"
+      }
+    },
+    {
+      "id": "pulse",
+      "type": "math.wave",
+      "params": {
+        "freq": 1,
+        "phase": 0.15,
+        "shape": "sine",
+        "power": 1
+      },
+      "in": {
+        "in": "time.t"
+      }
+    },
+    {
+      "id": "n1",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "b": 0.4
+      },
+      "in": {
+        "a": "pulse"
+      }
+    },
+    {
+      "id": "n2",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 3,
+        "scaleY": 3,
+        "octaves": 3,
+        "contrast": 1.4,
+        "seed": 11
+      },
+      "in": {}
+    },
+    {
+      "id": "n3",
+      "type": "math.op",
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "n2",
+        "b": "n1"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 4,
+        "scaleY": 4,
+        "octaves": 3,
+        "contrast": 1.4,
+        "seed": 23
+      },
+      "in": {}
+    },
+    {
+      "id": "n5",
+      "type": "math.op",
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "n4",
+        "b": "n1"
+      }
+    },
+    {
+      "id": "warped",
+      "type": "warp.by",
+      "params": {
+        "amount": 0.06
+      },
+      "in": {
+        "uv": "scroll",
+        "x": "n3",
+        "y": "n5"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "noise.cellular",
+      "params": {
+        "scaleX": 9,
+        "scaleY": 9,
+        "jitter": 0.8,
+        "metric": "euclid",
+        "seed": 7
+      },
+      "in": {
+        "uv": "warped"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.08,
+        "soft": 0.05
+      },
+      "in": {
+        "in": "n6.edge"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.invert",
+      "params": {},
+      "in": {
+        "in": "n7"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "filter.blur",
+      "params": {
+        "radius": 14
+      },
+      "in": {
+        "in": "n8"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 3,
+        "scaleY": 3,
+        "octaves": 4,
+        "contrast": 1.6,
+        "seed": 41
+      },
+      "in": {
+        "uv": "scroll"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "math.levels",
+      "params": {
+        "inLow": 0.28,
+        "inHigh": 0.75
+      },
+      "in": {
+        "in": "n10"
+      }
+    },
+    {
+      "id": "flick",
+      "type": "math.wave",
+      "params": {
+        "freq": 2,
+        "phase": 0,
+        "shape": "sine",
+        "power": 1.4
+      },
+      "in": {
+        "in": "time.t"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.35
+      },
+      "in": {
+        "a": "flick"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "b": 0.65
+      },
+      "in": {
+        "a": "n12"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.9
+      },
+      "in": {
+        "a": "n11"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "b": 0.1
+      },
+      "in": {
+        "a": "n14"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.op",
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "n8",
+        "b": "n15"
+      }
+    },
+    {
+      "id": "n17",
+      "type": "math.op",
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "n16",
+        "b": "n13"
+      }
+    },
+    {
+      "id": "n18",
+      "type": "math.op",
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "n9",
+        "b": "n11"
+      }
+    },
+    {
+      "id": "n19",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.55
+      },
+      "in": {
+        "a": "n13"
+      }
+    },
+    {
+      "id": "n20",
+      "type": "math.op",
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "n18",
+        "b": "n19"
+      }
+    },
+    {
+      "id": "n21",
+      "type": "math.op",
+      "params": {
+        "op": "max"
+      },
+      "in": {
+        "a": "n17",
+        "b": "n20"
+      }
+    },
+    {
+      "id": "n22",
+      "type": "math.op",
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "n21",
+        "b": "n21"
+      }
+    },
+    {
+      "id": "n23",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#120200"
+          },
+          {
+            "p": 0.3,
+            "c": "#7a1200"
+          },
+          {
+            "p": 0.52,
+            "c": "#d5330a"
+          },
+          {
+            "p": 0.72,
+            "c": "#ff7d12"
+          },
+          {
+            "p": 1,
+            "c": "#ffdf7a"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n21"
+      }
+    },
+    {
+      "id": "hotcore",
+      "type": "input.color",
+      "params": {
+        "color": "#fff3c4"
+      },
+      "in": {}
+    },
+    {
+      "id": "n24",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.7
+      },
+      "in": {
+        "a": "n22"
+      }
+    },
+    {
+      "id": "n25",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix"
+      },
+      "in": {
+        "a": "n23",
+        "b": "hotcore",
+        "fac": "n24"
+      }
+    },
+    {
+      "id": "n26",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 5,
+        "scaleY": 5,
+        "octaves": 5,
+        "type": "ridged",
+        "contrast": 1.5,
+        "seed": 21
+      },
+      "in": {
+        "uv": "warped"
+      }
+    },
+    {
+      "id": "n27",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#0b0908"
+          },
+          {
+            "p": 0.4,
+            "c": "#191411"
+          },
+          {
+            "p": 0.7,
+            "c": "#2b231d"
+          },
+          {
+            "p": 1,
+            "c": "#3e332a"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n26"
+      }
+    },
+    {
+      "id": "chardark",
+      "type": "input.color",
+      "params": {
+        "color": "#040201"
+      },
+      "in": {}
+    },
+    {
+      "id": "n28",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.55
+      },
+      "in": {
+        "a": "n8"
+      }
+    },
+    {
+      "id": "n29",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix"
+      },
+      "in": {
+        "a": "n27",
+        "b": "chardark",
+        "fac": "n28"
+      }
+    },
+    {
+      "id": "n30",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.25
+      },
+      "in": {
+        "a": "n8"
+      }
+    },
+    {
+      "id": "n31",
+      "type": "math.op",
+      "params": {
+        "op": "sub",
+        "a": 0.88
+      },
+      "in": {
+        "b": "n30"
+      }
+    },
+    {
+      "id": "n32",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.5
+      },
+      "in": {
+        "a": "n26"
+      }
+    },
+    {
+      "id": "n33",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "b": 0.25
+      },
+      "in": {
+        "a": "n32"
+      }
+    },
+    {
+      "id": "n34",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.1
+      },
+      "in": {
+        "a": "n8"
+      }
+    },
+    {
+      "id": "n35",
+      "type": "math.op",
+      "params": {
+        "op": "sub"
+      },
+      "in": {
+        "a": "n33",
+        "b": "n34"
+      }
+    },
+    {
+      "id": "n36",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.4
+      },
+      "in": {
+        "a": "n8"
+      }
+    },
+    {
+      "id": "n37",
+      "type": "math.op",
+      "params": {
+        "op": "sub",
+        "a": 1
+      },
+      "in": {
+        "b": "n36"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "emissionStrength": 9,
+        "heightScale": 0.025,
+        "ior": 1.6
+      },
+      "in": {
+        "baseColor": "n29",
+        "roughness": "n31",
+        "height": "n35",
+        "ao": "n37",
+        "emission": "n25"
+      }
+    }
+  ],
+  "variants": [
+    {
+      "name": "Медленная корка",
+      "set": {
+        "scroll.speedX": 0.004,
+        "scroll.speedY": 0.002,
+        "flick.freq": 1
+      }
+    },
+    {
+      "name": "Бурный поток",
+      "set": {
+        "scroll.speedX": 0.05,
+        "scroll.speedY": 0.03,
+        "flick.freq": 3
+      }
+    }
+  ]
+}

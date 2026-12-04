@@ -12,7 +12,7 @@ JSON-граф узлов (`procmat/1`) → GLSL → бесшовные GPU-те�
 
 - Стек: React 19, Vite 7, Tailwind 4, Zustand 5, three r187, TypeScript 5.9 (strict).
 - Ядро `src/lib/procmat/` самодостаточно (зависимость только `three`) и копируется в другие проекты целиком.
-- Библиотека: 79 материалов, строится фабриками `GraphBuilder` (см. `src/lib/procmat/library/`).
+- Библиотека: 83 материала, строится фабриками `GraphBuilder` (см. `src/lib/procmat/library/`; огонь — `fire.ts`, LABS-022).
 
 ### Родственный проект: [mat.lab.proto-1](https://github.com/Ulyanique/mat.lab.proto-1)
 
@@ -51,7 +51,7 @@ src/
     graph.ts     # чистые операции графа (connect/disconnect/remove/autoLayout), иммутабельно
     variation.ts # mulberry32, rerollSeeds, varyGraph, randomizeGraph, applyVariant
     three.ts     # адаптер: BakedMaps → MeshPhysicalMaterial
-    library/     # 79 материалов-фабрик (wood/metal/glass/stone/earth/synthetic)
+    library/     # 83 материала-фабрики (wood/metal/glass/stone/earth/synthetic/fire)
   studio/       # Studio.ts (three-сцена, окружения, превью-нода, миниатюры) + store.ts (Zustand)
   ui/           # Viewport, NodeEditor, Inspector, Library, widgets, ErrorBoundary
   App.tsx       # раскладка, горячие клавиши
@@ -129,6 +129,9 @@ puppeteer `page.screenshot({ clip })` по вьюпорту + pixelmatch — п�
   `npm run convert:parts` (20 покрытий parts-2 → пресеты). Фикстуры в `exchange/`,
   охраняются тестами. Пакеты-референсы экосистемы — `packages/` (И-1), шаблон новой
   лаборатории — `packages/labs-template/` (И-2).
+- **Огонь (LABS-022)**: анимированные материалы `fire.*` в библиотеке — лава, газовые пламени
+  (метан/медь/калий). Узлы `input.time` + `uv.scroll`; freeze-режим `?freeze=1&t=2`
+  останавливает время для детерминированных visual-тестов (Studio.setFrozen).
 - **labs-cli (И-3)**: `npm run labs -- list|run|matrix` — единые команды экосистемы
   поверх npm-скриптов (с алиасами диалектов) и матрица соответствия `labs.matrix/1`
   по клонам (`packages/labs-cli/`; конфиг `labs.config.json` + gitignored

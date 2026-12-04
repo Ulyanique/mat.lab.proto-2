@@ -24,6 +24,11 @@ export function graphSignature(graph: MaterialGraph): string {
   return JSON.stringify(graph.nodes.map((n) => [n.id, n.type, n.in ?? {}]));
 }
 
+/** Граф анимированный (содержит узлы, зависящие от времени)? */
+export function graphUsesTime(graph: MaterialGraph): boolean {
+  return graph.nodes.some((n) => n.type === "input.time");
+}
+
 export function parseLink(link: string): [string, string | undefined] {
   const i = link.indexOf(".");
   return i < 0 ? [link, undefined] : [link.slice(0, i), link.slice(i + 1)];

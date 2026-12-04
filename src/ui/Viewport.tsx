@@ -66,8 +66,18 @@ export function Viewport() {
     }
     studioHolder.current = studio;
     (window as unknown as { __studio?: Studio }).__studio = studio;
+    (window as unknown as { __store?: typeof useStore }).__store = useStore;
     studio.onError = (m) => useStore.getState().setUi({ error: m });
     studio.onStats = (ms, res) => useStore.getState().setUi({ stats: { ms, res } });
+    // Freeze-режим детерминизма: ?freeze=1&t=2.5 останавливает время анимации (для visual-тестов)
+    try {
+      const q = new URLSearchParams(window.location.search);
+      if (q.has("freeze") || q.has("t")) {
+        studio.setFrozen(q.has("freeze") && q.get("freeze") !== "0", q.has("t") ? Number(q.get("t")) : undefined);
+      }
+    } catch {
+      /* ignore */
+    }
     const st = useStore.getState();
     studio.previewNode = st.selected;
     studio.setView(st.view);

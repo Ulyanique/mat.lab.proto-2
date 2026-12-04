@@ -1,0 +1,275 @@
+{
+  "schema": "procmat/1",
+  "id": "fire.copper",
+  "name": "Пламя: медь (зелёное)",
+  "category": "Огонь и эмиссия",
+  "tags": [
+    "fire",
+    "flame",
+    "gas",
+    "emissive",
+    "animated"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "time",
+      "type": "input.time",
+      "params": {},
+      "in": {}
+    },
+    {
+      "id": "scroll",
+      "type": "uv.scroll",
+      "params": {
+        "speedX": 0.02,
+        "speedY": -0.1
+      },
+      "in": {
+        "t": "time.t"
+      }
+    },
+    {
+      "id": "n1",
+      "type": "warp.noise",
+      "params": {
+        "scale": 3,
+        "amount": 0.11,
+        "octaves": 3,
+        "seed": 3
+      },
+      "in": {
+        "uv": "scroll"
+      }
+    },
+    {
+      "id": "n2",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 12,
+        "scaleY": 3,
+        "octaves": 4,
+        "type": "billow",
+        "contrast": 1.5,
+        "seed": 5
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "flick",
+      "type": "math.wave",
+      "params": {
+        "freq": 2,
+        "phase": 0,
+        "shape": "sine",
+        "power": 1.6
+      },
+      "in": {
+        "in": "time.t"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.3
+      },
+      "in": {
+        "a": "flick"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "b": 0.7
+      },
+      "in": {
+        "a": "n3"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "math.op",
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "n2",
+        "b": "n4"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.5,
+        "soft": 0.12
+      },
+      "in": {
+        "in": "n5"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.levels",
+      "params": {
+        "inLow": 0.72,
+        "inHigh": 1,
+        "gamma": 1.3
+      },
+      "in": {
+        "in": "n6"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#02150a"
+          },
+          {
+            "p": 0.5,
+            "c": "#0e9e46"
+          },
+          {
+            "p": 0.8,
+            "c": "#3fe07f"
+          },
+          {
+            "p": 1,
+            "c": "#d2ffe0"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n6"
+      }
+    },
+    {
+      "id": "coreColor",
+      "type": "input.color",
+      "params": {
+        "color": "#d2ffe0"
+      },
+      "in": {}
+    },
+    {
+      "id": "n9",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.75
+      },
+      "in": {
+        "a": "n7"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix"
+      },
+      "in": {
+        "a": "n8",
+        "b": "coreColor",
+        "fac": "n9"
+      }
+    },
+    {
+      "id": "deepbase",
+      "type": "input.color",
+      "params": {
+        "color": "#020a06"
+      },
+      "in": {}
+    },
+    {
+      "id": "mantle",
+      "type": "input.color",
+      "params": {
+        "color": "#0e9e46"
+      },
+      "in": {}
+    },
+    {
+      "id": "n11",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.1
+      },
+      "in": {
+        "a": "n2"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix"
+      },
+      "in": {
+        "a": "deepbase",
+        "b": "mantle",
+        "fac": "n11"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.25
+      },
+      "in": {
+        "a": "n6"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.op",
+      "params": {
+        "op": "sub",
+        "a": 0.5
+      },
+      "in": {
+        "b": "n13"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.35
+      },
+      "in": {
+        "a": "n2"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "emissionStrength": 3.6,
+        "heightScale": 0.015
+      },
+      "in": {
+        "baseColor": "n12",
+        "roughness": "n14",
+        "height": "n15",
+        "emission": "n10"
+      }
+    }
+  ]
+}

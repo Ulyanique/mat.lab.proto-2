@@ -88,6 +88,16 @@ const defs: NodeDef[] = [
     code: "$$value = @value;",
   },
   {
+    type: "input.time",
+    label: "Время",
+    category: "Вход",
+    desc: "Секунды анимации (t). В freeze-режиме — фиксированное значение; делает материал анимированным",
+    inputs: [],
+    outputs: [of("t", "Время, с")],
+    params: [],
+    code: "$$t = u_time;",
+  },
+  {
     type: "input.color",
     label: "Цвет",
     category: "Вход",
@@ -124,6 +134,16 @@ const defs: NodeDef[] = [
     outputs: [ov("uv", "UV")],
     params: [fl("strength", "Сила", 1, 0, 4)],
     code: "$$uv = $uv + vec2($amount, fract($amount * 7.31)) * @strength;",
+  },
+  {
+    type: "uv.scroll",
+    label: "Прокрутка UV",
+    category: "Координаты",
+    desc: "Движение поля со временем (тайлов в секунду, отрицательная — в обратную сторону). Свяжите t с узлом «Время»",
+    inputs: [sv(), sf("t", "Время, с", 0, 0, 3600, 0.1)],
+    outputs: [ov("uv", "UV")],
+    params: [fl("speedX", "Скорость X, тайлов/с", 0.05, -2, 2, 0.001), fl("speedY", "Скорость Y, тайлов/с", 0, -2, 2, 0.001)],
+    code: "{ vec2 o = vec2(fract($t * @speedX), fract($t * @speedY)); $$uv = $uv + o; }",
   },
   {
     type: "warp.noise",

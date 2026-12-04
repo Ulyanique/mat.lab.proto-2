@@ -1,6 +1,6 @@
 {
   "schema": "procmat/1",
-  "count": 79,
+  "count": 83,
   "materials": [
     {
       "id": "wood.birch",
@@ -478,6 +478,57 @@
         "metal"
       ],
       "file": "metal.titanium.json"
+    },
+    {
+      "id": "fire.copper",
+      "name": "Пламя: медь (зелёное)",
+      "category": "Огонь и эмиссия",
+      "tags": [
+        "fire",
+        "flame",
+        "gas",
+        "emissive",
+        "animated"
+      ],
+      "file": "fire.copper.json"
+    },
+    {
+      "id": "fire.lava",
+      "name": "Лава (текущий поток)",
+      "category": "Огонь и эмиссия",
+      "tags": [
+        "fire",
+        "lava",
+        "emissive",
+        "animated"
+      ],
+      "file": "fire.lava.json"
+    },
+    {
+      "id": "fire.methane",
+      "name": "Пламя: метан (голубое)",
+      "category": "Огонь и эмиссия",
+      "tags": [
+        "fire",
+        "flame",
+        "gas",
+        "emissive",
+        "animated"
+      ],
+      "file": "fire.methane.json"
+    },
+    {
+      "id": "fire.potassium",
+      "name": "Пламя: калий (фиолетовое)",
+      "category": "Огонь и эмиссия",
+      "tags": [
+        "fire",
+        "flame",
+        "gas",
+        "emissive",
+        "animated"
+      ],
+      "file": "fire.potassium.json"
     },
     {
       "id": "glass.amber",

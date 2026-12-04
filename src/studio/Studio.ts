@@ -4,6 +4,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { TeapotGeometry } from "three/addons/geometries/TeapotGeometry.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { Baker, type BakeSlot } from "@/lib/procmat/baker";
+import { graphUsesTime } from "@/lib/procmat/compiler";
 import { FRAG_VIEW, VERT_VIEW } from "@/lib/procmat/glsl";
 import { getDef } from "@/lib/procmat/nodes";
 import { applyDisplacement, applyTiling, buildMaterial } from "@/lib/procmat/three";
@@ -43,6 +44,9 @@ export const DEFAULT_VIEW: ViewSettings = {
   exposure: 1,
   tone: "neutral",
 };
+
+/** Период перебейка анимированных материалов (~30 Гц) */
+const ANIM_INTERVAL_MS = 1000 / 30;
 
 function makeGeometry(p: Primitive): THREE.BufferGeometry {
   switch (p) {
@@ -141,6 +145,12 @@ export class Studio {
   private lastError: string | null = null;
   private w = 1;
   private h = 1;
+  /** Анимация: текущее время (секунды), заморозка и признак анимированности текущего графа */
+  time = 0;
+  frozen = false;
+  private animated = false;
+  private lastAnimMs = 0;
+  private lastTickMs = 0;
   private thumb?: {
     slot: BakeSlot;
     scene: THREE.Scene;
@@ -215,15 +225,23 @@ export class Studio {
     });
 
     this.applyView(true);
-    const tick = () => {
+    this.lastTickMs = performance.now();
+    const tick = (now: number) => {
       this.raf = requestAnimationFrame(tick);
+      const dt = Math.min((now - this.lastTickMs) / 1000, 0.1);
+      this.lastTickMs = now;
       this.controls.update();
+      if (this.animated && !this.frozen && now - this.lastAnimMs >= ANIM_INTERVAL_MS) {
+        this.lastAnimMs = now;
+        this.time += dt;
+        this.rebuild(this.slot);
+      }
       if (this.dirty || (this.view.autoRotate && this.view.channel === "render")) {
         this.dirty = false;
         this.renderer.render(this.scene, this.camera);
       }
     };
-    tick();
+    tick(this.lastTickMs);
   }
 
   /* ---------- окружение ---------- */
@@ -246,6 +264,17 @@ export class Studio {
   }
 
   /* ---------- настройки вида ---------- */
+  /**
+   * Freeze-режим детерминизма: время остановлено на t (по умолчанию 0).
+   * Включается параметрами URL `?freeze=1&t=2` — визуальные тесты и снятие
+   * скриншотов получают одинаковые кадры (LABS-015).
+   */
+  setFrozen(frozen: boolean, t?: number) {
+    this.frozen = frozen;
+    if (t !== undefined && Number.isFinite(t)) this.time = Math.max(0, t);
+    if (frozen) this.rebuild(this.slot);
+  }
+
   setView(patch: Partial<ViewSettings>) {
     const prev = this.view;
     this.view = { ...prev, ...patch };
@@ -358,6 +387,7 @@ export class Studio {
   setGraph(graph: MaterialGraph, previewNode: string | null = null, opts: { final?: boolean } = {}) {
     this.graph = graph;
     this.previewNode = previewNode;
+    this.animated = graphUsesTime(graph);
     if (opts.final) {
       if (this.fullTimer) {
         clearTimeout(this.fullTimer);
@@ -396,7 +426,7 @@ export class Studio {
       let g = this.graph;
       if (this.view.channel === "node" && this.previewNode)
         g = this.previewGraph(this.graph, this.previewNode) ?? this.graph;
-      this.baker.bake(g, slot);
+      this.baker.bake(g, slot, { time: this.time });
       this.lastBaked = slot;
       buildMaterial(this.graph, slot.maps, this.material);
       this.applyMaterialExtras(slot);
