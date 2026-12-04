@@ -22,9 +22,17 @@ npm run typecheck    # tsc --noEmit
 npm run lint         # ESLint (typescript-eslint + react-hooks)
 npm test             # Vitest: компилятор, граф, вариации, валидность библиотеки
 npm run format:check # Prettier
+npm run visual       # визуальный smoke-тест в headless Chromium (WebGL2/SwiftShader)
 ```
 
-Тот же набор (`typecheck` → `lint` → `test` → `build`) выполняет CI в [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+Тот же набор (`typecheck` → `lint` → `test` → `build`) выполняет CI — workflow лежит в
+[`.github/workflows-updates/`](.github/workflows-updates/README.md) и переносится в `.github/workflows/` вручную.
+
+## Стандарты
+
+- **Код**: TypeScript strict, ESLint + Prettier + EditorConfig, иммутабельные операции графа, слои `lib` (без React) / `studio` / `ui` не смешиваются.
+- **Тесты**: Vitest покрывает ядро (`compiler`, `graph`, `variation`) и валидность всех материалов библиотеки; визуальный smoke-тест — `scripts/visual-check.mjs` на портативном Chromium [@sparticuz/chromium](https://github.com/Sparticuz/chromium) (WebGL2 через SwiftShader, системные библиотеки в комплекте).
+- **Документация**: этот README + [`src/lib/procmat/README.md`](src/lib/procmat/README.md) + [`AGENTS.md`](AGENTS.md) (заметки для агентов и грабли) + [`docs/proto-1-exchange.md`](docs/proto-1-exchange.md) (обмен опытом с параллельным проектом).
 
 ## Использование ядра в своём проекте
 

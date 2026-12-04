@@ -1,0 +1,128 @@
+# AGENTS.md
+
+Заметки для AI-агентов и разработчиков, работающих с этим репозиторием.
+Цель — быстрее входить в проект, не повторять грабли и обмениваться опытом с параллельным проектом.
+
+---
+
+## 1. Что это
+
+**PROCMAT** (`mat.lab.proto-2`) — редактор процедурных PBR-материалов:
+JSON-граф узлов (`procmat/1`) → GLSL → бесшовные GPU-текстуры (MRT half-float) → превью в three.js → экспорт PNG/ZIP/JSON.
+
+- Стек: React 19, Vite 7, Tailwind 4, Zustand 5, three r187, TypeScript 5.9 (strict).
+- Ядро `src/lib/procmat/` самодостаточно (зависимость только `three`) и копируется в другие проекты целиком.
+- Библиотека: 79 материалов, строится фабриками `GraphBuilder` (см. `src/lib/procmat/library/`).
+
+### Родственный проект: [mat.lab.proto-1](https://github.com/Ulyanique/mat.lab.proto-1)
+
+Параллельная реализация той же идеи («matgen», папка `src/lib/matgen/`, 64 материала в `/materials/*.json`).
+Правило: **регулярно сверяться и обмениваться лучшим** — см. раздел 6.
+
+---
+
+## 2. Команды
+
+```bash
+npm ci               # установка (обязательно ДО build/dev — без node_modules vite не найдётся)
+npm run dev          # dev-сервер (vite, порт 5173)
+npm run build        # продакшн-сборка (один HTML через vite-plugin-singlefile)
+npm run typecheck    # tsc --noEmit (strict)
+npm run lint         # ESLint: typescript-eslint + react-hooks
+npm test             # Vitest (21 тест: компилятор, граф, вариации, валидность библиотеки)
+npm run format       # Prettier (запись) / format:check — проверка
+npm run visual       # визуальный smoke-тест: headless Chromium + WebGL2 (SwiftShader)
+```
+
+CI-эталон: `typecheck → lint → test → build` (см. `.github/workflows-updates/ci.yml`).
+
+---
+
+## 3. Архитектура и правила модульности
+
+```
+src/
+  lib/procmat/   # ЯДРО. Без React, без DOM. Только three. Копируется в чужие проекты как есть.
+    types.ts     # MaterialGraph, NodeDef, ParamDef... Схема "procmat/1"
+    nodes.ts     # ~25 типов узлов (emit → GLSL). Новый узел = запись в DEFS + (опц.) glsl.ts
+    compiler.ts  # граф → GLSL; validateGraph; graphSignature (кэш-ключ топологии)
+    baker.ts     # GPU-запекание: MRT half-float, нормали Собелем, тайловый экспорт до 8K
+    glsl.ts      # тайлящиеся шумы/утилиты (периодический хэш, voronoi, fbm...)
+    graph.ts     # чистые операции графа (connect/disconnect/remove/autoLayout), иммутабельно
+    variation.ts # mulberry32, rerollSeeds, varyGraph, randomizeGraph, applyVariant
+    three.ts     # адаптер: BakedMaps → MeshPhysicalMaterial
+    library/     # 79 материалов-фабрик (wood/metal/glass/stone/earth/synthetic)
+  studio/       # Studio.ts (three-сцена, окружения, превью-нода, миниатюры) + store.ts (Zustand)
+  ui/           # Viewport, NodeEditor, Inspector, Library, widgets, ErrorBoundary
+  App.tsx       # раскладка, горячие клавиши
+```
+
+Правила:
+
+1. **Слои не смешиваются**: `lib/procmat` не знает про React/DOM/стор; `ui` не знает про GLSL.
+2. **Иммутабельность графа**: операции в `graph.ts`/`variation.ts` возвращают новый граф, не мутируют.
+3. **Валидируй всё извне**: любой чужой JSON проходит `validateGraph` ДО `compileGraph` (и лимиты в `importText`).
+4. **Disposable**: новый GPU-ресурс (RT, geometry, material, texture, pmrem) обязан попасть в `dispose()` своего класса.
+5. **Бесшовность**: масштабы шумов — целые; новый генератор обязан быть периодическим (заворачивать хэш ячеек по периоду).
+6. Стор — единственный источник истины UI; подписка Studio — через `useStore.subscribe` в `Viewport.tsx`.
+
+---
+
+## 4. Грабли (проверено на себе)
+
+- **`npx tsc` качает мусорный пакет `tsc@2.0.4`.** Только `npm run typecheck` / `./node_modules/.bin/tsc`.
+- **`npm run build` без `npm ci`** падает (`vite: not found`).
+- **Чистый Node ESM не запускает TS-код проекта** — импорты без расширений (`./library/wood`).
+  Для runtime-проверок ядра использовать `npx tsx -e "..."` (работает с extensionless) или Vitest.
+- **Токен GitHub App без permission `workflows` не может пушить `.github/workflows/*`**
+  (`refusing to allow a GitHub App to create or update workflow`). Workflow кладём в
+  `.github/workflows-updates/` — человек переносит вручную. Подробности: `.github/workflows-updates/README.md`.
+- **`gh pr edit` падает** на deprecated GraphQL-поле (Projects classic). Обход: `gh api repos/OWNER/REPO/pulls/N -X PATCH -F body=@file.md`.
+- **Vite-превью в песочнице**: нужен `server.allowedHosts: true` (уже в `vite.config.ts`), иначе платформа отдаёт 403.
+- **@sparticuz/chromium вне Lambda не распаковывает системные библиотеки** (al2023.tar.br) и падает
+  с `libnspr4.so: not found`. `scripts/visual-check.mjs` решает это: ручной `inflate()` + `LD_LIBRARY_PATH`.
+- **WebGL в headless**: флаги SwiftShader уже подобраны (`chromium.args` + graphics mode); в SteamHeadless-среде WebGL2 работает программно.
+- **Лимиты валидации**: узлов ≤ 500, scale ≤ 1024 (лимит поднят под библиотеку `wood.*`, где 600), экспорт 64..8192 и кратен 1024.
+- **StrictMode double-mount**: без полного `dispose()` у Studio/Baker утекают контексты WebGL. Проверять правки рендера на двойное монтирование.
+
+---
+
+## 5. Визуальные тесты
+
+`npm run visual` — smoke-тест в headless Chromium (портативный, от sparticuz, библиотеки в комплекте):
+
+1. Собирает/берёт `BASE_URL` (можно указать на работающий dev-сервер).
+2. Проверяет: `<canvas>`, контекст WebGL2, `window.__studio`, список библиотеки (`data-library-item`).
+3. Снимает `screenshots/studio.png` + переключает материал и снимает второй кадр.
+4. Падает при console.error / pageerror / отсутствии WebGL2 / подозрительно пустом скриншоте.
+
+Скриншоты в `.gitignore`. Для «золотых» diff-тестов (сравнение с эталоном) использовать
+puppeteer `page.screenshot({ clip })` по вьюпорту + pixelmatch — при необходимости добавить.
+
+---
+
+## 6. Обмен опытом с proto-1
+
+Сравнение зафиксировано в `docs/proto-1-exchange.md`. Кратко:
+
+**Взять из proto-1 сюда:**
+- `vary`-коэффициенты на уровне ParamDef (тонкая настройка рандомизации по каждому параметру) — у нас сейчас только `"abs"|"rel"|"none"` и почти ничего не настроено.
+- Материалы как отдельные JSON-файлы (`/materials/*.json` + index) — удобный контракт для обмена и diff-ревью.
+- `normalizeDoc` (санитизация чужого JSON: дефолты, выкидывание неизвестных нод/связей) — дополнение к validateGraph.
+- Дополнительные выходы coords-ноды (u/v/radial/angle) и генераторы: waves, rings, bricks-as-node, combine/separate.
+
+**Предложить proto-1 (наши находки):**
+- `validateGraph` с детектом циклов, диапазонами и лимитами; санитизация NaN в uniform-ах.
+- Сигнатура топологии + LRU-кэш программ (у них пересборка на каждый bake).
+- ErrorBoundary + понятная ошибка при отсутствии WebGL2; полный dispose (у них он частичный).
+- Тесты ядра + визуальный smoke через sparticuz Chromium (у них тестов нет вовсе).
+
+---
+
+## 7. Правила работы в этом репозитории
+
+- Язык ответов, комментариев и документации — **русский** (как в исходном запросе пользователя).
+- Ветка сессии — `arena/0a4cc008-mat-lab-proto-2`; PR открыт на `main`.
+- CI-workflow — только через `.github/workflows-updates/` (см. п.4).
+- Стандарты: ESLint + Prettier + EditorConfig; новый код обязан проходить `typecheck`, `lint`, `test`.
+- Каждый заметный вывод/находку агента фиксировать здесь или в `docs/`, а не только в чате.

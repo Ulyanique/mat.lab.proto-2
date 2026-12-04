@@ -71,6 +71,7 @@ export function Library() {
         {list.map((m) => (
           <div
             key={m.id}
+            data-library-item={m.id}
             onClick={() => load(m)}
             className={`group flex cursor-pointer items-center gap-2.5 border-b border-line px-2.5 py-1.5 hover:bg-bg2 ${curId === m.id ? "bg-bg3 shadow-[inset_2px_0_0_var(--color-acc)]" : ""}`}
           >
