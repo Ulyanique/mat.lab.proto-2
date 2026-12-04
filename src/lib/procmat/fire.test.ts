@@ -118,3 +118,22 @@ describe("procmat: искры lab.fx/1", () => {
     expect(validateGraph(lava)).toEqual([]);
   });
 });
+
+describe("procmat: дым lab.fx/1", () => {
+  it("normalizeSmoke: клампы и дефолты", async () => {
+    const { normalizeSmoke, SMOKE_MAX } = await import("./fx");
+    expect(normalizeSmoke(null)).toBeNull();
+    const n = normalizeSmoke({ count: 500, life: 99, size: 1 })!;
+    expect(n.count).toBe(SMOKE_MAX);
+    expect(n.life).toBe(8);
+    expect(n.size).toBe(20);
+  });
+
+  it("fire.lava несёт и искры, и дым; валидация проходит", async () => {
+    const { validateGraph } = await import("./compiler");
+    const lava = FIRE.find((m) => m.id === "fire.lava")!;
+    expect(lava.fx?.sparks).toBeDefined();
+    expect(lava.fx?.smoke?.count).toBeGreaterThan(0);
+    expect(validateGraph(lava)).toEqual([]);
+  });
+});

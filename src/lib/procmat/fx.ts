@@ -48,6 +48,23 @@ export function normalizeSparks(raw: unknown): FxSparks | null {
   };
 }
 
+export const SMOKE_MAX = 80;
+
+export const DEFAULT_SMOKE = { count: 22, life: 3.2, rise: 0.75, size: 150, seed: 7 };
+
+/** Нормализует параметры дыма. null — некорректный ввод. */
+export function normalizeSmoke(raw: unknown): { count: number; life: number; rise: number; size: number; seed: number } | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Partial<import("./types").FxSmoke>;
+  return {
+    count: Math.round(num(r.count, 0, SMOKE_MAX, DEFAULT_SMOKE.count)),
+    life: num(r.life, 1, 8, DEFAULT_SMOKE.life),
+    rise: num(r.rise, 0.1, 2, DEFAULT_SMOKE.rise),
+    size: num(r.size, 20, 400, DEFAULT_SMOKE.size),
+    seed: Math.round(num(r.seed, 0, 9999, DEFAULT_SMOKE.seed)),
+  };
+}
+
 export interface SparkAttrs {
   /** position = точка старта на сфере радиуса radius (центр в нуле), length = count*3 */
   origins: Float32Array;

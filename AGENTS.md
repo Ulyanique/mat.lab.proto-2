@@ -132,6 +132,9 @@ puppeteer `page.screenshot({ clip })` по вьюпорту + pixelmatch — п�
 - **Огонь (LABS-022)**: анимированные материалы `fire.*` в библиотеке — лава, газовые пламени
   (метан/медь/калий). Узлы `input.time` + `uv.scroll`; freeze-режим `?freeze=1&t=2`
   останавливает время для детерминированных visual-тестов (Studio.setFrozen).
+- **lab.fx/1**: эффекты поверх материала (поле `fx` графа) — stateless GPU-искры и дым
+  (позиции в вершинном шейдере от u_time, CPU в кадре ноль; бейкер и экспортёры fx игнорируют).
+  Bloom-постпроцесс — тумблер «Свечение» (ленивый EffectComposer).
 - **labs-cli (И-3)**: `npm run labs -- list|run|matrix` — единые команды экосистемы
   поверх npm-скриптов (с алиасами диалектов) и матрица соответствия `labs.matrix/1`
   по клонам (`packages/labs-cli/`; конфиг `labs.config.json` + gitignored

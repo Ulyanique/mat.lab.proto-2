@@ -170,6 +170,13 @@ export function Viewport() {
         <button className={view.autoRotate ? "on" : ""} onClick={() => setView({ autoRotate: !view.autoRotate })}>
           Вращение
         </button>
+        <button
+          className={view.bloom ? "on" : ""}
+          onClick={() => setView({ bloom: !view.bloom })}
+          title="Постпроцесс свечения (UnrealBloom); эмиссия расцветает ореолом"
+        >
+          Свечение
+        </button>
         <label className="flex items-center gap-1.5">
           <span className="lbl">Тайлинг</span>
           <input

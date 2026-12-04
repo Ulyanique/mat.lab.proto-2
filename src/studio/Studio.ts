@@ -3,8 +3,14 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { TeapotGeometry } from "three/addons/geometries/TeapotGeometry.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { Baker, type BakeSlot } from "@/lib/procmat/baker";
 import { graphUsesTime } from "@/lib/procmat/compiler";
+import { createSparks, type SparksHandle } from "@/lib/procmat/fx-points";
+import { createSmoke, type SmokeHandle } from "@/lib/procmat/fx-smoke";
 import { FRAG_VIEW, VERT_VIEW } from "@/lib/procmat/glsl";
 import { getDef } from "@/lib/procmat/nodes";
 import { applyDisplacement, applyTiling, buildMaterial } from "@/lib/procmat/three";
@@ -29,6 +35,8 @@ export interface ViewSettings {
   autoRotate: boolean;
   exposure: number;
   tone: Tone;
+  /** bloom-постпроцесс (свечение эмиссии) */
+  bloom: boolean;
 }
 
 export const DEFAULT_VIEW: ViewSettings = {
@@ -43,6 +51,7 @@ export const DEFAULT_VIEW: ViewSettings = {
   autoRotate: false,
   exposure: 1,
   tone: "neutral",
+  bloom: false,
 };
 
 /** Период перебейка анимированных материалов (~30 Гц) */
@@ -134,11 +143,18 @@ export class Studio {
   mesh: THREE.Mesh;
   floor: THREE.Mesh;
   viewMat: THREE.ShaderMaterial;
+  /** Искры lab.fx/1 (stateless GPU-частицы; время — uniform) */
+  sparks: SparksHandle;
+  /** Дым lab.fx/1 (point-sprite билборды) */
+  smoke: SmokeHandle;
   planeGeo = new THREE.PlaneGeometry(1.5, 1.5);
   onError?: (msg: string | null) => void;
   onStats?: (ms: number, res: number) => void;
   private envs = new Map<EnvName, THREE.Texture>();
   private pmrem: THREE.PMREMGenerator;
+  /** Постпроцессинг собирается лениво — при первом включении bloom (старт не тяжелеет) */
+  private composer: EffectComposer | null = null;
+  private bloomPass: UnrealBloomPass | null = null;
   private dirty = true;
   private raf = 0;
   private builtPrimitive: Primitive | null = null;
@@ -149,6 +165,8 @@ export class Studio {
   time = 0;
   frozen = false;
   private animated = false;
+  /** у текущего графа есть эффекты lab.fx/1 (искры) */
+  private fxActive = false;
   private lastAnimMs = 0;
   private lastTickMs = 0;
   private thumb?: {
@@ -196,6 +214,12 @@ export class Studio {
     this.mesh = new THREE.Mesh(makeGeometry("sphere"), this.material);
     this.builtPrimitive = "sphere";
     this.scene.add(this.mesh);
+    this.sparks = createSparks();
+    this.sparks.points.visible = false;
+    this.scene.add(this.sparks.points);
+    this.smoke = createSmoke();
+    this.smoke.points.visible = false;
+    this.scene.add(this.smoke.points);
 
     const cv = document.createElement("canvas");
     cv.width = cv.height = 256;
@@ -236,12 +260,37 @@ export class Studio {
         this.time += dt;
         this.rebuild(this.slot);
       }
+      if (this.fxActive) {
+        this.sparks.setTime(this.time);
+        this.smoke.setTime(this.time);
+      }
       if (this.dirty || (this.view.autoRotate && this.view.channel === "render")) {
         this.dirty = false;
-        this.renderer.render(this.scene, this.camera);
+        this.renderFrame();
       }
     };
     tick(this.lastTickMs);
+  }
+
+  /** Кадр: с bloom-постпроцессом или напрямую */
+  private renderFrame() {
+    if (this.view.bloom) {
+      if (!this.composer) this.buildComposer();
+      this.composer!.render();
+    } else {
+      this.renderer.render(this.scene, this.camera);
+    }
+  }
+
+  private buildComposer() {
+    const c = new EffectComposer(this.renderer);
+    c.setPixelRatio(this.renderer.getPixelRatio());
+    c.setSize(this.w || 2, this.h || 2);
+    c.addPass(new RenderPass(this.scene, this.camera));
+    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(this.w || 2, this.h || 2), 0.55, 0.5, 0.72);
+    c.addPass(this.bloomPass);
+    c.addPass(new OutputPass());
+    this.composer = c;
   }
 
   /* ---------- окружение ---------- */
@@ -387,7 +436,8 @@ export class Studio {
   setGraph(graph: MaterialGraph, previewNode: string | null = null, opts: { final?: boolean } = {}) {
     this.graph = graph;
     this.previewNode = previewNode;
-    this.animated = graphUsesTime(graph);
+    this.animated = graphUsesTime(graph) || !!graph.fx?.sparks;
+    this.fxActive = !!graph.fx?.sparks && this.view.channel === "render";
     if (opts.final) {
       if (this.fullTimer) {
         clearTimeout(this.fullTimer);
@@ -430,6 +480,7 @@ export class Studio {
       this.lastBaked = slot;
       buildMaterial(this.graph, slot.maps, this.material);
       this.applyMaterialExtras(slot);
+      this.updateFx();
       if (slot === this.slot) this.onStats?.(this.baker.lastBakeMs, slot.size);
       this.onError?.(this.lastError);
     } catch (e) {
@@ -439,12 +490,33 @@ export class Studio {
   }
 
   /* ---------- служебное ---------- */
+  /** Настройка эффектов lab.fx/1 под текущий граф и вид (видимы только в «Рендере») */
+  private updateFx() {
+    const g = this.graph;
+    const on = (!!g?.fx?.sparks || !!g?.fx?.smoke) && this.view.channel === "render";
+    this.fxActive = on;
+    const bs = this.mesh.geometry.boundingSphere;
+    const radius = Math.max(0.05, bs?.radius ?? 0.5);
+    // искры
+    const sparksOn = on && !!g?.fx?.sparks;
+    if (sparksOn) this.sparks.setSparks(g.fx!.sparks!, radius, this.h || 600);
+    else this.sparks.points.visible = false;
+    // дым
+    const sm = g?.fx?.smoke;
+    if (on && sm) {
+      this.smoke.setEnabled(true, radius, sm.count, sm.seed, sm.life, sm.size, sm.rise);
+      this.smoke.setTime(this.time);
+    } else this.smoke.points.visible = false;
+  }
+
   resize(w: number, h: number) {
     this.w = Math.max(1, w);
     this.h = Math.max(1, h);
     this.renderer.setSize(this.w, this.h, false);
     this.camera.aspect = this.w / this.h;
     this.camera.updateProjectionMatrix();
+    if (this.composer) this.composer.setSize(this.w, this.h);
+    this.updateFx();
     this.dirty = true;
   }
 
@@ -453,7 +525,7 @@ export class Studio {
   }
 
   screenshot(): Promise<Blob | null> {
-    this.renderer.render(this.scene, this.camera);
+    this.renderFrame();
     return new Promise((r) => this.canvas.toBlob((b) => r(b), "image/png"));
   }
 
@@ -520,6 +592,9 @@ export class Studio {
     cancelAnimationFrame(this.raf);
     if (this.fullTimer) clearTimeout(this.fullTimer);
     this.controls.dispose();
+    this.sparks.dispose();
+    this.smoke.dispose();
+    this.composer?.dispose();
     this.baker.dispose();
     this.slot.dispose();
     this.previewSlot.dispose();

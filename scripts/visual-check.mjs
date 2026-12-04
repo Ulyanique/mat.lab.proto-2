@@ -184,7 +184,7 @@ async function main() {
           bg.value = "dark";
           bg.dispatchEvent(new Event("change", { bubbles: true }));
         }
-        window.__store.getState().setView({ tone: "aces", res: 2048 });
+        window.__store.getState().setView({ tone: "aces", res: 2048, bloom: true });
       });
       await new Promise((r) => setTimeout(r, 3000));
       const fireState = await page.evaluate(() => ({

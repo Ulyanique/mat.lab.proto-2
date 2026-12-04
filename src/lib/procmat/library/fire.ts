@@ -109,6 +109,7 @@ function lava(): MaterialGraph {
       colCool: "#ff5a02",
       seed: 11,
     },
+    smoke: { count: 22, life: 3.2, rise: 0.75, size: 150, seed: 11 },
   };
   return out;
 }

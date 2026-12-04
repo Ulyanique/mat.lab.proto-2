@@ -111,9 +111,23 @@ export interface FxSparks {
   seed: number;
 }
 
+export interface FxSmoke {
+  /** максимум клубов (клампится 0..80) */
+  count: number;
+  /** время жизни клуба, с */
+  life: number;
+  /** скорость подъёма (масштаб размера объекта) */
+  rise: number;
+  /** размер клуба в px на референсной дистанции камеры */
+  size: number;
+  /** seed детерминизма */
+  seed: number;
+}
+
 export interface FxDesc {
   schema: "lab.fx/1";
   sparks?: FxSparks;
+  smoke?: FxSmoke;
 }
 
 export interface MaterialGraph {
