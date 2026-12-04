@@ -54,6 +54,9 @@ function Header() {
         Случайный материал
       </button>
       <div className="h-4 w-px bg-line2" />
+      <a href="/gallery.html" className="text-dim hover:text-fg" title="Витрина материалов">
+        Галерея
+      </a>
       <button onClick={saveUser}>В «Мои»</button>
       <button onClick={() => file.current?.click()}>Импорт</button>
       <button onClick={() => setUi({ rightTab: "export" })}>Экспорт</button>

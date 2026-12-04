@@ -143,6 +143,13 @@ puppeteer `page.screenshot({ clip })` по вьюпорту + pixelmatch — п�
   поверх npm-скриптов (с алиасами диалектов) и матрица соответствия `labs.matrix/1`
   по клонам (`packages/labs-cli/`; конфиг `labs.config.json` + gitignored
   `labs.config.local.json`). Снапшот матрицы — `exchange/matrix-*.md`.
+- **Галерея-витрина (И-5, LABS-006)**: `gallery.html` — статическая страница (отдельный
+  single-file билд `vite.gallery.config.ts`, `npm run build` собирает обе): снапшоты
+  `materials/` + `exchange/out-parts/` (procmat и parts на одной сцене) вшиваются
+  `import.meta.glob`; миниатюры пекутся в браузере (idle-очередь, приоритет видимым);
+  view-hint применяется автоматически; клик — живой просмотр (форма, тайлинг, пауза).
+  Тест-крючки URL: `?only=<категория>`, `?limit=N`, `?freeze=1&t=2`. Ядро —
+  `src/gallery/` (data/bake/Gallery).
 - **Бот синхронизации канона (И-4, LABS-010)**: `npm run labs:sync` — сверка `docs/labs/`
   с Drive-манифестом (`exchange/drive-snapshot/manifest.json`, gitignored; скачивается
   коннектором перед запуском по labs.sync/1) и клонами из labs.config. Отчёт

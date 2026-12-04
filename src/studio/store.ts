@@ -14,28 +14,10 @@ import {
 } from "@/lib/procmat/graph";
 import { applyVariant, randomRng, randomizeGraph, rerollSeeds } from "@/lib/procmat/variation";
 import type { MaterialGraph, ParamValue } from "@/lib/procmat/types";
+import { mergeViewHint } from "@/lib/procmat/view-hint";
 import { DEFAULT_VIEW, type ViewSettings } from "./Studio";
 
 export type RightTab = "material" | "node" | "export";
-
-const TONES = ["neutral", "aces", "agx", "none"];
-const BGS = ["env", "dark", "light"];
-
-/**
- * Накладывает рекомендацию показа материала (graph.view) на настройки вьюпорта.
- * Применяются только известные поля; остальное пользовательское — не трогается.
- */
-export function mergeViewHint(base: ViewSettings, g: MaterialGraph | null | undefined): ViewSettings {
-  const hint = g?.view;
-  if (!hint) return base;
-  const next = { ...base };
-  if (hint.tone && TONES.includes(hint.tone)) next.tone = hint.tone as ViewSettings["tone"];
-  if (hint.background && BGS.includes(hint.background)) next.background = hint.background as ViewSettings["background"];
-  if (typeof hint.bloom === "boolean") next.bloom = hint.bloom;
-  if (typeof hint.exposure === "number" && Number.isFinite(hint.exposure) && hint.exposure >= 0.3 && hint.exposure <= 3)
-    next.exposure = hint.exposure;
-  return next;
-}
 
 interface State {
   graph: MaterialGraph;

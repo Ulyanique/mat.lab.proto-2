@@ -209,11 +209,103 @@ async function main() {
       console.log('[visual] material "Пламя: метан" not found in library');
     }
 
+    // —— ГАЛЕРЕЯ (И-5): фильтр «Огонь» — подсказка показа применяется в карточках и просмотре
+    const failGallery = [];
+    try {
+      const gal = new URL("gallery.html?only=" + encodeURIComponent("Огонь"), url).toString();
+      console.log(`[visual] gallery target: ${gal}`);
+      await page.goto(gal, { waitUntil: "domcontentloaded", timeout: 60000 });
+      await page.waitForFunction(
+        () => document.querySelector("[data-gallery-state]")?.getAttribute("data-gallery-state") === "ready",
+        { timeout: 90000, polling: 400 },
+      );
+      const fire = await page.evaluate(() => {
+        const cards = [...document.querySelectorAll("[data-gallery-item]")];
+        const imgs = cards.filter((c) => c.querySelector("img")?.src.startsWith("data:image"));
+        const lava = document.querySelector('[data-gallery-item="fire.lava"] img');
+        return {
+          cards: cards.length,
+          baked: imgs.length,
+          lavaBaked: !!lava,
+          badges: [...document.querySelectorAll("[data-gallery-item] .text-amber-300")].map((b) => b.textContent),
+        };
+      });
+      console.log(`[visual] gallery fire: ${JSON.stringify(fire)}`);
+      if (fire.cards < 4 || fire.baked < fire.cards || !fire.lavaBaked)
+        failGallery.push(`огневой фильтр: карточек ${fire.cards}, испечено ${fire.baked}, лава ${fire.lavaBaked}`);
+      if (!fire.badges.some((b) => b?.includes("ACES")))
+        failGallery.push(`бейдж подсказки без ACES: ${fire.badges.join("; ")}`);
+      await page.screenshot({ path: path.join(SHOTS, "gallery-fire.png") });
+      console.log("[visual] gallery screenshot: gallery-fire.png");
+
+      // живой просмотр лавы: форма/тайлинг/подсказка показа
+      await page.click('[data-gallery-item="fire.lava"]');
+      await page.waitForSelector("[data-gallery-viewer] canvas", { timeout: 30000 });
+      await new Promise((r) => setTimeout(r, 1500));
+      const viewer = await page.evaluate(() => {
+        const host = document.querySelector("[data-gallery-viewer]");
+        const canvas = host?.querySelector("canvas");
+        if (!canvas) return { ok: false };
+        // Canvas 2D-копия WebGL-канваса: замер перепада яркости центра (не пустой ли кадр)
+        const c = document.createElement("canvas");
+        c.width = canvas.width;
+        c.height = canvas.height;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(canvas, 0, 0);
+        const d = ctx.getImageData(
+          (c.width / 10) | 0,
+          (c.height / 10) | 0,
+          ((c.width * 4) / 5) | 0,
+          ((c.height * 4) / 5) | 0,
+        ).data;
+        let min = 255,
+          max = 0;
+        for (let i = 0; i < d.length; i += 400) {
+          const l = (d[i] + d[i + 1] + d[i + 2]) / 3;
+          if (l < min) min = l;
+          if (l > max) max = l;
+        }
+        return { ok: true, contrast: Math.round(max - min), text: host.textContent };
+      });
+      console.log(`[visual] gallery viewer: ok=${viewer.ok} contrast=${viewer.contrast}`);
+      if (!viewer.ok) failGallery.push("просмотр без canvas");
+      else if (viewer.contrast < 30) failGallery.push(`кадр просмотрщика подозрительно однотонный: ${viewer.contrast}`);
+      if (!viewer.text?.includes("ACES")) failGallery.push("в просмотре нет строки показа ACES");
+      await page.screenshot({ path: path.join(SHOTS, "gallery-lava-viewer.png") });
+      console.log("[visual] gallery screenshot: gallery-lava-viewer.png");
+
+      // сетка с лимитом (тест-крючок limit): детерминированная готовность
+      await page.goto(new URL("gallery.html?limit=12&freeze=1&t=2", url).toString(), {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      });
+      await page.waitForFunction(
+        () => document.querySelector("[data-gallery-state]")?.getAttribute("data-gallery-state") === "ready",
+        { timeout: 120000, polling: 400 },
+      );
+      const grid = await page.evaluate(() => ({
+        cards: document.querySelectorAll("[data-gallery-item]").length,
+        baked: [...document.querySelectorAll("[data-gallery-item] img")].filter((i) => i.src.startsWith("data:image"))
+          .length,
+        thumbH: Math.round(document.querySelector("[data-gallery-item] > div")?.getBoundingClientRect().height ?? 0),
+        cardH: Math.round(document.querySelector("[data-gallery-item]")?.getBoundingClientRect().height ?? 0),
+      }));
+      console.log(`[visual] gallery grid: ${JSON.stringify(grid)}`);
+      if (grid.cards !== 12 || grid.baked !== 12) failGallery.push(`сетка limit=12: ${JSON.stringify(grid)}`);
+      if (grid.thumbH < 150 || grid.cardH < 200)
+        failGallery.push(`карточка/миниатюра схлопнулись: ${grid.cardH}/${grid.thumbH}px`);
+      await page.screenshot({ path: path.join(SHOTS, "gallery-grid.png") });
+      console.log("[visual] gallery screenshot: gallery-grid.png");
+    } catch (e) {
+      failGallery.push(`галерея: ${e.message}`);
+    }
+
     const fail = [];
     if (!probe.hasCanvas) fail.push("нет <canvas> на странице");
     if (!probe.webgl2) fail.push("WebGL2 контекст не создался (SwiftShader)");
     if (!probe.studio) fail.push("window.__studio не найден — Studio не смонтировалась");
     if (shotSize < 20_000) fail.push(`скриншот подозрительно мал: ${shotSize} байт (вероятно пустой экран)`);
+    if (failGallery.length) fail.push(`галерея: ${failGallery.join("; ")}`);
     if (errors.length) fail.push(`ошибки консоли: ${errors.slice(0, 5).join(" | ")}`);
 
     await browser.close();
