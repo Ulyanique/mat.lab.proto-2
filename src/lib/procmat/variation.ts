@@ -92,7 +92,7 @@ export function varyGraph(graph: MaterialGraph, r: Rng, amount = 0.5): MaterialG
       }
     }
     for (const s of def.inputs as SocketDef[]) {
-      if (s.type === "v" || n.in?.[s.name]) continue;
+      if (s.type === "v" || s.vary === "none" || n.in?.[s.name]) continue;
       if (isOut && !["roughness", "clearcoatRoughness", "thickness", "ao"].includes(s.name)) continue;
       const cur = params[s.name] ?? s.default;
       if (s.type === "f" && typeof cur === "number") {

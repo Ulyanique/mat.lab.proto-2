@@ -13,7 +13,8 @@
  * Код выхода: 0 — успех, 1 — ошибка (консольные ошибки, отсутствие canvas/WebGL2, пустой скриншот).
  */
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, statSync, readFileSync } from "node:fs";
+import JSZip from "jszip";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import chromium, { inflate } from "@sparticuz/chromium";
@@ -209,6 +210,82 @@ async function main() {
       console.log('[visual] material "Пламя: метан" not found in library');
     }
 
+    // ZIP: настоящий GPU-бейк, загрузка в браузер и повторный импорт графа.
+    const failPackage = [];
+    try {
+      await page.evaluate(() => window.__store.getState().setUi({ rightTab: "export" }));
+      await page.waitForSelector("[data-package-export]");
+      await page.evaluate(() => {
+        const select = [...document.querySelectorAll("select")].find((s) =>
+          [...s.options].some((o) => o.value === "512"),
+        );
+        select.value = "512";
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+        const scale = document.querySelector("[data-package-scale]");
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+        setter.call(scale, "25");
+        scale.dispatchEvent(new Event("input", { bubbles: true }));
+        const checks = [...document.querySelectorAll('input[type="checkbox"]')];
+        const base = checks.find((el) => el.parentElement.textContent.includes("Base Color"));
+        for (const el of checks)
+          if (
+            el !== base &&
+            el.checked &&
+            el
+              .closest("label")
+              ?.textContent.match(
+                /Normal|Roughness|Metalness|Ambient|Height|ORM|Emission|Opacity|Transmission|Thickness|Clearcoat/,
+              )
+          )
+            el.click();
+      });
+      const cdp = await page.createCDPSession();
+      await cdp.send("Browser.setDownloadBehavior", {
+        behavior: "allowAndName",
+        downloadPath: SHOTS,
+        eventsEnabled: true,
+      });
+      const completed = new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("таймаут скачивания ZIP")), 120000);
+        cdp.on("Browser.downloadProgress", (event) => {
+          if (event.state === "completed") {
+            clearTimeout(timer);
+            resolve(event.guid);
+          }
+          if (event.state === "canceled") {
+            clearTimeout(timer);
+            reject(new Error("скачивание отменено"));
+          }
+        });
+      });
+      await page.click("[data-package-export]");
+      const guid = await completed;
+      const zipPath = path.join(SHOTS, guid);
+      const zip = await JSZip.loadAsync(readFileSync(zipPath));
+      const manifest = JSON.parse(await zip.file("material.json").async("string"));
+      if (
+        manifest.schema !== "appearance/1" ||
+        manifest.scaleMm !== 25 ||
+        !zip.file("graph.json") ||
+        !zip.file("maps/basecolor.png")
+      )
+        throw new Error("некорректное содержимое ZIP");
+      const importedId = manifest.id;
+      await page.evaluate(() => window.__store.getState().rename("temporary"));
+      page.once("dialog", (dialog) => dialog.accept());
+      const upload = await page.$("[data-package-import]");
+      await upload.uploadFile(zipPath);
+      await page.waitForFunction(
+        (id) => window.__store.getState().graph.id === id && window.__store.getState().graph.name !== "temporary",
+        { timeout: 30000 },
+        importedId,
+      );
+      console.log(`[visual] ZIP export/import: ${manifest.id}, scaleMm=${manifest.scaleMm}`);
+      await cdp.detach();
+    } catch (e) {
+      failPackage.push(e.message);
+    }
+
     // —— ГАЛЕРЕЯ (И-5): фильтр «Огонь» — подсказка показа применяется в карточках и просмотре
     const failGallery = [];
     try {
@@ -305,6 +382,7 @@ async function main() {
     if (!probe.webgl2) fail.push("WebGL2 контекст не создался (SwiftShader)");
     if (!probe.studio) fail.push("window.__studio не найден — Studio не смонтировалась");
     if (shotSize < 20_000) fail.push(`скриншот подозрительно мал: ${shotSize} байт (вероятно пустой экран)`);
+    if (failPackage.length) fail.push(`ZIP: ${failPackage.join("; ")}`);
     if (failGallery.length) fail.push(`галерея: ${failGallery.join("; ")}`);
     if (errors.length) fail.push(`ошибки консоли: ${errors.slice(0, 5).join(" | ")}`);
 

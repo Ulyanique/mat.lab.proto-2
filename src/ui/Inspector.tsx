@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { EXPORT_MAPS, type ExportMapId } from "@/lib/procmat/baker";
 import { parseLink } from "@/lib/procmat/compiler";
 import { LIBRARY } from "@/lib/procmat/library";
+import { createMapPackage, readMapPackage } from "@/lib/procmat/map-package";
 import { defaultValue, NODE_DEFS } from "@/lib/procmat/nodes";
 import type { ParamDef } from "@/lib/procmat/types";
 import { download, studioHolder, useStore } from "@/studio/store";
@@ -162,6 +163,12 @@ function ExportTab() {
   const importText = useStore((s) => s.importText);
   const setUi = useStore((s) => s.setUi);
   const [res, setRes] = useState(1024);
+  const [scaleMm, setScaleMm] = useState(100);
+  const importedScale = (graph as typeof graph & { exchangeAppearance?: { scaleMm?: number } }).exchangeAppearance
+    ?.scaleMm;
+  useEffect(() => {
+    setScaleMm(importedScale ?? 100);
+  }, [graph.id, importedScale]);
   const [maps, setMaps] = useState<Set<ExportMapId>>(new Set(DEFAULT_MAPS));
   const [busy, setBusy] = useState<{ p: number; l: string } | null>(null);
   const [edit, setEdit] = useState<string | null>(null);
@@ -178,11 +185,8 @@ function ExportTab() {
     try {
       const g = useStore.getState().currentGraph();
       const blobs = await studio.exportMaps(g, res, Array.from(maps), (p, l) => setBusy({ p, l }));
-      const JSZip = (await import("jszip")).default;
-      const zip = new JSZip();
-      for (const [k, b] of Object.entries(blobs)) zip.file(`${slug}_${k}.png`, b);
-      zip.file(`${slug}.json`, json);
-      download(await zip.generateAsync({ type: "blob" }), `${slug}_${res}.zip`);
+      const bytes = await createMapPackage(g, scaleMm, tiling, blobs);
+      download(new Blob([new Uint8Array(bytes)], { type: "application/zip" }), `${slug}_${res}.zip`);
     } catch (e) {
       setUi({ notice: "Экспорт не удался: " + (e instanceof Error ? e.message : String(e)) });
     } finally {
@@ -212,6 +216,17 @@ function ExportTab() {
             ))}
           </select>
         </Row>
+        <Row label="Размер тайла, мм">
+          <input
+            data-package-scale
+            type="number"
+            min="0.001"
+            max="1000000"
+            step="1"
+            value={scaleMm}
+            onChange={(e) => setScaleMm(e.target.valueAsNumber)}
+          />
+        </Row>
         <div className="grid grid-cols-2 gap-x-2 gap-y-1">
           {EXPORT_MAPS.map((m) => (
             <label key={m.id} className="flex cursor-pointer items-center gap-1.5 text-dim hover:text-fg">
@@ -229,12 +244,48 @@ function ExportTab() {
             </label>
           ))}
         </div>
-        <button className="acc mt-1" disabled={!!busy || maps.size === 0} onClick={exportZip}>
+        <button
+          className="acc mt-1"
+          data-package-export
+          disabled={!!busy || maps.size === 0 || !Number.isFinite(scaleMm) || scaleMm <= 0 || scaleMm > 1000000}
+          onClick={exportZip}
+        >
           {busy ? `${Math.round(busy.p * 100)}% · ${busy.l}` : "Скачать ZIP (PNG + JSON)"}
         </button>
         <div className="text-[10.5px] leading-snug text-mute">
-          Тайлы по 1024 px с перекрытием — 4K без ограничений видеопамяти. Все карты бесшовные.
+          Пакет: material.json (appearance/1), graph.json и PNG. Размер тайла задаётся вручную (по умолчанию 100 мм).
+          Анимация запекается при t=0; искры и дым не входят в карты.
         </div>
+      </Section>
+      <Section title="Импорт ZIP">
+        <label className="flex h-6 cursor-pointer items-center justify-center border border-line2 hover:border-mute hover:bg-bg3">
+          Открыть пакет .zip
+          <input
+            type="file"
+            data-package-import
+            accept=".zip,application/zip"
+            className="hidden"
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (!f) return;
+              try {
+                if (f.size > 100_000_000) throw new Error("ZIP больше 100 МБ");
+                const result = await readMapPackage(new Uint8Array(await f.arrayBuffer()));
+                if (
+                  window.confirm(
+                    "Будет загружен граф и метаданные material.json. PNG-карты не сохраняются в студии и при следующем экспорте будут запечены заново. Продолжить?",
+                  )
+                ) {
+                  importText(JSON.stringify(result.graph));
+                  setScaleMm(result.material.scaleMm);
+                }
+              } catch (error) {
+                setUi({ notice: "Ошибка импорта ZIP: " + (error instanceof Error ? error.message : String(error)) });
+              }
+            }}
+          />
+        </label>
       </Section>
       <Section title="Материал как JSON">
         <div className="grid grid-cols-2 gap-1.5">

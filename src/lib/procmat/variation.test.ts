@@ -48,3 +48,18 @@ describe("variation", () => {
     expect(validateGraph(g2)).toEqual([]);
   });
 });
+
+it("вариация сохраняет время и скорости uv.scroll", () => {
+  const g: MaterialGraph = {
+    schema: "procmat/1",
+    id: "time",
+    name: "time",
+    category: "test",
+    nodes: [
+      { id: "scroll", type: "uv.scroll", params: { t: 10, speedX: 0.2, speedY: -0.1 } },
+      { id: "out", type: "output" },
+    ],
+  };
+  const result = varyGraph(g, mulberry32(42), 1);
+  expect(result.nodes[0].params).toMatchObject({ t: 10, speedX: 0.2, speedY: -0.1 });
+});

@@ -39,6 +39,8 @@ export interface SocketDef {
   name: string;
   label: string;
   type: SocketType;
+  /** Не менять несвязанный вход при случайной вариации. */
+  vary?: "none";
   /** значение по умолчанию для несвязанного входа (f: число, c: hex) */
   default?: number | string;
   min?: number;
