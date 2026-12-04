@@ -34,7 +34,14 @@ for (const m of LIBRARY) {
   index.push({ id: m.id, name: m.name, category: m.category, tags: m.tags, file: `${m.id}.json` });
 }
 
-index.sort((a, b) => (a.category === b.category ? a.id.localeCompare(b.id) : a.category.localeCompare(b.category) || a.id.localeCompare(b.id)));
-writeFileSync(path.join(OUT, "index.json"), JSON.stringify({ schema: "procmat/1", count: index.length, materials: index }, null, 2) + "\n");
+index.sort((a, b) =>
+  a.category === b.category
+    ? a.id.localeCompare(b.id)
+    : a.category.localeCompare(b.category) || a.id.localeCompare(b.id),
+);
+writeFileSync(
+  path.join(OUT, "index.json"),
+  JSON.stringify({ schema: "procmat/1", count: index.length, materials: index }, null, 2) + "\n",
+);
 
 console.log(`Экспортировано: ${index.length} материалов в ${OUT}` + (bad ? ` (пропущено из-за ошибок: ${bad})` : ""));

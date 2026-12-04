@@ -1,0 +1,133 @@
+{
+  "schema": "procmat/1",
+  "id": "synthetic_pearl",
+  "name": "Жемчуг",
+  "category": "Синтетика",
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "swirlwarp",
+      "type": "warp.noise",
+      "pos": [
+        30,
+        20
+      ],
+      "params": {
+        "octaves": 4,
+        "amount": 0.2,
+        "seed": 4
+      }
+    },
+    {
+      "id": "flow",
+      "type": "noise.fbm",
+      "pos": [
+        296,
+        20
+      ],
+      "params": {
+        "scaleX": 3,
+        "scaleY": 3,
+        "octaves": 5,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 8
+      }
+    },
+    {
+      "id": "pearl",
+      "type": "color.ramp",
+      "pos": [
+        562,
+        20
+      ],
+      "params": {
+        "interp": "smooth",
+        "ramp": [
+          {
+            "p": 0.2,
+            "c": "#f7efe6"
+          },
+          {
+            "p": 0.5,
+            "c": "#f0e4ec"
+          },
+          {
+            "p": 0.8,
+            "c": "#e6eef2"
+          }
+        ]
+      },
+      "in": {
+        "in": "flow.value"
+      }
+    },
+    {
+      "id": "rough",
+      "type": "math.levels",
+      "pos": [
+        562,
+        210
+      ],
+      "params": {
+        "inLow": 0.3,
+        "inHigh": 0.7,
+        "gamma": 1,
+        "outLow": 0.14,
+        "outHigh": 0.28,
+        "clamp": true
+      },
+      "in": {
+        "in": "flow.value"
+      }
+    },
+    {
+      "id": "__autoao",
+      "type": "filter.ao",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "radius": 12,
+        "strength": 1.2
+      },
+      "in": {
+        "in": "flow.value"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        828,
+        20
+      ],
+      "params": {
+        "heightScale": 0.01,
+        "ior": 1.5,
+        "specularIntensity": 1,
+        "attenuationColor": "#ffffff",
+        "attenuationDistance": 100,
+        "clearcoat": 0.8,
+        "clearcoatRoughness": 0.05,
+        "sheen": 0,
+        "sheenRoughness": 0.5,
+        "sheenColor": "#ffffff",
+        "iridescence": 1,
+        "iridescenceIOR": 1.5,
+        "iridMax": 520,
+        "anisotropy": 0,
+        "anisotropyRotation": 0,
+        "dispersion": 0,
+        "emissionStrength": 1
+      },
+      "in": {
+        "baseColor": "pearl.color",
+        "roughness": "rough.value",
+        "height": "flow.value",
+        "ao": "__autoao.ao"
+      }
+    }
+  ]
+}

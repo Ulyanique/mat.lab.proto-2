@@ -1,0 +1,182 @@
+/* ==========================================================================
+   labs-ui-tokens — единые токены оформления экосистемы LABS (стандарт §5.1).
+   Копируется в проект целиком; содержит @theme Tailwind 4, шрифты (подключать
+   @fontsource-variable/inter + @fontsource/jetbrains-mono в main.tsx) и базовые
+   элементы. Акцент (--color-acc) — один на лабораторию (mat.lab: оранжевый).
+   ========================================================================== */
+
+@import "tailwindcss";
+
+@theme {
+  /* поверхности (тёмная тема — по умолчанию) */
+  --color-bg0: #0a0a0b;
+  --color-bg1: #101012;
+  --color-bg2: #17171a;
+  --color-bg3: #1f1f23;
+  --color-line: #26262b;
+  --color-line2: #34343a;
+  --color-fg: #d6d6da;
+  --color-dim: #85858e;
+  --color-mute: #5a5a62;
+  /* акцент лаборатории */
+  --color-acc: #ff7a1a;
+  /* шрифты — одинаковы во всех лабораториях */
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: var(--color-bg0);
+  color: var(--color-fg);
+  overflow: hidden;
+}
+body {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+* {
+  box-sizing: border-box;
+}
+::selection {
+  background: color-mix(in srgb, var(--color-acc) 33%, transparent);
+}
+:focus-visible {
+  outline: 1px solid var(--color-mute);
+  outline-offset: 1px;
+}
+
+/* моно-подпись секций */
+.lbl {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-dim);
+}
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* кнопки: 24px, radius 0; варианты .on / .acc / .ghost */
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--color-line2);
+  padding: 0 9px;
+  height: 24px;
+  border-radius: 0;
+  white-space: nowrap;
+}
+button:hover:not(:disabled) {
+  background: var(--color-bg3);
+  border-color: var(--color-mute);
+}
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+button.on {
+  background: var(--color-fg);
+  color: var(--color-bg0);
+  border-color: var(--color-fg);
+}
+button.on:hover:not(:disabled) {
+  background: var(--color-fg);
+  color: var(--color-bg0);
+  border-color: var(--color-fg);
+}
+button.acc {
+  border-color: var(--color-acc);
+  color: var(--color-acc);
+}
+button.acc:hover:not(:disabled) {
+  background: var(--color-acc);
+  color: var(--color-bg0);
+  border-color: var(--color-acc);
+}
+button.ghost {
+  border-color: transparent;
+}
+button.ghost:hover:not(:disabled) {
+  border-color: var(--color-line2);
+}
+
+/* поля ввода */
+input[type="text"],
+input[type="number"],
+select,
+textarea {
+  font: inherit;
+  color: var(--color-fg);
+  background: var(--color-bg0);
+  border: 1px solid var(--color-line2);
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 0;
+  outline: none;
+  user-select: text;
+}
+input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--color-mute);
+}
+select {
+  padding-right: 2px;
+}
+textarea {
+  height: auto;
+  padding: 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.4;
+  resize: none;
+  white-space: pre;
+}
+input[type="number"] {
+  width: 58px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-align: right;
+  padding: 0 4px;
+}
+input[type="number"]::-webkit-inner-spin-button {
+  display: none;
+}
+input[type="color"] {
+  width: 28px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--color-line2);
+  background: none;
+  cursor: pointer;
+}
+
+/* тонкие слайдеры и скроллбары */
+input[type="range"].slim {
+  height: 22px;
+  accent-color: var(--color-acc);
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-line2);
+  border: 3px solid var(--color-bg1);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}

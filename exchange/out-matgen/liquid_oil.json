@@ -1,0 +1,87 @@
+{
+  "schema": "procmat/1",
+  "id": "liquid_oil",
+  "name": "Нефть с радужной плёнкой",
+  "category": "Стекло и жидкости",
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "swirlwarp",
+      "type": "warp.noise",
+      "pos": [
+        30,
+        20
+      ],
+      "params": {
+        "octaves": 4,
+        "amount": 0.2,
+        "seed": 7
+      }
+    },
+    {
+      "id": "flow",
+      "type": "noise.fbm",
+      "pos": [
+        296,
+        20
+      ],
+      "params": {
+        "scaleX": 3,
+        "scaleY": 3,
+        "octaves": 5,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 3
+      }
+    },
+    {
+      "id": "__autoao",
+      "type": "filter.ao",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "radius": 12,
+        "strength": 1.2
+      },
+      "in": {
+        "in": "flow.value"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        562,
+        20
+      ],
+      "params": {
+        "baseColor": "#050506",
+        "roughness": 0.05,
+        "metalness": 0,
+        "heightScale": 0.01,
+        "ior": 1.5,
+        "specularIntensity": 1,
+        "attenuationColor": "#ffffff",
+        "attenuationDistance": 100,
+        "clearcoat": 1,
+        "clearcoatRoughness": 0.02,
+        "sheen": 0,
+        "sheenRoughness": 0.5,
+        "sheenColor": "#ffffff",
+        "iridescence": 1,
+        "iridescenceIOR": 1.6,
+        "iridMax": 800,
+        "anisotropy": 0,
+        "anisotropyRotation": 0,
+        "dispersion": 0,
+        "emissionStrength": 1
+      },
+      "in": {
+        "height": "flow.value",
+        "ao": "__autoao.ao"
+      }
+    }
+  ]
+}

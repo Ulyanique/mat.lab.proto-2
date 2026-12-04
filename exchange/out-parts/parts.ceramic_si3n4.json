@@ -1,0 +1,170 @@
+{
+  "schema": "procmat/1",
+  "id": "parts.ceramic_si3n4",
+  "name": "Керамика Si₃N₄",
+  "category": "Покрытия (parts)",
+  "tags": [
+    "labs",
+    "parts",
+    "exchange"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "base",
+      "type": "input.color",
+      "pos": [
+        40,
+        40
+      ],
+      "params": {
+        "color": "#23262b"
+      }
+    },
+    {
+      "id": "grain",
+      "type": "noise.grain",
+      "pos": [
+        40,
+        220
+      ],
+      "params": {
+        "scale": 60,
+        "smooth": true,
+        "seed": 7
+      }
+    },
+    {
+      "id": "rvar",
+      "type": "math.levels",
+      "pos": [
+        300,
+        220
+      ],
+      "params": {
+        "inLow": 0,
+        "inHigh": 1,
+        "gamma": 1,
+        "outLow": -0.02,
+        "outHigh": 0.02,
+        "clamp": false
+      },
+      "in": {
+        "in": "grain.value"
+      }
+    },
+    {
+      "id": "rough",
+      "type": "math.op",
+      "pos": [
+        560,
+        220
+      ],
+      "params": {
+        "op": "add",
+        "clamp": true,
+        "b": 0.1
+      },
+      "in": {
+        "a": "rvar.value"
+      }
+    },
+    {
+      "id": "mottle",
+      "type": "noise.fbm",
+      "pos": [
+        40,
+        420
+      ],
+      "params": {
+        "scaleX": 3,
+        "scaleY": 3,
+        "octaves": 3,
+        "gain": 0.5,
+        "type": "fbm",
+        "contrast": 1.5,
+        "seed": 11
+      }
+    },
+    {
+      "id": "mfac",
+      "type": "math.levels",
+      "pos": [
+        300,
+        420
+      ],
+      "params": {
+        "inLow": 0,
+        "inHigh": 1,
+        "gamma": 1,
+        "outLow": 0,
+        "outHigh": 0.2,
+        "clamp": true
+      },
+      "in": {
+        "in": "mottle.value"
+      }
+    },
+    {
+      "id": "dark",
+      "type": "color.adjust",
+      "pos": [
+        300,
+        560
+      ],
+      "params": {
+        "hue": 0,
+        "sat": 1,
+        "val": 0.96,
+        "contrast": 1,
+        "gamma": 1
+      },
+      "in": {
+        "in": "base.color"
+      }
+    },
+    {
+      "id": "cmix",
+      "type": "color.mix",
+      "pos": [
+        560,
+        460
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true
+      },
+      "in": {
+        "a": "base.color",
+        "b": "dark.color",
+        "fac": "mfac.value"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        900,
+        300
+      ],
+      "params": {
+        "metalness": 0,
+        "ior": 1.5,
+        "specularIntensity": 1,
+        "clearcoat": 0.6,
+        "clearcoatRoughness": 0.08,
+        "sheen": 0,
+        "iridescence": 0,
+        "iridescenceIOR": 1.3,
+        "iridMax": 400,
+        "density": 3.2,
+        "heightScale": 0.025
+      },
+      "in": {
+        "baseColor": "cmix.color",
+        "roughness": "rough.value",
+        "height": "grain.value"
+      }
+    }
+  ]
+}

@@ -115,7 +115,11 @@ puppeteer `page.screenshot({ clip })` по вьюпорту + pixelmatch — п�
 - Обменные документы: [`docs/proto-1-exchange.md`](docs/proto-1-exchange.md) (matgen ↔ procmat),
   [`docs/parts-lab-exchange.md`](docs/parts-lab-exchange.md) (parts.lab ↔ mat.lab, обмен материалами).
 - **Снапшот библиотеки для обмена**: `npm run export:library` → `materials/*.json` + `index.json`
-  (генерируется, не редактировать руками).
+  (генерируется, не редактировать руками; охраняется тестом).
+- **Конвертеры LABS**: `npm run convert:matgen` (63 материала proto-1 → procmat),
+  `npm run convert:parts` (20 покрытий parts-2 → пресеты). Фикстуры в `exchange/`,
+  охраняются тестами. Пакеты-референсы экосистемы — `packages/` (И-1), шаблон новой
+  лаборатории — `packages/labs-template/` (И-2).
 - Перед значимыми изменениями сверяться с обменными документами: возможно, в родственных
   прото уже есть лучшая реализация, или найденное здесь стоит предложить им.
 
