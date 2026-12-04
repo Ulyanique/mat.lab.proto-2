@@ -43,5 +43,11 @@
 
 Обе схемы называются `procmat/1`, но **не взаимозаменяемы**: разный формат входов
 (`{node, out}` против `"id.out"`), физика (`phys`-блок против output-ноды), имена узлов
-(`noise` против `noise.fbm` и т.д.). Прямой обмен JSON требует конвертера —
-кандидат в backlog (`docs/proto-1-exchange.md` + `scripts/convert-matgen.mjs`).
+(`noise` против `noise.fbm` и т.д.).
+
+**Статус (2026-12-04): конвертер matgen → procmat/1 реализован** — `src/lib/procmat/convert.ts`
+
+- `scripts/convert-matgen.mjs` (`npm run convert:matgen`, И-7 ✅). Все 64 фикстуры proto-1
+  (копия в `exchange/matgen/`) конвертируются: 63 графа, 0 ошибок, 302 предупреждения о потерях
+  (визуальная идентичность не доказана). Обратный конвертер procmat → matgen не реализован.
+  Правила сохранения расширений и отчёта о потерях — в LABS-пакете (`docs/labs/INTEROPERABILITY.md`).

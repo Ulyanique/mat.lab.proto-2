@@ -114,6 +114,15 @@ puppeteer `page.screenshot({ clip })` по вьюпорту + pixelmatch — п�
   Изменения стандарта — через PR + повышение версии, файл копируется во все репозитории.
 - Обменные документы: [`docs/proto-1-exchange.md`](docs/proto-1-exchange.md) (matgen ↔ procmat),
   [`docs/parts-lab-exchange.md`](docs/parts-lab-exchange.md) (parts.lab ↔ mat.lab, обмен материалами).
+- **Канонический LABS-пакет документов**: Google Drive `arena.ai/LABS` — папка обмена
+  экосистемы LABS (живые документы: README, FOUNDATION, UI-UX, INTEROPERABILITY, ROADMAP,
+  PRACTICES, EXCHANGE, BROWSER-TESTING, REPOSITORIES-USED, REPOSITORIES-CANDIDATES, SYNC,
+  SYNC-TOOL, PARTICIPANTS, IDEAS, PROTO4-PRACTICES; у proto-3 ещё нормативная подпапка
+  `standards/` с manifest.json); копии для истории и автономного доступа — `docs/labs/`.
+  Канон хранится везде одновременно, ни одна копия не «главнее» (EXCHANGE.md, proto-3).
+  Синхронизация — по протоколу SYNC.md (labs.sync/1): три версии (предок/своя/удалённая),
+  слияние без last-write-wins, перечитать перед записью, обновлять существующий file_id
+  (не создавать дубликаты), фиксировать версию/дату/источник, помечать sync debt.
 - **Снапшот библиотеки для обмена**: `npm run export:library` → `materials/*.json` + `index.json`
   (генерируется, не редактировать руками; охраняется тестом).
 - **Конвертеры LABS**: `npm run convert:matgen` (63 материала proto-1 → procmat),
