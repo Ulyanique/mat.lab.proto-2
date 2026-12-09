@@ -15,6 +15,7 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, statSync, readFileSync } from "node:fs";
 import JSZip from "jszip";
+import { build } from "esbuild";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import chromium, { inflate } from "@sparticuz/chromium";
@@ -288,6 +289,105 @@ async function main() {
       failPackage.push(e.message);
     }
 
+    // И-13: GLB содержит PNG и заново открывается отдельным GLTFLoader.
+    const failGlb = [];
+    try {
+      await page.evaluate(() => {
+        const store = window.__store.getState();
+        const out = store.graph.nodes.find((n) => n.type === "output");
+        store.setParam(out.id, "alphaMode", "blend");
+        store.setParam(out.id, "opacity", 0.4);
+        store.setParam(out.id, "emissionStrength", 0.3);
+        store.setParam(out.id, "normalStrength", 1.6);
+        store.setParam(out.id, "doubleSided", true);
+        store.setView({ tiling: 2 });
+      });
+      const cdp = await page.createCDPSession();
+      await cdp.send("Browser.setDownloadBehavior", {
+        behavior: "allowAndName",
+        downloadPath: SHOTS,
+        eventsEnabled: true,
+      });
+      const downloadGlb = async () => {
+        const completed = new Promise((resolve, reject) => {
+          const finish = (event) => {
+            if (event.state !== "completed" && event.state !== "canceled") return;
+            clearTimeout(timer);
+            cdp.off("Browser.downloadProgress", finish);
+            if (event.state === "completed") resolve(event.guid);
+            else reject(new Error("скачивание GLB отменено"));
+          };
+          const timer = setTimeout(() => {
+            cdp.off("Browser.downloadProgress", finish);
+            reject(new Error("таймаут скачивания GLB"));
+          }, 120000);
+          cdp.on("Browser.downloadProgress", finish);
+        });
+        await page.click("[data-glb-export]");
+        return readFileSync(path.join(SHOTS, await completed));
+      };
+      const bytes = await downloadGlb();
+      if (bytes.readUInt32LE(0) !== 0x46546c67 || bytes.readUInt32LE(4) !== 2 || bytes.readUInt32LE(8) !== bytes.length)
+        throw new Error("некорректный заголовок GLB");
+      const jsonSize = bytes.readUInt32LE(12);
+      if (bytes.readUInt32LE(16) !== 0x4e4f534a) throw new Error("нет JSON чанка");
+      const json = JSON.parse(bytes.subarray(20, 20 + jsonSize).toString("utf8"));
+      const material = json.materials[0];
+      if (
+        material.alphaMode !== "BLEND" ||
+        !material.doubleSided ||
+        Math.abs(material.normalTexture?.scale - 1.6) > 1e-5 ||
+        !material.emissiveFactor?.every((v) => Math.abs(v - 0.3) < 1e-5)
+      )
+        throw new Error(`GLB: неверные параметры материала ${JSON.stringify(material)}`);
+      const binOffset = 20 + jsonSize + 8;
+      if (bytes.readUInt32LE(20 + jsonSize + 4) !== 0x004e4942) throw new Error("нет BIN чанка");
+      if (
+        !json.images?.length ||
+        json.images.some((im) => im.mimeType !== "image/png" || im.uri || im.bufferView === undefined)
+      )
+        throw new Error("изображения не встроены в GLB");
+      for (const image of json.images) {
+        const view = json.bufferViews[image.bufferView],
+          start = binOffset + (view.byteOffset || 0);
+        if (bytes.subarray(start, start + 8).toString("hex") !== "89504e470d0a1a0a")
+          throw new Error("встроенная карта не PNG");
+      }
+      const bundle = await build({
+        entryPoints: [path.join(ROOT, "scripts/glb-loader-smoke.js")],
+        bundle: true,
+        format: "iife",
+        platform: "browser",
+        write: false,
+      });
+      await page.addScriptTag({ content: bundle.outputFiles[0].text });
+      const loaded = await page.evaluate((base64) => window.__checkGlb(base64), bytes.toString("base64"));
+      if (
+        !loaded.transparent ||
+        loaded.alpha < 100 ||
+        loaded.alpha > 104 ||
+        loaded.uvMax < 1.99 ||
+        loaded.id !== "fire.methane" ||
+        loaded.scaleMm !== 25
+      )
+        throw new Error(`GLTFLoader: неверный результат ${JSON.stringify(loaded)}`);
+      await page.waitForFunction(() => !document.querySelector("[data-glb-export]").disabled);
+      await page.evaluate(() => {
+        const store = window.__store.getState();
+        const out = store.graph.nodes.find((n) => n.type === "output");
+        store.setParam(out.id, "alphaMode", "mask");
+        store.setParam(out.id, "alphaCutoff", 0);
+      });
+      const maskBytes = await downloadGlb();
+      const maskJson = JSON.parse(maskBytes.subarray(20, 20 + maskBytes.readUInt32LE(12)).toString("utf8"));
+      if (maskJson.materials[0].alphaMode !== "MASK" || maskJson.materials[0].alphaCutoff !== 0)
+        throw new Error("GLB: MASK с нулевым cutoff потерян");
+      console.log(`[visual] GLB embedded=${json.images.length}, MASK cutoff=0, GLTFLoader ${JSON.stringify(loaded)}`);
+      await cdp.detach();
+    } catch (e) {
+      failGlb.push(e.message);
+    }
+
     // И-12: настоящая шайба из parts.proto-4 и карты, только что запечённые в студии.
     const failPartViewer = [];
     try {
@@ -436,6 +536,7 @@ async function main() {
     if (!probe.webgl2) fail.push("WebGL2 контекст не создался (SwiftShader)");
     if (!probe.studio) fail.push("window.__studio не найден — Studio не смонтировалась");
     if (shotSize < 20_000) fail.push(`скриншот подозрительно мал: ${shotSize} байт (вероятно пустой экран)`);
+    if (failGlb.length) fail.push(`GLB: ${failGlb.join("; ")}`);
     if (failPartViewer.length) fail.push(`просмотрщик детали: ${failPartViewer.join("; ")}`);
     if (failPackage.length) fail.push(`ZIP: ${failPackage.join("; ")}`);
     if (failGallery.length) fail.push(`галерея: ${failGallery.join("; ")}`);

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { EXPORT_MAPS, type ExportMapId } from "@/lib/procmat/baker";
 import { parseLink } from "@/lib/procmat/compiler";
 import { LIBRARY } from "@/lib/procmat/library";
+import { createGlb, planGlb } from "@/lib/procmat/glb-export";
 import { createMapPackage, readMapPackage } from "@/lib/procmat/map-package";
 import { defaultValue, NODE_DEFS } from "@/lib/procmat/nodes";
 import type { ParamDef } from "@/lib/procmat/types";
@@ -194,6 +195,25 @@ function ExportTab() {
       studio.rebuild();
     }
   };
+  const exportGlb = async () => {
+    const studio = studioHolder.current;
+    if (!studio || busy) return;
+    setBusy({ p: 0, l: "компиляция GLB" });
+    try {
+      const g = useStore.getState().currentGraph();
+      const plan = planGlb(g, tiling, scaleMm);
+      const blobs = await studio.exportMaps(g, Math.min(res, 2048), plan.maps, (p, l) => setBusy({ p, l }));
+      setBusy({ p: 1, l: "сборка GLB" });
+      const bytes = await createGlb(g, tiling, scaleMm, blobs);
+      download(new Blob([bytes], { type: "model/gltf-binary" }), `${slug}.glb`);
+      setUi({ notice: "GLB экспортирован: потери и ограничения описаны во вкладке экспорта" });
+    } catch (e) {
+      setUi({ notice: "Экспорт GLB не удался: " + (e instanceof Error ? e.message : String(e)) });
+    } finally {
+      setBusy(null);
+      studio.rebuild();
+    }
+  };
   const bundle = () => {
     const all = [...LIBRARY, ...user];
     download(
@@ -255,6 +275,21 @@ function ExportTab() {
         <div className="text-[10.5px] leading-snug text-mute">
           Пакет: material.json (appearance/1), graph.json и PNG. Размер тайла задаётся вручную (по умолчанию 100 мм).
           Анимация запекается при t=0; искры и дым не входят в карты.
+        </div>
+      </Section>
+      <Section title="GLB · материал на сфере">
+        <button
+          className="acc"
+          data-glb-export
+          disabled={!!busy || !Number.isFinite(scaleMm) || scaleMm <= 0 || scaleMm > 1000000}
+          onClick={exportGlb}
+        >
+          {busy ? `${Math.round(busy.p * 100)}% · ${busy.l}` : "Скачать GLB"}
+        </button>
+        <div className="text-[10.5px] leading-snug text-mute">
+          Карты встроены; разрешение до 2048. Сфера диаметром 1 м — демонстрационная, scaleMm записывается только в
+          метаданные. Альфа, цвет, ORM, нормали и эмиссия передаются; стекло, лак, высота, граф и эффекты не
+          сохраняются. Анимация запекается при t=0, HDR эмиссия обрезается.
         </div>
       </Section>
       <Section title="Импорт ZIP">
