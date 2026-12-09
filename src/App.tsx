@@ -57,6 +57,9 @@ function Header() {
       <a href="/gallery.html" className="text-dim hover:text-fg" title="Витрина материалов">
         Галерея
       </a>
+      <a href="./part-viewer.html" className="text-dim hover:text-fg" title="Просмотр детали с картами">
+        Деталь + материал
+      </a>
       <button onClick={saveUser}>В «Мои»</button>
       <button onClick={() => file.current?.click()}>Импорт</button>
       <button onClick={() => setUi({ rightTab: "export" })}>Экспорт</button>

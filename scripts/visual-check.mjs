@@ -212,6 +212,7 @@ async function main() {
 
     // ZIP: настоящий GPU-бейк, загрузка в браузер и повторный импорт графа.
     const failPackage = [];
+    let viewerZipPath = null;
     try {
       await page.evaluate(() => window.__store.getState().setUi({ rightTab: "export" }));
       await page.waitForSelector("[data-package-export]");
@@ -261,6 +262,7 @@ async function main() {
       await page.click("[data-package-export]");
       const guid = await completed;
       const zipPath = path.join(SHOTS, guid);
+      viewerZipPath = zipPath;
       const zip = await JSZip.loadAsync(readFileSync(zipPath));
       const manifest = JSON.parse(await zip.file("material.json").async("string"));
       if (
@@ -284,6 +286,58 @@ async function main() {
       await cdp.detach();
     } catch (e) {
       failPackage.push(e.message);
+    }
+
+    // И-12: настоящая шайба из parts.proto-4 и карты, только что запечённые в студии.
+    const failPartViewer = [];
+    try {
+      if (!viewerZipPath) throw new Error("нет экспортированного ZIP");
+      await page.goto(new URL("part-viewer.html", url).toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
+      await page.waitForSelector("[data-part-input]");
+      await (
+        await page.$("[data-part-input]")
+      ).uploadFile(path.join(ROOT, "src/part-viewer/fixtures/parts4-iso7089-m8.stl"));
+      await page.waitForFunction(
+        () => document.querySelector("[data-part-name]")?.textContent?.includes("16.0 × 16.0 × 1.6"),
+        { timeout: 30000 },
+      );
+      const canvas = await page.$("[data-part-viewer] canvas");
+      const before = await canvas.screenshot({ encoding: "base64" });
+      await (await page.$("[data-maps-input]")).uploadFile(viewerZipPath);
+      await page.waitForFunction(
+        () => document.querySelector("[data-maps-name]")?.textContent?.includes("25 мм/тайл"),
+        { timeout: 30000 },
+      );
+      await new Promise((r) => setTimeout(r, 1500));
+      const after = await canvas.screenshot({ encoding: "base64" });
+      const diff = await page.evaluate(
+        async (a, b) => {
+          async function pixels(base64) {
+            const image = new Image();
+            image.src = "data:image/png;base64," + base64;
+            await image.decode();
+            const c = document.createElement("canvas");
+            c.width = image.width;
+            c.height = image.height;
+            const ctx = c.getContext("2d");
+            ctx.drawImage(image, 0, 0);
+            return ctx.getImageData(0, 0, c.width, c.height).data;
+          }
+          const x = await pixels(a),
+            y = await pixels(b);
+          let changed = 0;
+          for (let i = 0; i < x.length; i += 4)
+            if (Math.abs(x[i] - y[i]) + Math.abs(x[i + 1] - y[i + 1]) + Math.abs(x[i + 2] - y[i + 2]) > 30) changed++;
+          return changed;
+        },
+        before,
+        after,
+      );
+      if (diff < 1000) throw new Error(`материал не изменил изображение детали: ${diff} пикселей`);
+      await page.screenshot({ path: path.join(SHOTS, "part-viewer.png") });
+      console.log(`[visual] part viewer: ISO 7089 M8 + baked ZIP, changed pixels=${diff}`);
+    } catch (e) {
+      failPartViewer.push(e.message);
     }
 
     // —— ГАЛЕРЕЯ (И-5): фильтр «Огонь» — подсказка показа применяется в карточках и просмотре
@@ -382,6 +436,7 @@ async function main() {
     if (!probe.webgl2) fail.push("WebGL2 контекст не создался (SwiftShader)");
     if (!probe.studio) fail.push("window.__studio не найден — Studio не смонтировалась");
     if (shotSize < 20_000) fail.push(`скриншот подозрительно мал: ${shotSize} байт (вероятно пустой экран)`);
+    if (failPartViewer.length) fail.push(`просмотрщик детали: ${failPartViewer.join("; ")}`);
     if (failPackage.length) fail.push(`ZIP: ${failPackage.join("; ")}`);
     if (failGallery.length) fail.push(`галерея: ${failGallery.join("; ")}`);
     if (errors.length) fail.push(`ошибки консоли: ${errors.slice(0, 5).join(" | ")}`);

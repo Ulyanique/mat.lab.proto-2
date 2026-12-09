@@ -162,7 +162,7 @@ function checkZip(bytes: Uint8Array) {
   if (pos !== end) throw new Error("Повреждённый каталог ZIP");
 }
 
-function readJsonFile(file: JSZip.JSZipObject): Promise<string> {
+export function readZipEntry(file: JSZip.JSZipObject, maxBytes: number): Promise<Uint8Array> {
   return new Promise((resolve, reject) => {
     const chunks: Uint8Array[] = [];
     let length = 0;
@@ -180,9 +180,9 @@ function readJsonFile(file: JSZip.JSZipObject): Promise<string> {
     ).internalStream("uint8array");
     stream.on("data", (chunk: Uint8Array) => {
       length += chunk.length;
-      if (length > 5_000_000) {
+      if (length > maxBytes) {
         stream.pause();
-        reject(new Error("JSON больше 5 МБ"));
+        reject(new Error("Файл превышает лимит распаковки"));
         return;
       }
       chunks.push(chunk);
@@ -195,14 +195,14 @@ function readJsonFile(file: JSZip.JSZipObject): Promise<string> {
         data.set(chunk, pos);
         pos += chunk.length;
       }
-      try {
-        resolve(new TextDecoder("utf-8", { fatal: true }).decode(data));
-      } catch (error) {
-        reject(error);
-      }
+      resolve(data);
     });
     stream.resume();
   });
+}
+
+async function readJsonFile(file: JSZip.JSZipObject): Promise<string> {
+  return new TextDecoder("utf-8", { fatal: true }).decode(await readZipEntry(file, 5_000_000));
 }
 
 export async function readMapPackage(bytes: Uint8Array): Promise<{ graph: MaterialGraph; material: Appearance }> {
