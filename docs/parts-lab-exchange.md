@@ -11,8 +11,8 @@
 1. **mm-space микрорельеф шейдером** (parts-2, `render/materials.ts`): хэш/value-noise в GLSL
    в координатах детали в мм — без UV-развёрток, без текстур, не зависит от разрешения.
    Идея для mat.lab: опция «микрорельеф поверх запечённых карт» для крупного плана
-   (запечённые 4K-карты дают макс. детализацию ~0.5 мм/тексель; шейдерный mm-noise закрывает
-   неограниченную крупность). Референс-GLSL: `mHash/mNoise/mFade`, uniform `uMicro/uMicro2`.
+   (детализация запечённых карт зависит от физического размера тайла и разрешения; шейдерный mm-noise добавляет
+   процедурную детализацию, ограниченную экранным разрешением). Референс-GLSL: `mHash/mNoise/mFade`, uniform `uMicro/uMicro2`.
 2. **`density` (кг/м³) в физическом словаре** (все parts-2/3/4 в materials.json): массовые
    расчёты деталей. Добавить в output-ноду procmat опциональный параметр `density` —
    тогда material.json из mat.lab пригодится parts для расчёта массы.
@@ -69,6 +69,6 @@
 | Конвертер matgen ↔ procmat                    | ⏳ backlog (см. docs/proto-1-exchange.md)               |
 | appearance/1 конвертер parts→mat пресеты      | ⏳ backlog                                              |
 | density в output-ноде procmat                 | ⏳ backlog                                              |
-| GLB-экспорт mat.lab (референс parts-4)        | ⏳ backlog                                              |
-| mm-space micro overlay в mat.lab              | ⏳ backlog                                              |
+| GLB-экспорт mat.lab (референс parts-4)        | 🧪 эксперимент: сфера со встроенными картами            |
+| mm-space micro overlay в mat.lab              | 🧪 эксперимент: только рендер студии, без экспорта      |
 | Валидатор каталога + тесты для parts          | ⏳ предложить PR в parts                                |

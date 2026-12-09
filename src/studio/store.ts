@@ -15,6 +15,7 @@ import {
 import { applyVariant, randomRng, randomizeGraph, rerollSeeds } from "@/lib/procmat/variation";
 import type { MaterialGraph, ParamValue } from "@/lib/procmat/types";
 import { mergeViewHint } from "@/lib/procmat/view-hint";
+import { normalizeMicro } from "@/lib/procmat/micro-overlay";
 import { DEFAULT_VIEW, type ViewSettings } from "./Studio";
 
 export type RightTab = "material" | "node" | "export";
@@ -95,7 +96,8 @@ function loadDraft(): Draft | null {
     const raw = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null") as Draft | null;
     if (!raw || raw.graph?.schema !== "procmat/1" || !Array.isArray(raw.graph?.nodes)) return null;
     if (validateGraph(raw.graph).length > 0) return null;
-    return { graph: ensureLayout(cloneGraph(raw.graph)), view: { ...DEFAULT_VIEW, ...raw.view }, at: raw.at || 0 };
+    const view = { ...DEFAULT_VIEW, ...raw.view };
+    return { graph: ensureLayout(cloneGraph(raw.graph)), view: { ...view, ...normalizeMicro(view) }, at: raw.at || 0 };
   } catch {
     return null;
   }
@@ -227,7 +229,11 @@ export const useStore = create<State>((set, get) => {
         return { future: s.future.slice(1), past: [...s.past, s.graph], graph: s.future[0], rev: s.rev + 1 };
       }),
 
-    setView: (p) => set((s) => ({ view: { ...s.view, ...p } })),
+    setView: (p) =>
+      set((s) => {
+        const view = { ...s.view, ...p };
+        return { view: { ...view, ...normalizeMicro(view) } };
+      }),
     setUi: (p) => set(p),
     setThumb: (id, url) => set((s) => ({ thumbs: { ...s.thumbs, [id]: url } })),
 

@@ -13,6 +13,7 @@ import { createSparks, type SparksHandle } from "@/lib/procmat/fx-points";
 import { createSmoke, type SmokeHandle } from "@/lib/procmat/fx-smoke";
 import { FRAG_VIEW, VERT_VIEW } from "@/lib/procmat/glsl";
 import { getDef } from "@/lib/procmat/nodes";
+import { DEFAULT_MICRO, installMicroOverlay, type MicroSettings } from "@/lib/procmat/micro-overlay";
 import { applyDisplacement, applyTiling, buildMaterial } from "@/lib/procmat/three";
 import { analyzeOutput, num } from "@/lib/procmat/graph";
 import type { MaterialGraph } from "@/lib/procmat/types";
@@ -23,7 +24,7 @@ export type Channel =
   "render" | "color" | "normal" | "roughness" | "metalness" | "ao" | "height" | "emission" | "transmission" | "node";
 export type Tone = "neutral" | "aces" | "agx" | "none";
 
-export interface ViewSettings {
+export interface ViewSettings extends MicroSettings {
   primitive: Primitive;
   env: EnvName;
   background: "env" | "dark" | "light";
@@ -40,6 +41,7 @@ export interface ViewSettings {
 }
 
 export const DEFAULT_VIEW: ViewSettings = {
+  ...DEFAULT_MICRO,
   primitive: "sphere",
   env: "studio",
   background: "env",
@@ -140,6 +142,7 @@ export class Studio {
   graph: MaterialGraph | null = null;
   previewNode: string | null = null;
   material = new THREE.MeshPhysicalMaterial();
+  private setMicro = installMicroOverlay(this.material);
   mesh: THREE.Mesh;
   floor: THREE.Mesh;
   viewMat: THREE.ShaderMaterial;
@@ -327,6 +330,7 @@ export class Studio {
   setView(patch: Partial<ViewSettings>) {
     const prev = this.view;
     this.view = { ...prev, ...patch };
+    this.setMicro(this.view);
     if (patch.res !== undefined && patch.res !== prev.res) {
       this.slot.dispose();
       this.slot = this.baker.createSlot(this.view.res);
@@ -540,10 +544,10 @@ export class Studio {
         scene.add(new THREE.Mesh(new THREE.SphereGeometry(0.5, 64, 48), mat));
         const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 10);
         cam.position.set(0, 0, 2.05);
-      const canvas = document.createElement("canvas");
-      canvas.width = canvas.height = size;
-      // бейк 128²: для миниатюры 96 px хватает, а стоимость — в 4 раза ниже
-      this.thumb = { slot: this.baker.createSlot(128), scene, cam, mat, ctx: canvas.getContext("2d")!, canvas };
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = size;
+        // бейк 128²: для миниатюры 96 px хватает, а стоимость — в 4 раза ниже
+        this.thumb = { slot: this.baker.createSlot(128), scene, cam, mat, ctx: canvas.getContext("2d")!, canvas };
       }
       const t = this.thumb;
       const env = this.getEnv(this.view.env);

@@ -167,6 +167,15 @@ export function Viewport() {
         <button className={view.displace ? "on" : ""} onClick={() => setView({ displace: !view.displace })}>
           Смещение
         </button>
+        <button
+          data-micro-toggle
+          className={view.microEnabled ? "on" : ""}
+          aria-pressed={view.microEnabled}
+          onClick={() => setView({ microEnabled: !view.microEnabled })}
+          title="Только предпросмотр: не входит в карты, ZIP и GLB"
+        >
+          Микрорельеф
+        </button>
         <button className={view.autoRotate ? "on" : ""} onClick={() => setView({ autoRotate: !view.autoRotate })}>
           Вращение
         </button>
@@ -225,6 +234,71 @@ export function Viewport() {
           Снимок PNG
         </button>
       </div>
+      {view.microEnabled && (
+        <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line bg-bg1 px-2.5 py-1.5">
+          <label
+            className="flex items-center gap-1.5"
+            title="Принятый размер одной единицы геометрии студии; не связан с размером тайла экспорта"
+          >
+            <span className="lbl">Масштаб, мм/ед.</span>
+            <input
+              data-micro-scale
+              type="number"
+              min={10}
+              max={1000}
+              step={10}
+              value={view.microMmPerUnit}
+              onChange={(e) => {
+                const n = e.target.valueAsNumber;
+                if (Number.isFinite(n)) setView({ microMmPerUnit: Math.max(10, Math.min(1000, n)) });
+              }}
+            />
+          </label>
+          <label className="flex items-center gap-1.5">
+            <span className="lbl">Зерно, мм</span>
+            <input
+              data-micro-period
+              type="range"
+              className="slim !w-20 !flex-none"
+              min={0.1}
+              max={20}
+              step={0.1}
+              value={view.microPeriodMm}
+              onChange={(e) => setView({ microPeriodMm: +e.target.value })}
+            />
+            <span className="mono text-[10px]">{view.microPeriodMm.toFixed(1)}</span>
+          </label>
+          <label className="flex items-center gap-1.5">
+            <span className="lbl">Рельеф, мм</span>
+            <input
+              data-micro-bump
+              type="range"
+              className="slim !w-20 !flex-none"
+              min={0}
+              max={0.5}
+              step={0.01}
+              value={view.microBumpMm}
+              onChange={(e) => setView({ microBumpMm: +e.target.value })}
+            />
+            <span className="mono text-[10px]">{view.microBumpMm.toFixed(2)}</span>
+          </label>
+          <label className="flex items-center gap-1.5">
+            <span className="lbl">Шерох.</span>
+            <input
+              data-micro-roughness
+              type="range"
+              className="slim !w-20 !flex-none"
+              min={0}
+              max={0.5}
+              step={0.01}
+              value={view.microRoughness}
+              onChange={(e) => setView({ microRoughness: +e.target.value })}
+            />
+            <span className="mono text-[10px]">{view.microRoughness.toFixed(2)}</span>
+          </label>
+          <span className="text-[10px] text-mute">Только рендер · не экспортируется</span>
+        </div>
+      )}
     </div>
   );
 }

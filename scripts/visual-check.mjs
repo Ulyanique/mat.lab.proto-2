@@ -144,6 +144,80 @@ async function main() {
     const shotSize = statSync(shotPath).size;
     console.log(`[visual] screenshot: ${shotPath} (${shotSize} bytes)`);
 
+    // И-14: одни и те же запечённые карты с микрорельефом и без него.
+    const failMicro = [];
+    try {
+      const result = await page.evaluate(async () => {
+        const store = window.__store;
+        const studio = window.__studio;
+        const graphBefore = JSON.stringify(store.getState().currentGraph());
+        document.querySelector("[data-micro-toggle]").click();
+        const view = (patch) => store.getState().setView(patch);
+        const pixels = async () => {
+          const blob = await studio.screenshot();
+          const image = await createImageBitmap(blob);
+          const canvas = document.createElement("canvas");
+          canvas.width = image.width;
+          canvas.height = image.height;
+          const context = canvas.getContext("2d");
+          context.drawImage(image, 0, 0);
+          image.close();
+          return context.getImageData(0, 0, canvas.width, canvas.height).data;
+        };
+        const changed = (a, b) => {
+          if (a.length !== b.length) throw new Error("изменился размер холста");
+          let count = 0;
+          for (let i = 0; i < a.length; i += 4)
+            if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 12) count++;
+          return count;
+        };
+        // Даём новой панели закончить layout/resize, прежде чем сравнивать пиксели.
+        await new Promise((r) => setTimeout(r, 400));
+        view({ microMmPerUnit: 100, microPeriodMm: 3, microBumpMm: 0, microRoughness: 0 });
+        const base = await pixels();
+        const version = studio.material.version;
+        view({ microBumpMm: 0.4, microRoughness: 0.4 });
+        const withMicro = await pixels();
+        const versionAfter = studio.material.version;
+        view({ microEnabled: false });
+        await pixels(); // compile/render the disabled variant
+        view({ microEnabled: true });
+        await new Promise((r) => setTimeout(r, 400));
+        const reenabled = await pixels(); // reuse the enabled program
+        view({ microMmPerUnit: 200 });
+        const scaled = await pixels();
+        view({ microBumpMm: 0, microRoughness: 0 });
+        const restored = await pixels();
+        view({ channel: "normal", microBumpMm: 0.4, microRoughness: 0.4 });
+        const channelOn = await pixels();
+        view({ microEnabled: false });
+        const channelOff = await pixels();
+        view({ channel: "render" });
+        return {
+          overlay: changed(base, withMicro),
+          scale: changed(withMicro, scaled),
+          reenabled: changed(withMicro, reenabled),
+          restored: changed(base, restored),
+          channel: changed(channelOn, channelOff),
+          sameGraph: graphBefore === JSON.stringify(store.getState().currentGraph()),
+          uniformOnly: version === versionAfter,
+        };
+      });
+      if (
+        result.overlay < 500 ||
+        result.scale < 500 ||
+        result.reenabled > 20 ||
+        result.restored > 20 ||
+        result.channel > 20 ||
+        !result.sameGraph ||
+        !result.uniformOnly
+      )
+        throw new Error(`неверное поведение ${JSON.stringify(result)}`);
+      console.log(`[visual] micro overlay: ${JSON.stringify(result)}`);
+    } catch (e) {
+      failMicro.push(e.message);
+    }
+
     // Переключаем пару материалов из библиотеки и снимаем повтор
     const clicked = await page.evaluate(() => {
       const items = [...document.querySelectorAll("[data-library-item]")];
@@ -536,6 +610,7 @@ async function main() {
     if (!probe.webgl2) fail.push("WebGL2 контекст не создался (SwiftShader)");
     if (!probe.studio) fail.push("window.__studio не найден — Studio не смонтировалась");
     if (shotSize < 20_000) fail.push(`скриншот подозрительно мал: ${shotSize} байт (вероятно пустой экран)`);
+    if (failMicro.length) fail.push(`микрорельеф: ${failMicro.join("; ")}`);
     if (failGlb.length) fail.push(`GLB: ${failGlb.join("; ")}`);
     if (failPartViewer.length) fail.push(`просмотрщик детали: ${failPartViewer.join("; ")}`);
     if (failPackage.length) fail.push(`ZIP: ${failPackage.join("; ")}`);
