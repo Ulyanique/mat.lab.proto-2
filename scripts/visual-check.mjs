@@ -17,6 +17,7 @@ import { existsSync, mkdirSync, statSync, readFileSync } from "node:fs";
 import JSZip from "jszip";
 import { build } from "esbuild";
 import { checkKeyboardGraph, checkPointerGraph } from "./keyboard-smoke.mjs";
+import { checkLanguage } from "./i18n-smoke.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import chromium, { inflate } from "@sparticuz/chromium";
@@ -258,13 +259,11 @@ async function main() {
       await new Promise((r) => setTimeout(r, 3000));
       const fireState = await page.evaluate(() => ({
         frozenTime: window.__studio ? window.__studio.time : null,
-        header: document.body.innerText.slice(0, 120),
+        materialId: window.__store?.getState().graph.id,
         view: window.__store ? window.__store.getState().view : null,
       }));
-      if (!fireState.header.includes("FIRE.LAVA"))
-        console.log(
-          `[visual] WARNING: ожидался fire.lava, заголовок: ${fireState.header.split("\n").slice(0, 2).join(" ")}`,
-        );
+      if (fireState.materialId !== "fire.lava")
+        console.log(`[visual] WARNING: ожидался fire.lava, получен ${fireState.materialId}`);
       const v = fireState.view ?? {};
       console.log(`[visual] fire view hint applied: tone=${v.tone} bg=${v.background} bloom=${v.bloom}`);
       if (!(v.tone === "aces" && v.background === "dark" && v.bloom === true)) {
@@ -624,11 +623,31 @@ async function main() {
       failKeyboard.push(e.message);
     }
 
+    const failI18n = [];
+    try {
+      const context = await browser.createBrowserContext();
+      try {
+        const languagePage = await context.newPage();
+        languagePage.on("pageerror", (e) => errors.push(`i18n pageerror: ${e.message}`));
+        languagePage.on("console", (m) => {
+          if (m.type() === "error") errors.push(`i18n console.error: ${m.text()}`);
+        });
+        console.log(
+          `[visual] language: ${JSON.stringify(await checkLanguage(languagePage, new URL("/?freeze=1&t=2", url).toString()))}`,
+        );
+      } finally {
+        await context.close();
+      }
+    } catch (e) {
+      failI18n.push(e.message);
+    }
+
     const fail = [];
     if (!probe.hasCanvas) fail.push("нет <canvas> на странице");
     if (!probe.webgl2) fail.push("WebGL2 контекст не создался (SwiftShader)");
     if (!probe.studio) fail.push("window.__studio не найден — Studio не смонтировалась");
     if (shotSize < 20_000) fail.push(`скриншот подозрительно мал: ${shotSize} байт (вероятно пустой экран)`);
+    if (failI18n.length) fail.push(`локализация: ${failI18n.join("; ")}`);
     if (failKeyboard.length) fail.push(`клавиатура графа: ${failKeyboard.join("; ")}`);
     if (failMicro.length) fail.push(`микрорельеф: ${failMicro.join("; ")}`);
     if (failGlb.length) fail.push(`GLB: ${failGlb.join("; ")}`);

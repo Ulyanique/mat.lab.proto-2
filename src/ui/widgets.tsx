@@ -1,13 +1,15 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
+import { useLanguage, useT } from "@/i18n";
 import type { ParamDef, ParamValue, RampStop, SocketDef } from "@/lib/procmat/types";
 
 const LabelContext = createContext("");
 
 export function Section({ title, right, children }: { title: string; right?: ReactNode; children: ReactNode }) {
+  const t = useT();
   return (
     <div className="border-b border-line px-3 py-2.5">
       <div className="mb-2 flex items-center justify-between">
-        <span className="lbl">{title}</span>
+        <span className="lbl">{t(title)}</span>
         {right}
       </div>
       <div className="flex flex-col gap-1.5">{children}</div>
@@ -16,13 +18,14 @@ export function Section({ title, right, children }: { title: string; right?: Rea
 }
 
 export function Row({ label, children, title }: { label: string; children: ReactNode; title?: string }) {
+  const t = useT();
   return (
     <div className="flex min-h-[22px] items-center gap-2">
-      <span className="w-[112px] shrink-0 truncate text-dim" title={title ?? label}>
-        {label}
+      <span className="w-[112px] shrink-0 truncate text-dim" title={t(title ?? label)}>
+        {t(label)}
       </span>
       <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
-        <LabelContext.Provider value={label}>{children}</LabelContext.Provider>
+        <LabelContext.Provider value={t(label)}>{children}</LabelContext.Provider>
       </div>
     </div>
   );
@@ -30,12 +33,13 @@ export function Row({ label, children, title }: { label: string; children: React
 
 function NumInput({ value, step, onCommit }: { value: number; step: number; onCommit: (v: number) => void }) {
   const label = useContext(LabelContext);
+  const language = useLanguage((s) => s.language);
   const [txt, setTxt] = useState<string | null>(null);
   const shown = String(Number(value.toFixed(4)));
   return (
     <input
       type="number"
-      aria-label={label ? `${label}, число` : "Число"}
+      aria-label={language === "en" ? (label ? `${label}, number` : "Number") : label ? `${label}, число` : "Число"}
       step={step}
       value={txt ?? shown}
       onFocus={() => setTxt(shown)}
@@ -65,11 +69,14 @@ export function Num({
   int?: boolean;
 }) {
   const label = useContext(LabelContext);
+  const language = useLanguage((s) => s.language);
   return (
     <>
       <input
         type="range"
-        aria-label={label ? `${label}, ползунок` : "Ползунок"}
+        aria-label={
+          language === "en" ? (label ? `${label}, slider` : "Slider") : label ? `${label}, ползунок` : "Ползунок"
+        }
         className="slim"
         min={min}
         max={max}
@@ -84,12 +91,13 @@ export function Num({
 
 export function ColorInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const label = useContext(LabelContext);
+  const t = useT();
   return (
     <>
       <span className="mono text-[10.5px] text-mute">{value}</span>
       <input
         type="color"
-        aria-label={label || "Цвет"}
+        aria-label={label || t("Цвет")}
         value={/^#[0-9a-fA-F]{6}$/.test(value) ? value : "#808080"}
         onChange={(e) => onChange(e.target.value)}
       />
@@ -106,6 +114,9 @@ function RampEditor({
   value: RampStop[];
   onChange: (v: RampStop[]) => void;
 }) {
+  const t = useT();
+  const language = useLanguage((s) => s.language);
+  const displayLabel = t(label);
   // Всегда работаем с отсортированным порядком: градиент, список и индексы совпадают.
   const sorted = [...value].sort((a, b) => a.p - b.p);
   const grad = `linear-gradient(to right, ${sorted.map((s) => `${s.c} ${(s.p * 100).toFixed(1)}%`).join(", ")})`;
@@ -114,7 +125,7 @@ function RampEditor({
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between">
-        <span className="text-dim">{label}</span>
+        <span className="text-dim">{displayLabel}</span>
         <button
           className="ghost"
           style={{ height: 20 }}
@@ -124,7 +135,7 @@ function RampEditor({
             onChange([...sorted, { p: mid, c: sorted[sorted.length - 1]?.c ?? "#808080" }]);
           }}
         >
-          + стоп
+          {language === "en" ? "+ stop" : "+ стоп"}
         </button>
       </div>
       <div className="h-3 border border-line2" style={{ background: grad }} />
@@ -132,7 +143,7 @@ function RampEditor({
         <div key={i} className="flex items-center gap-2">
           <input
             type="range"
-            aria-label={`${label}, позиция стопа ${i + 1}`}
+            aria-label={`${displayLabel}, ${language === "en" ? "stop position" : "позиция стопа"} ${i + 1}`}
             className="slim"
             min={0}
             max={1}
@@ -140,12 +151,14 @@ function RampEditor({
             value={s.p}
             onChange={(e) => set(i, { p: +e.target.value })}
           />
-          <LabelContext.Provider value={`${label}, позиция стопа ${i + 1}`}>
+          <LabelContext.Provider
+            value={`${displayLabel}, ${language === "en" ? "stop position" : "позиция стопа"} ${i + 1}`}
+          >
             <NumInput value={s.p} step={0.01} onCommit={(v) => set(i, { p: Math.min(1, Math.max(0, v)) })} />
           </LabelContext.Provider>
           <input
             type="color"
-            aria-label={`${label}, цвет стопа ${i + 1}`}
+            aria-label={`${displayLabel}, ${language === "en" ? "stop color" : "цвет стопа"} ${i + 1}`}
             value={s.c}
             onChange={(e) => set(i, { c: e.target.value })}
           />
@@ -153,7 +166,7 @@ function RampEditor({
             className="ghost"
             style={{ width: 22, padding: 0, height: 20 }}
             disabled={value.length <= 2}
-            aria-label={`${label}, удалить стоп ${i + 1}`}
+            aria-label={`${displayLabel}, ${language === "en" ? "delete stop" : "удалить стоп"} ${i + 1}`}
             onClick={() => onChange(sorted.filter((_, k) => k !== i))}
           >
             ×
@@ -173,6 +186,8 @@ export function ParamWidget({
   value: ParamValue;
   onChange: (v: ParamValue) => void;
 }) {
+  const t = useT();
+  const language = useLanguage((s) => s.language);
   switch (def.kind) {
     case "float":
     case "int":
@@ -182,7 +197,7 @@ export function ParamWidget({
             <NumInput value={Number(value)} step={1} onCommit={(v) => onChange(Math.round(v))} />
             <button
               style={{ width: 26, padding: 0 }}
-              title="Случайный seed"
+              title={language === "en" ? "Random seed" : "Случайный seed"}
               onClick={() => onChange(Math.floor(Math.random() * 9999))}
             >
               ⚄
@@ -206,7 +221,7 @@ export function ParamWidget({
         <Row label={def.label}>
           <input
             type="checkbox"
-            aria-label={def.label}
+            aria-label={t(def.label)}
             checked={!!value}
             onChange={(e) => onChange(e.target.checked)}
           />
@@ -215,7 +230,7 @@ export function ParamWidget({
     case "enum":
       return (
         <Row label={def.label}>
-          <select aria-label={def.label} value={String(value)} onChange={(e) => onChange(e.target.value)}>
+          <select aria-label={t(def.label)} value={String(value)} onChange={(e) => onChange(e.target.value)}>
             {def.options!.map((o) => (
               <option key={o} value={o}>
                 {o}

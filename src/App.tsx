@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useLanguage, useT } from "@/i18n";
 import { useStore } from "@/studio/store";
 import { ErrorBoundary } from "@/ui/ErrorBoundary";
 import { Inspector } from "@/ui/Inspector";
@@ -7,6 +8,9 @@ import { NodeEditor } from "@/ui/NodeEditor";
 import { Viewport } from "@/ui/Viewport";
 
 function Header() {
+  const t = useT();
+  const language = useLanguage((s) => s.language);
+  const setLanguage = useLanguage((s) => s.setLanguage);
   const name = useStore((s) => s.graph.name);
   const meta = useStore((s) => `${s.graph.category} · ${s.graph.id}`);
   const canUndo = useStore((s) => s.past.length > 0);
@@ -16,23 +20,51 @@ function Header() {
   const { rename, undo, redo, vary, newSeed, randomMaterial, saveUser, setUi, importText } = useStore.getState();
   const file = useRef<HTMLInputElement>(null);
   return (
-    <header className="flex h-10 shrink-0 items-center gap-3 border-b border-line bg-bg1 px-3">
+    <header className="flex h-10 shrink-0 items-center gap-3 overflow-x-auto border-b border-line bg-bg1 px-3">
       <div className="mono text-[11px] font-semibold tracking-[0.28em]">PROCMAT</div>
+      <select
+        data-language
+        aria-label="Language / Язык"
+        aria-describedby="language-scope"
+        value={language}
+        onChange={(e) => setLanguage(e.target.value === "en" ? "en" : "ru")}
+      >
+        <option value="ru">RU</option>
+        <option value="en">EN · partial</option>
+      </select>
+      <span id="language-scope" className="sr-only">
+        English is partial: material names, some errors, gallery and part viewer remain in Russian. Английский перевод
+        пока неполный.
+      </span>
       {draftRestored && (
         <button
           className="ghost !h-6 !text-[10px] !text-acc"
           onClick={discardDraft}
-          title="При прошлом сеансе сессия была сохранена. Нажмите, чтобы вернуться к материалу библиотеки и стереть черновик"
+          title={t(
+            "При прошлом сеансе сессия была сохранена. Нажмите, чтобы вернуться к материалу библиотеки и стереть черновик",
+          )}
         >
-          ↺ черновик
+          {t("↺ черновик")}
         </button>
       )}
       <div className="h-4 w-px bg-line2" />
       <div className="flex">
-        <button className="ghost" disabled={!canUndo} onClick={undo} title="Отменить (Ctrl+Z)">
+        <button
+          className="ghost"
+          disabled={!canUndo}
+          onClick={undo}
+          title={t("Отменить (Ctrl+Z)")}
+          aria-label={t("Отменить (Ctrl+Z)")}
+        >
           ↶
         </button>
-        <button className="ghost" disabled={!canRedo} onClick={redo} title="Повторить (Ctrl+Shift+Z)">
+        <button
+          className="ghost"
+          disabled={!canRedo}
+          onClick={redo}
+          title={t("Повторить (Ctrl+Shift+Z)")}
+          aria-label={t("Повторить (Ctrl+Shift+Z)")}
+        >
           ↷
         </button>
       </div>
@@ -44,25 +76,25 @@ function Header() {
       />
       <span className="lbl hidden truncate !text-mute xl:block">{meta}</span>
       <div className="flex-1" />
-      <button onClick={newSeed} title="Перебросить все seed (R — случайный материал, V — вариация)">
-        Новый seed
+      <button onClick={newSeed} title={t("Перебросить все seed (R — случайный материал, V — вариация)")}>
+        {t("Новый seed")}
       </button>
       <button onClick={vary} title="V">
-        Вариация
+        {t("Вариация")}
       </button>
       <button className="acc" onClick={randomMaterial} title="R">
-        Случайный материал
+        {t("Случайный материал")}
       </button>
       <div className="h-4 w-px bg-line2" />
-      <a href="/gallery.html" className="text-dim hover:text-fg" title="Витрина материалов">
-        Галерея
+      <a href="/gallery.html" className="text-dim hover:text-fg" title={t("Витрина материалов")}>
+        {t("Галерея")}
       </a>
-      <a href="./part-viewer.html" className="text-dim hover:text-fg" title="Просмотр детали с картами">
-        Деталь + материал
+      <a href="./part-viewer.html" className="text-dim hover:text-fg" title={t("Просмотр детали с картами")}>
+        {t("Деталь + материал")}
       </a>
-      <button onClick={saveUser}>В «Мои»</button>
-      <button onClick={() => file.current?.click()}>Импорт</button>
-      <button onClick={() => setUi({ rightTab: "export" })}>Экспорт</button>
+      <button onClick={saveUser}>{t("В «Мои»")}</button>
+      <button onClick={() => file.current?.click()}>{t("Импорт")}</button>
+      <button onClick={() => setUi({ rightTab: "export" })}>{t("Экспорт")}</button>
       <input
         ref={file}
         type="file"
@@ -79,6 +111,8 @@ function Header() {
 }
 
 function GraphDock() {
+  const t = useT();
+  const language = useLanguage((s) => s.language);
   const open = useStore((s) => s.graphOpen);
   const height = useStore((s) => s.graphHeight);
   const count = useStore((s) => s.graph.nodes.length);
@@ -100,11 +134,13 @@ function GraphDock() {
     <div className="shrink-0 border-t border-line bg-bg1" style={{ height: open ? height : 26 }}>
       {open && <div className="h-[3px] cursor-row-resize bg-line hover:bg-mute" onPointerDown={drag} />}
       <div className="flex h-[23px] items-center gap-3 border-b border-line px-2.5">
-        <span className="lbl">Граф материала</span>
-        <span className="mono text-[10px] text-mute">{count} узлов</span>
+        <span className="lbl">{t("Граф материала")}</span>
+        <span className="mono text-[10px] text-mute">
+          {count} {language === "en" ? (count === 1 ? "node" : "nodes") : "узлов"}
+        </span>
         <div className="flex-1" />
         <button className="ghost !h-[18px]" onClick={() => setUi({ graphOpen: !open })} title="G">
-          {open ? "свернуть ▾" : "развернуть ▴"}
+          {t(open ? "свернуть ▾" : "развернуть ▴")}
         </button>
       </div>
       {open && (
@@ -118,6 +154,11 @@ function GraphDock() {
 
 export default function App() {
   const notice = useStore((s) => s.notice);
+  const language = useLanguage((s) => s.language);
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title = language === "en" ? "PROCMAT — procedural PBR materials" : "PROCMAT — процедурные PBR-материалы";
+  }, [language]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;

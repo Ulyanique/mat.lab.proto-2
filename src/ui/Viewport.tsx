@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useLanguage, useT } from "@/i18n";
 import { Studio, type Channel, type EnvName, type Primitive, type Tone } from "@/studio/Studio";
 import { studioHolder, download, useStore } from "@/studio/store";
 
@@ -33,11 +34,13 @@ function Seg<T extends string>({
   value: T;
   onChange: (v: T) => void;
 }) {
+  const t = useT();
+  const language = useLanguage((s) => s.language);
   return (
     <div className="flex">
       {items.map(([k, l], i) => (
         <button key={k} className={`${value === k ? "on" : ""} ${i > 0 ? "!-ml-px" : ""}`} onClick={() => onChange(k)}>
-          {l}
+          {language === "en" && k === "knot" ? "Knot" : t(l)}
         </button>
       ))}
     </div>
@@ -45,6 +48,8 @@ function Seg<T extends string>({
 }
 
 export function Viewport() {
+  const t = useT();
+  const language = useLanguage((s) => s.language);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const view = useStore((s) => s.view);
@@ -130,7 +135,7 @@ export function Viewport() {
           <span className="lbl !text-fg/70">{name}</span>
           {stats && (
             <span className="mono text-[10px] text-mute">
-              {stats.res}² · {stats.ms.toFixed(1)} мс
+              {stats.res}² · {stats.ms.toFixed(1)} {language === "en" ? "ms" : "мс"}
             </span>
           )}
         </div>
@@ -142,52 +147,60 @@ export function Viewport() {
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line bg-bg1 px-2.5 py-1.5">
         <label className="flex items-center gap-1.5">
-          <span className="lbl">Среда</span>
+          <span className="lbl">{t("Среда")}</span>
           <select value={view.env} onChange={(e) => setView({ env: e.target.value as EnvName })}>
-            <option value="studio">Студия</option>
-            <option value="sky">Небо + солнце</option>
-            <option value="contrast">Контрастная</option>
-            <option value="overcast">Пасмурно</option>
+            <option value="studio">{t("Студия")}</option>
+            <option value="sky">{t("Небо + солнце")}</option>
+            <option value="contrast">{t("Контрастная")}</option>
+            <option value="overcast">{t("Пасмурно")}</option>
           </select>
         </label>
         <label className="flex items-center gap-1.5">
-          <span className="lbl">Фон</span>
+          <span className="lbl">{t("Фон")}</span>
           <select
             value={view.background}
             onChange={(e) => setView({ background: e.target.value as "env" | "dark" | "light" })}
           >
-            <option value="env">Среда</option>
-            <option value="dark">Тёмный</option>
-            <option value="light">Светлый</option>
+            <option value="env">{t("Среда")}</option>
+            <option value="dark">{t("Тёмный")}</option>
+            <option value="light">{t("Светлый")}</option>
           </select>
         </label>
         <button className={view.floor ? "on" : ""} onClick={() => setView({ floor: !view.floor })}>
-          Подложка
+          {t("Подложка")}
         </button>
         <button className={view.displace ? "on" : ""} onClick={() => setView({ displace: !view.displace })}>
-          Смещение
+          {t("Смещение")}
         </button>
         <button
           data-micro-toggle
           className={view.microEnabled ? "on" : ""}
           aria-pressed={view.microEnabled}
           onClick={() => setView({ microEnabled: !view.microEnabled })}
-          title="Только предпросмотр: не входит в карты, ZIP и GLB"
+          title={
+            language === "en"
+              ? "Preview only: not included in maps, ZIP or GLB"
+              : "Только предпросмотр: не входит в карты, ZIP и GLB"
+          }
         >
-          Микрорельеф
+          {t("Микрорельеф")}
         </button>
         <button className={view.autoRotate ? "on" : ""} onClick={() => setView({ autoRotate: !view.autoRotate })}>
-          Вращение
+          {t("Вращение")}
         </button>
         <button
           className={view.bloom ? "on" : ""}
           onClick={() => setView({ bloom: !view.bloom })}
-          title="Постпроцесс свечения (UnrealBloom); эмиссия расцветает ореолом"
+          title={
+            language === "en"
+              ? "Bloom post-processing adds a glow to emission"
+              : "Постпроцесс свечения (UnrealBloom); эмиссия расцветает ореолом"
+          }
         >
-          Свечение
+          {t("Свечение")}
         </button>
         <label className="flex items-center gap-1.5">
-          <span className="lbl">Тайлинг</span>
+          <span className="lbl">{t("Тайлинг")}</span>
           <input
             type="range"
             className="slim !w-20 !flex-none"
@@ -200,7 +213,7 @@ export function Viewport() {
           <span className="mono w-6 text-[10.5px] text-dim">{view.tiling}×</span>
         </label>
         <label className="flex items-center gap-1.5">
-          <span className="lbl">Эксп.</span>
+          <span className="lbl">{t("Эксп.")}</span>
           <input
             type="range"
             className="slim !w-16 !flex-none"
@@ -212,7 +225,7 @@ export function Viewport() {
           />
         </label>
         <label className="flex items-center gap-1.5">
-          <span className="lbl">Тон</span>
+          <span className="lbl">{language === "en" ? "Tone" : "Тон"}</span>
           <select value={view.tone} onChange={(e) => setView({ tone: e.target.value as Tone })}>
             <option value="neutral">Neutral</option>
             <option value="aces">ACES</option>
@@ -221,7 +234,7 @@ export function Viewport() {
           </select>
         </label>
         <label className="flex items-center gap-1.5">
-          <span className="lbl">Карты</span>
+          <span className="lbl">{t("Карты")}</span>
           <select value={view.res} onChange={(e) => setView({ res: +e.target.value })}>
             {[512, 1024, 2048].map((r) => (
               <option key={r} value={r}>
@@ -231,16 +244,20 @@ export function Viewport() {
           </select>
         </label>
         <button className="ml-auto" onClick={shot}>
-          Снимок PNG
+          {t("Снимок PNG")}
         </button>
       </div>
       {view.microEnabled && (
         <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line bg-bg1 px-2.5 py-1.5">
           <label
             className="flex items-center gap-1.5"
-            title="Принятый размер одной единицы геометрии студии; не связан с размером тайла экспорта"
+            title={
+              language === "en"
+                ? "Assumed size of one studio geometry unit; independent of export tile size"
+                : "Принятый размер одной единицы геометрии студии; не связан с размером тайла экспорта"
+            }
           >
-            <span className="lbl">Масштаб, мм/ед.</span>
+            <span className="lbl">{t("Масштаб, мм/ед.")}</span>
             <input
               data-micro-scale
               type="number"
@@ -255,7 +272,7 @@ export function Viewport() {
             />
           </label>
           <label className="flex items-center gap-1.5">
-            <span className="lbl">Зерно, мм</span>
+            <span className="lbl">{t("Зерно, мм")}</span>
             <input
               data-micro-period
               type="range"
@@ -269,7 +286,7 @@ export function Viewport() {
             <span className="mono text-[10px]">{view.microPeriodMm.toFixed(1)}</span>
           </label>
           <label className="flex items-center gap-1.5">
-            <span className="lbl">Рельеф, мм</span>
+            <span className="lbl">{t("Рельеф, мм")}</span>
             <input
               data-micro-bump
               type="range"
@@ -283,7 +300,7 @@ export function Viewport() {
             <span className="mono text-[10px]">{view.microBumpMm.toFixed(2)}</span>
           </label>
           <label className="flex items-center gap-1.5">
-            <span className="lbl">Шерох.</span>
+            <span className="lbl">{t("Шерох.")}</span>
             <input
               data-micro-roughness
               type="range"
@@ -296,7 +313,7 @@ export function Viewport() {
             />
             <span className="mono text-[10px]">{view.microRoughness.toFixed(2)}</span>
           </label>
-          <span className="text-[10px] text-mute">Только рендер · не экспортируется</span>
+          <span className="text-[10px] text-mute">{t("Только рендер · не экспортируется")}</span>
         </div>
       )}
     </div>

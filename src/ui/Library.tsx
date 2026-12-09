@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useT } from "@/i18n";
 import { graphSignature } from "@/lib/procmat/compiler";
 import { LIBRARY } from "@/lib/procmat/library";
 import { studioHolder, useStore } from "@/studio/store";
@@ -14,6 +15,9 @@ const hashStr = (s: string) => {
 };
 
 export function Library() {
+  const t = useT();
+  const builtInCategories = new Set([...LIBRARY.map((m) => m.category), "Мои", "Все"]);
+  const categoryLabel = (category: string) => (builtInCategories.has(category) ? t(category) : category);
   const user = useStore((s) => s.user);
   const thumbs = useStore((s) => s.thumbs);
   const curId = useStore((s) => s.graph.id);
@@ -95,8 +99,9 @@ export function Library() {
     };
     const schedule = (delay = 0) => {
       if (dead || timer !== null) return;
-      if (w.requestIdleCallback) timer = w.requestIdleCallback(() => (timer = null, step()), { timeout: 600 + delay });
-      else timer = window.setTimeout(() => (timer = null, step()), 48 + delay);
+      if (w.requestIdleCallback)
+        timer = w.requestIdleCallback(() => ((timer = null), step()), { timeout: 600 + delay });
+      else timer = window.setTimeout(() => ((timer = null), step()), 48 + delay);
     };
     const step = () => {
       if (dead) return;
@@ -175,12 +180,19 @@ export function Library() {
     <aside className="flex w-[264px] shrink-0 flex-col border-r border-line bg-bg1">
       <div className="space-y-2 border-b border-line p-2.5">
         <div className="flex items-center justify-between">
-          <span className="lbl">Библиотека</span>
+          <span className="lbl">{t("Библиотека")}</span>
           <span className="mono text-[10px] text-mute">
             {list.length} / {all.length}
           </span>
         </div>
-        <input type="text" className="w-full" placeholder="Поиск…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input
+          type="text"
+          className="w-full"
+          placeholder={t("Поиск…")}
+          aria-label={t("Поиск…")}
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
         <div className="flex flex-wrap gap-x-2.5 gap-y-1">
           {cats.map((c) => (
             <button
@@ -188,7 +200,7 @@ export function Library() {
               className={`ghost !h-5 !px-0 !border-0 !border-b ${cat === c ? "!border-fg text-fg" : "!border-transparent text-dim"} hover:!bg-transparent`}
               onClick={() => setCat(c)}
             >
-              {c}
+              {categoryLabel(c)}
             </button>
           ))}
         </div>
@@ -208,12 +220,12 @@ export function Library() {
             </div>
             <div className="min-w-0 flex-1">
               <div className="truncate text-[12px]">{m.name}</div>
-              <div className="lbl truncate !text-[9px] !text-mute">{m.category}</div>
+              <div className="lbl truncate !text-[9px] !text-mute">{categoryLabel(m.category)}</div>
             </div>
             {m.id.startsWith("user.") && (
               <button
                 className="ghost hidden !h-5 !w-5 !p-0 group-hover:block"
-                title="Удалить"
+                title={t("Удалить")}
                 onClick={(e) => {
                   e.stopPropagation();
                   del(m.id);
@@ -224,7 +236,7 @@ export function Library() {
             )}
           </div>
         ))}
-        {list.length === 0 && <div className="p-4 text-mute">Ничего не найдено</div>}
+        {list.length === 0 && <div className="p-4 text-mute">{t("Ничего не найдено")}</div>}
       </div>
     </aside>
   );

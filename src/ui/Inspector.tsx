@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useLanguage, useT } from "@/i18n";
 import { EXPORT_MAPS, type ExportMapId } from "@/lib/procmat/baker";
 import { parseLink } from "@/lib/procmat/compiler";
 import { LIBRARY } from "@/lib/procmat/library";
@@ -11,6 +12,8 @@ import { ParamWidget, Row, Section, SocketWidget } from "./widgets";
 
 /** Параметры и несвязанные входы одного узла */
 function NodeParams({ nodeId }: { nodeId: string }) {
+  const t = useT();
+  const language = useLanguage((s) => s.language);
   const node = useStore((s) => s.graph.nodes.find((n) => n.id === nodeId));
   const setParam = useStore((s) => s.setParam);
   const disconnect = useStore((s) => s.disconnect);
@@ -37,10 +40,10 @@ function NodeParams({ nodeId }: { nodeId: string }) {
                   <button
                     className="ghost"
                     style={{ height: 20 }}
-                    aria-label={`Отсоединить ${s.label}`}
+                    aria-label={`${language === "en" ? "Disconnect" : "Отсоединить"} ${t(s.label)}`}
                     onClick={() => disconnect(node.id, s.name)}
                   >
-                    отсоед.
+                    {t("отсоед.")}
                   </button>
                 </Row>
               );
@@ -62,6 +65,7 @@ function NodeParams({ nodeId }: { nodeId: string }) {
 }
 
 function MaterialTab() {
+  const t = useT();
   const graph = useStore((s) => s.graph);
   const rename = useStore((s) => s.rename);
   const setCategory = useStore((s) => s.setCategory);
@@ -79,7 +83,9 @@ function MaterialTab() {
           <select className="w-full" value={graph.category} onChange={(e) => setCategory(e.target.value)}>
             {!cats.includes(graph.category) && <option>{graph.category}</option>}
             {cats.map((c) => (
-              <option key={c}>{c}</option>
+              <option key={c} value={c}>
+                {t(c)}
+              </option>
             ))}
           </select>
         </Row>
@@ -92,10 +98,10 @@ function MaterialTab() {
       </Section>
       <Section title="Генерация">
         <div className="grid grid-cols-2 gap-1.5">
-          <button onClick={vary}>Вариация</button>
-          <button onClick={newSeed}>Новый seed</button>
+          <button onClick={vary}>{t("Вариация")}</button>
+          <button onClick={newSeed}>{t("Новый seed")}</button>
           <button className="acc col-span-2" onClick={randomMaterial}>
-            Случайный материал
+            {t("Случайный материал")}
           </button>
         </div>
         <Row label="Интенсивность">
@@ -126,18 +132,19 @@ function MaterialTab() {
 }
 
 function NodeTab() {
+  const t = useT();
   const selected = useStore((s) => s.selected);
   const node = useStore((s) => s.graph.nodes.find((n) => n.id === s.selected));
   const channel = useStore((s) => s.view.channel);
   const setView = useStore((s) => s.setView);
   const removeNode = useStore((s) => s.removeNode);
-  if (!node || !selected) return <div className="p-4 text-mute">Выберите узел в графе</div>;
+  if (!node || !selected) return <div className="p-4 text-mute">{t("Выберите узел в графе")}</div>;
   const def = NODE_DEFS[node.type];
   return (
     <>
       <Section title={def.category}>
-        <div className="text-[13px]">{def.label}</div>
-        {def.desc && <div className="text-dim leading-snug">{def.desc}</div>}
+        <div className="text-[13px]">{t(def.label)}</div>
+        {def.desc && <div className="text-dim leading-snug">{t(def.desc)}</div>}
         <Row label="ID / тип">
           <span className="mono truncate text-[10.5px] text-mute">
             {node.id} · {node.type}
@@ -149,10 +156,10 @@ function NodeTab() {
               className={channel === "node" ? "on" : ""}
               onClick={() => setView({ channel: channel === "node" ? "render" : "node" })}
             >
-              Просмотр узла
+              {t("Просмотр узла")}
             </button>
           )}
-          {node.type !== "output" && <button onClick={() => removeNode(node.id)}>Удалить</button>}
+          {node.type !== "output" && <button onClick={() => removeNode(node.id)}>{t("Удалить")}</button>}
         </div>
       </Section>
       <NodeParams nodeId={node.id} />
@@ -163,6 +170,8 @@ function NodeTab() {
 const DEFAULT_MAPS: ExportMapId[] = ["color", "normal", "roughness", "metalness", "ao", "height"];
 
 function ExportTab() {
+  const t = useT();
+  const language = useLanguage((s) => s.language);
   const graph = useStore((s) => s.graph);
   const tiling = useStore((s) => s.view.tiling);
   const user = useStore((s) => s.user);
@@ -194,7 +203,7 @@ function ExportTab() {
       const bytes = await createMapPackage(g, scaleMm, tiling, blobs);
       download(new Blob([new Uint8Array(bytes)], { type: "application/zip" }), `${slug}_${res}.zip`);
     } catch (e) {
-      setUi({ notice: "Экспорт не удался: " + (e instanceof Error ? e.message : String(e)) });
+      setUi({ notice: t("Экспорт не удался: ") + (e instanceof Error ? e.message : String(e)) });
     } finally {
       setBusy(null);
       studio.rebuild();
@@ -211,9 +220,9 @@ function ExportTab() {
       setBusy({ p: 1, l: "сборка GLB" });
       const bytes = await createGlb(g, tiling, scaleMm, blobs);
       download(new Blob([bytes], { type: "model/gltf-binary" }), `${slug}.glb`);
-      setUi({ notice: "GLB экспортирован: потери и ограничения описаны во вкладке экспорта" });
+      setUi({ notice: t("GLB экспортирован: потери и ограничения описаны во вкладке экспорта") });
     } catch (e) {
-      setUi({ notice: "Экспорт GLB не удался: " + (e instanceof Error ? e.message : String(e)) });
+      setUi({ notice: t("Экспорт GLB не удался: ") + (e instanceof Error ? e.message : String(e)) });
     } finally {
       setBusy(null);
       studio.rebuild();
@@ -275,11 +284,12 @@ function ExportTab() {
           disabled={!!busy || maps.size === 0 || !Number.isFinite(scaleMm) || scaleMm <= 0 || scaleMm > 1000000}
           onClick={exportZip}
         >
-          {busy ? `${Math.round(busy.p * 100)}% · ${busy.l}` : "Скачать ZIP (PNG + JSON)"}
+          {busy ? `${Math.round(busy.p * 100)}% · ${t(busy.l)}` : t("Скачать ZIP (PNG + JSON)")}
         </button>
         <div className="text-[10.5px] leading-snug text-mute">
-          Пакет: material.json (appearance/1), graph.json и PNG. Размер тайла задаётся вручную (по умолчанию 100 мм).
-          Анимация запекается при t=0; искры, дым и микрорельеф предпросмотра не входят в карты.
+          {language === "en"
+            ? "Package: material.json (appearance/1), graph.json and PNG. Tile size is set manually (default 100 mm). Animation is baked at t=0; sparks, smoke and preview micro detail are not included in the maps."
+            : "Пакет: material.json (appearance/1), graph.json и PNG. Размер тайла задаётся вручную (по умолчанию 100 мм). Анимация запекается при t=0; искры, дым и микрорельеф предпросмотра не входят в карты."}
         </div>
       </Section>
       <Section title="GLB · материал на сфере">
@@ -289,17 +299,17 @@ function ExportTab() {
           disabled={!!busy || !Number.isFinite(scaleMm) || scaleMm <= 0 || scaleMm > 1000000}
           onClick={exportGlb}
         >
-          {busy ? `${Math.round(busy.p * 100)}% · ${busy.l}` : "Скачать GLB"}
+          {busy ? `${Math.round(busy.p * 100)}% · ${t(busy.l)}` : t("Скачать GLB")}
         </button>
         <div className="text-[10.5px] leading-snug text-mute">
-          Карты встроены; разрешение до 2048. Сфера диаметром 1 м — демонстрационная, scaleMm записывается только в
-          метаданные. Альфа, цвет, ORM, нормали и эмиссия передаются; стекло, лак, высота, граф и эффекты не
-          сохраняются. Анимация запекается при t=0, HDR эмиссия обрезается; микрорельеф предпросмотра не экспортируется.
+          {language === "en"
+            ? "Maps are embedded, up to 2048. The 1 m sphere is for demonstration; scaleMm is metadata only. Alpha, color, ORM, normals and emission are included; glass, clearcoat, height, graph and effects are omitted. Animation is baked at t=0, HDR emission is clipped, and preview micro detail is not exported."
+            : "Карты встроены; разрешение до 2048. Сфера диаметром 1 м — демонстрационная, scaleMm записывается только в метаданные. Альфа, цвет, ORM, нормали и эмиссия передаются; стекло, лак, высота, граф и эффекты не сохраняются. Анимация запекается при t=0, HDR эмиссия обрезается; микрорельеф предпросмотра не экспортируется."}
         </div>
       </Section>
       <Section title="Импорт ZIP">
         <label className="flex h-6 cursor-pointer items-center justify-center border border-line2 hover:border-mute hover:bg-bg3">
-          Открыть пакет .zip
+          {t("Открыть пакет .zip")}
           <input
             type="file"
             data-package-import
@@ -314,14 +324,16 @@ function ExportTab() {
                 const result = await readMapPackage(new Uint8Array(await f.arrayBuffer()));
                 if (
                   window.confirm(
-                    "Будет загружен граф и метаданные material.json. PNG-карты не сохраняются в студии и при следующем экспорте будут запечены заново. Продолжить?",
+                    language === "en"
+                      ? "The graph and material.json metadata will be loaded. PNG maps are not kept in the studio and will be rebaked on the next export. Continue?"
+                      : "Будет загружен граф и метаданные material.json. PNG-карты не сохраняются в студии и при следующем экспорте будут запечены заново. Продолжить?",
                   )
                 ) {
                   importText(JSON.stringify(result.graph));
                   setScaleMm(result.material.scaleMm);
                 }
               } catch (error) {
-                setUi({ notice: "Ошибка импорта ZIP: " + (error instanceof Error ? error.message : String(error)) });
+                setUi({ notice: t("Ошибка импорта ZIP: ") + (error instanceof Error ? error.message : String(error)) });
               }
             }}
           />
@@ -330,14 +342,16 @@ function ExportTab() {
       <Section title="Материал как JSON">
         <div className="grid grid-cols-2 gap-1.5">
           <button onClick={() => download(new Blob([json], { type: "application/json" }), `${slug}.json`)}>
-            Скачать .json
+            {t("Скачать .json")}
           </button>
-          <button onClick={() => navigator.clipboard?.writeText(json).then(() => setUi({ notice: "JSON скопирован" }))}>
-            Копировать
+          <button
+            onClick={() => navigator.clipboard?.writeText(json).then(() => setUi({ notice: t("JSON скопирован") }))}
+          >
+            {t("Копировать")}
           </button>
-          <button onClick={bundle}>Вся библиотека .json</button>
+          <button onClick={bundle}>{t("Вся библиотека .json")}</button>
           <label className="flex h-6 cursor-pointer items-center justify-center border border-line2 hover:border-mute hover:bg-bg3">
-            Импорт .json
+            {t("Импорт .json")}
             <input
               type="file"
               accept=".json,application/json"
@@ -359,10 +373,10 @@ function ExportTab() {
               setEdit(null);
             }}
           >
-            Применить
+            {t("Применить")}
           </button>
           <button disabled={edit === null} onClick={() => setEdit(null)}>
-            Сбросить
+            {t("Сбросить")}
           </button>
         </div>
       </Section>
@@ -380,7 +394,9 @@ const mat = buildMaterial(graph, slot.maps);
 applyTiling(slot.maps, 2);
 mesh.material = mat;`}</pre>
         <div className="text-[10.5px] leading-snug text-mute">
-          Папка src/lib/procmat самодостаточна (зависит только от three). Подробности — README.md внутри.
+          {language === "en"
+            ? "The src/lib/procmat folder is self-contained (depends only on three). See its README.md for details."
+            : "Папка src/lib/procmat самодостаточна (зависит только от three). Подробности — README.md внутри."}
         </div>
       </Section>
     </>
@@ -388,6 +404,7 @@ mesh.material = mat;`}</pre>
 }
 
 export function Inspector() {
+  const t = useT();
   const tab = useStore((s) => s.rightTab);
   const setUi = useStore((s) => s.setUi);
   const tabs: [typeof tab, string][] = [
@@ -404,7 +421,7 @@ export function Inspector() {
             onClick={() => setUi({ rightTab: k })}
             className={`!h-full flex-1 !border-0 !border-b ${tab === k ? "!border-fg text-fg" : "!border-transparent text-dim"} lbl !tracking-[0.1em]`}
           >
-            {l}
+            {t(l)}
           </button>
         ))}
       </div>
