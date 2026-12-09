@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useLanguage, useT } from "@/i18n";
+import { LanguageControl, useDocumentLanguage } from "@/i18n/LanguageControl";
+import { LIBRARY } from "@/lib/procmat/library";
 import { useStore } from "@/studio/store";
 import { ErrorBoundary } from "@/ui/ErrorBoundary";
 import { Inspector } from "@/ui/Inspector";
@@ -7,12 +9,14 @@ import { Library } from "@/ui/Library";
 import { NodeEditor } from "@/ui/NodeEditor";
 import { Viewport } from "@/ui/Viewport";
 
+const BUILT_IN_CATEGORIES = new Set([...LIBRARY.map((m) => m.category), "Мои", "Все"]);
+
 function Header() {
   const t = useT();
-  const language = useLanguage((s) => s.language);
-  const setLanguage = useLanguage((s) => s.setLanguage);
   const name = useStore((s) => s.graph.name);
-  const meta = useStore((s) => `${s.graph.category} · ${s.graph.id}`);
+  const category = useStore((s) => s.graph.category);
+  const graphId = useStore((s) => s.graph.id);
+  const meta = `${BUILT_IN_CATEGORIES.has(category) ? t(category) : category} · ${graphId}`;
   const canUndo = useStore((s) => s.past.length > 0);
   const canRedo = useStore((s) => s.future.length > 0);
   const draftRestored = useStore((s) => s.draftRestored);
@@ -22,20 +26,7 @@ function Header() {
   return (
     <header className="flex h-10 shrink-0 items-center gap-3 overflow-x-auto border-b border-line bg-bg1 px-3">
       <div className="mono text-[11px] font-semibold tracking-[0.28em]">PROCMAT</div>
-      <select
-        data-language
-        aria-label="Language / Язык"
-        aria-describedby="language-scope"
-        value={language}
-        onChange={(e) => setLanguage(e.target.value === "en" ? "en" : "ru")}
-      >
-        <option value="ru">RU</option>
-        <option value="en">EN · partial</option>
-      </select>
-      <span id="language-scope" className="sr-only">
-        English is partial: material names, some errors, gallery and part viewer remain in Russian. Английский перевод
-        пока неполный.
-      </span>
+      <LanguageControl />
       {draftRestored && (
         <button
           className="ghost !h-6 !text-[10px] !text-acc"
@@ -86,7 +77,7 @@ function Header() {
         {t("Случайный материал")}
       </button>
       <div className="h-4 w-px bg-line2" />
-      <a href="/gallery.html" className="text-dim hover:text-fg" title={t("Витрина материалов")}>
+      <a href="./gallery.html" className="text-dim hover:text-fg" title={t("Витрина материалов")}>
         {t("Галерея")}
       </a>
       <a href="./part-viewer.html" className="text-dim hover:text-fg" title={t("Просмотр детали с картами")}>
@@ -154,11 +145,7 @@ function GraphDock() {
 
 export default function App() {
   const notice = useStore((s) => s.notice);
-  const language = useLanguage((s) => s.language);
-  useEffect(() => {
-    document.documentElement.lang = language;
-    document.title = language === "en" ? "PROCMAT — procedural PBR materials" : "PROCMAT — процедурные PBR-материалы";
-  }, [language]);
+  useDocumentLanguage("PROCMAT — процедурные PBR-материалы", "PROCMAT — procedural PBR materials");
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;

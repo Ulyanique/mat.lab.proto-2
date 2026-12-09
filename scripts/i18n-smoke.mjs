@@ -1,5 +1,5 @@
 // Browser check uses an isolated context so language preference does not leak into other smoke tests.
-export async function checkLanguage(page, url) {
+export async function checkLanguage(page, url, assets = null) {
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForFunction(() => window.__store && window.__studio, { timeout: 60000 });
   await page.evaluate(() => {
@@ -87,6 +87,105 @@ export async function checkLanguage(page, url) {
     () =>
       document.documentElement.lang === "ru" && document.querySelector("[data-add-node]")?.textContent.includes("Узел"),
   );
+  await page.select("[data-language]", "en");
+  await page.goto(new URL("gallery.html?only=%D0%9E%D0%B3%D0%BE%D0%BD%D1%8C&limit=2&freeze=1&t=2", url).toString(), {
+    waitUntil: "domcontentloaded",
+    timeout: 60000,
+  });
+  await page.waitForFunction(
+    () => document.documentElement.lang === "en" && document.title === "LABS — Material gallery",
+  );
+  await page.waitForSelector("[data-gallery-item]");
+  const galleryOk = await page.evaluate(() => {
+    const text = document.body.textContent ?? "";
+    const badges = [...document.querySelectorAll("[data-gallery-item] .text-amber-300")].map((b) => b.textContent);
+    return (
+      text.includes("LABS · GALLERY") &&
+      text.includes("Fire and emission ·") &&
+      badges.some((b) => b?.includes("ACES · dark background · bloom"))
+    );
+  });
+  if (!galleryOk) throw new Error("gallery UI or view-hint badges not localized");
+  await page.evaluate(() => {
+    const wood = [...document.querySelectorAll("button")].find((b) => b.textContent?.startsWith("Wood ·"));
+    wood?.click();
+  });
+  await page.waitForFunction(() => document.querySelectorAll("[data-gallery-item]").length === 0);
+  await page.evaluate(() => {
+    const all = [...document.querySelectorAll("button")].find((b) => b.textContent?.startsWith("All ·"));
+    all?.click();
+  });
+  await page.waitForFunction(() => document.querySelectorAll("[data-gallery-item]").length === 2);
+  await page.focus("[data-gallery-item]");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[role="dialog"][aria-modal="true"]') &&
+      document.activeElement?.textContent.trim() === "Close",
+    { timeout: 60000 },
+  );
+  if (!(await page.$('[role="dialog"] input[aria-label="Tiling"]')))
+    throw new Error("gallery dialog controls not localized");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  if (!(await page.evaluate(() => !!document.querySelector('[role="dialog"]')?.contains(document.activeElement))))
+    throw new Error("gallery dialog Tab escaped modal");
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(
+    () => !document.querySelector('[role="dialog"]') && document.activeElement?.matches("[data-gallery-item]"),
+  );
+  await page.goto(new URL("part-viewer.html", url).toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.waitForFunction(
+    () => document.documentElement.lang === "en" && document.title === "LABS — Part and material",
+  );
+  await page.waitForFunction(
+    () =>
+      document.querySelector("[data-part-name]")?.textContent.includes("No part loaded") &&
+      document.querySelector("[data-maps-name]")?.textContent.includes("No material loaded"),
+  );
+  if (assets?.invalidStl) {
+    await (await page.$("[data-part-input]")).uploadFile(assets.invalidStl);
+    await page.waitForFunction(() =>
+      /Invalid binary STL|Part must be a binary STL/.test(document.querySelector('[role="alert"]')?.textContent ?? ""),
+    );
+    await page.select("[data-language]", "ru");
+    await page.waitForFunction(() =>
+      /Некорректный бинарный STL|Деталь должна быть бинарным STL/.test(
+        document.querySelector('[role="alert"]')?.textContent ?? "",
+      ),
+    );
+    await page.select("[data-language]", "en");
+    await page.waitForFunction(() =>
+      /Invalid binary STL|Part must be a binary STL/.test(document.querySelector('[role="alert"]')?.textContent ?? ""),
+    );
+  }
+  if (assets) {
+    await (await page.$("[data-part-input]")).uploadFile(assets.stl);
+    await page.waitForFunction(
+      () =>
+        !document.querySelector('[role="alert"]') &&
+        document.querySelector("[data-part-name]")?.textContent.includes("parts4-iso7089-m8.stl") &&
+        document.querySelector("[data-part-name]")?.textContent.includes("16.0 × 16.0 × 1.6 mm"),
+    );
+    await (await page.$("[data-maps-input]")).uploadFile(assets.zip);
+    await page.waitForFunction(() => document.querySelector("[data-maps-name]")?.textContent.includes("25 mm/tile"), {
+      timeout: 60000,
+    });
+    await page.select("[data-language]", "ru");
+    await page.waitForFunction(
+      () =>
+        document.documentElement.lang === "ru" &&
+        document.querySelector("[data-part-name]")?.textContent.includes("16.0 × 16.0 × 1.6 мм") &&
+        document.querySelector("[data-maps-name]")?.textContent.includes("25 мм/тайл"),
+    );
+    await page.select("[data-language]", "en");
+    await page.waitForFunction(
+      () =>
+        document.documentElement.lang === "en" &&
+        document.querySelector("[data-maps-name]")?.textContent.includes("25 mm/tile"),
+    );
+  }
   return {
     en: true,
     ru: true,
@@ -95,5 +194,11 @@ export async function checkLanguage(page, url) {
     englishKeyboard: true,
     exportWarnings: true,
     userGraphUnchanged: true,
+    gallery: true,
+    galleryFilter: true,
+    dialogKeyboard: true,
+    partViewer: true,
+    viewerInvalidStl: !!assets?.invalidStl,
+    loadedAssetsLanguageSwitch: !!assets,
   };
 }

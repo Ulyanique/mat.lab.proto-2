@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLanguage, useT } from "@/i18n";
+import { translateDiagnostic } from "@/i18n/diagnostic";
 import { EXPORT_MAPS, type ExportMapId } from "@/lib/procmat/baker";
 import { parseLink } from "@/lib/procmat/compiler";
 import { LIBRARY } from "@/lib/procmat/library";
@@ -203,7 +204,9 @@ function ExportTab() {
       const bytes = await createMapPackage(g, scaleMm, tiling, blobs);
       download(new Blob([new Uint8Array(bytes)], { type: "application/zip" }), `${slug}_${res}.zip`);
     } catch (e) {
-      setUi({ notice: t("Экспорт не удался: ") + (e instanceof Error ? e.message : String(e)) });
+      setUi({
+        notice: t("Экспорт не удался: ") + translateDiagnostic(language, e instanceof Error ? e.message : String(e)),
+      });
     } finally {
       setBusy(null);
       studio.rebuild();
@@ -222,7 +225,10 @@ function ExportTab() {
       download(new Blob([bytes], { type: "model/gltf-binary" }), `${slug}.glb`);
       setUi({ notice: t("GLB экспортирован: потери и ограничения описаны во вкладке экспорта") });
     } catch (e) {
-      setUi({ notice: t("Экспорт GLB не удался: ") + (e instanceof Error ? e.message : String(e)) });
+      setUi({
+        notice:
+          t("Экспорт GLB не удался: ") + translateDiagnostic(language, e instanceof Error ? e.message : String(e)),
+      });
     } finally {
       setBusy(null);
       studio.rebuild();
@@ -333,7 +339,11 @@ function ExportTab() {
                   setScaleMm(result.material.scaleMm);
                 }
               } catch (error) {
-                setUi({ notice: t("Ошибка импорта ZIP: ") + (error instanceof Error ? error.message : String(error)) });
+                setUi({
+                  notice:
+                    t("Ошибка импорта ZIP: ") +
+                    translateDiagnostic(language, error instanceof Error ? error.message : String(error)),
+                });
               }
             }}
           />

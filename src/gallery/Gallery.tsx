@@ -7,6 +7,8 @@
  * очередь ограничивается (?limit=N), фильтр — (?only=<категория>).
  */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { translate, useLanguage, useT, type Language } from "@/i18n";
+import { LanguageControl, useDocumentLanguage } from "@/i18n/LanguageControl";
 import { graphUsesTime } from "@/lib/procmat/compiler";
 import { mergeViewHint } from "@/lib/procmat/view-hint";
 import { CATEGORIES, ENTRIES, filterEntries, origin, parseParams, type GalleryEntry } from "./data";
@@ -26,17 +28,21 @@ function specOf(e: GalleryEntry): RenderSpec {
   return mergeViewHint({ ...BASE_SPEC }, e.graph);
 }
 
-function hintLabel(spec: RenderSpec): string {
+function hintLabel(spec: RenderSpec, language: Language): string {
   const parts: string[] = [];
   if (spec.tone && spec.tone !== "neutral") parts.push(spec.tone.toUpperCase());
-  if (spec.background === "dark") parts.push("тёмный фон");
-  else if (spec.background === "light") parts.push("светлый фон");
-  if (spec.bloom) parts.push("свечение");
-  if (spec.exposure !== undefined && Math.abs(spec.exposure - 1) > 1e-6) parts.push(`экспо ${spec.exposure}`);
+  if (spec.background === "dark") parts.push(translate(language, "тёмный фон"));
+  else if (spec.background === "light") parts.push(translate(language, "светлый фон"));
+  if (spec.bloom) parts.push(translate(language, "свечение"));
+  if (spec.exposure !== undefined && Math.abs(spec.exposure - 1) > 1e-6)
+    parts.push(`${translate(language, "экспо")} ${spec.exposure}`);
   return parts.join(" · ");
 }
 
 export default function Gallery() {
+  const t = useT();
+  const language = useLanguage((s) => s.language);
+  useDocumentLanguage("LABS — Галерея материалов", "LABS — Material gallery");
   const params = useMemo(() => parseParams(window.location.search), []);
   const [cat, setCat] = useState("Все");
   const shown = useMemo(() => {
@@ -151,6 +157,9 @@ export default function Gallery() {
 
   // живой просмотр выбранного материала
   const viewerRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLButtonElement | null>(null);
   const viewBakerRef = useRef<GalleryBaker | null>(null);
   const [shape, setShape] = useState<ShapeKind>("sphere");
   const [tiling, setTiling] = useState(1);
@@ -201,6 +210,50 @@ export default function Gallery() {
     return () => cancelAnimationFrame(raf);
   }, [selected, shape, tiling, playing, params.t]);
 
+  // Modal keyboard focus is scoped to the open viewer and returned to its card on close.
+  useEffect(() => {
+    if (!selected) return;
+    const frame = requestAnimationFrame(() => closeRef.current?.focus());
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setSelId(null);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const controls = [
+        ...(dialogRef.current?.querySelectorAll<HTMLElement>(
+          "button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href]",
+        ) ?? []),
+      ];
+      if (!controls.length) return;
+      const first = controls[0],
+        last = controls[controls.length - 1];
+      if (
+        event.shiftKey &&
+        (document.activeElement === first || !dialogRef.current?.contains(document.activeElement))
+      ) {
+        event.preventDefault();
+        last.focus();
+      } else if (
+        !event.shiftKey &&
+        (document.activeElement === last || !dialogRef.current?.contains(document.activeElement))
+      ) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("keydown", onKey);
+      const opener = openerRef.current;
+      requestAnimationFrame(() => {
+        if (opener?.isConnected) opener.focus();
+      });
+    };
+  }, [selected]);
+
   useEffect(
     () => () => {
       viewBakerRef.current?.dispose();
@@ -211,14 +264,16 @@ export default function Gallery() {
 
   return (
     <div className="flex h-screen flex-col bg-bg0 text-fg" data-gallery-state={state}>
-      <header className="flex h-10 shrink-0 items-center gap-3 border-b border-line bg-bg1 px-3">
-        <div className="mono text-[11px] font-semibold tracking-[0.28em]">LABS · ГАЛЕРЕЯ</div>
+      <header className="flex h-10 shrink-0 items-center gap-3 overflow-x-auto border-b border-line bg-bg1 px-3">
+        <div className="mono text-[11px] font-semibold tracking-[0.28em]">{t("LABS · ГАЛЕРЕЯ")}</div>
         <div className="text-[11px] text-dim">
-          витрина mat.lab.proto-2: материалы procmat/1 и покрытия parts.lab на одной сцене · подсказки показа
-          применяются автоматически
+          {t(
+            "витрина mat.lab.proto-2: материалы procmat/1 и покрытия parts.lab на одной сцене · подсказки показа применяются автоматически",
+          )}
         </div>
-        <a className="ml-auto text-[11px] text-acc underline-offset-2 hover:underline" href="/">
-          Студия →
+        <LanguageControl />
+        <a className="ml-auto text-[11px] text-acc underline-offset-2 hover:underline" href="./index.html">
+          {t("Студия →")}
         </a>
       </header>
 
@@ -228,13 +283,14 @@ export default function Gallery() {
           return (
             <button
               key={c}
+              aria-pressed={cat === c}
               onClick={() => setCat(c)}
               className={
                 "rounded border px-2 py-0.5 text-[11px] " +
                 (cat === c ? "border-acc bg-acc/15 text-acc" : "border-line text-dim hover:text-fg")
               }
             >
-              {c} · {n}
+              {t(c)} · {n}
             </button>
           );
         })}
@@ -245,7 +301,7 @@ export default function Gallery() {
 
       {error && (
         <div role="alert" className="mx-4 mb-3 rounded border border-[#5a2a2a] bg-[#301414] px-3 py-2 text-[12px]">
-          Ошибка рендера: {error}
+          {t("Ошибка рендера:")} {error}
         </div>
       )}
 
@@ -253,14 +309,17 @@ export default function Gallery() {
         <div className="grid grid-cols-[repeat(auto-fill,176px)] justify-between gap-x-2.5 gap-y-3">
           {shown.map((e) => {
             const spec = specOf(e);
-            const hl = hintLabel(spec);
+            const hl = hintLabel(spec, language);
             // высота карточки — inline: глобальный безслойный `button { height: 24px }` (index.css)
             // перебивает Tailwind-утилиты из @layer utilities
             return (
               <button
                 key={e.id}
                 data-gallery-item={e.id}
-                onClick={() => setSelId(e.id)}
+                onClick={(event) => {
+                  openerRef.current = event.currentTarget;
+                  setSelId(e.id);
+                }}
                 style={{ height: 210 }}
                 className="group flex shrink-0 flex-col overflow-hidden rounded-md border border-line bg-bg1 text-left hover:border-dim"
               >
@@ -297,38 +356,50 @@ export default function Gallery() {
           onClick={() => setSelId(null)}
         >
           <div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="gallery-viewer-title"
             className="flex max-h-full w-[min(920px,100%)] flex-col gap-2.5 overflow-auto rounded-lg border border-line bg-bg1 p-3"
             onClick={(ev) => ev.stopPropagation()}
             data-gallery-viewer=""
           >
             <div className="flex items-center gap-2">
-              <div className="text-[13px] font-medium">{selected.name}</div>
+              <div id="gallery-viewer-title" className="text-[13px] font-medium">
+                {selected.name}
+              </div>
               <div className="mono text-[11px] text-mute">
-                {selected.category} · {selected.id}
+                {t(selected.category)} · {selected.id}
               </div>
               <div className="ml-auto flex items-center gap-1.5">
                 {SHAPES.map((s) => (
                   <button
                     key={s.id}
                     onClick={() => setShape(s.id)}
+                    aria-pressed={shape === s.id}
                     className={
                       "rounded border px-2 py-0.5 text-[11px] " +
                       (shape === s.id ? "border-acc bg-acc/15 text-acc" : "border-line text-dim hover:text-fg")
                     }
                   >
-                    {s.label}
+                    {t(s.label)}
                   </button>
                 ))}
-                <button onClick={() => setSelId(null)} className="rounded border border-line px-2 py-0.5 text-[11px]">
-                  Закрыть
+                <button
+                  ref={closeRef}
+                  onClick={() => setSelId(null)}
+                  className="rounded border border-line px-2 py-0.5 text-[11px]"
+                >
+                  {t("Закрыть")}
                 </button>
               </div>
             </div>
             <div ref={viewerRef} data-gallery-viewer-canvas="" />
             <div className="flex flex-wrap items-center gap-3 text-[11px] text-dim">
-              <span>ТАЙЛИНГ</span>
+              <span>{t("Тайлинг")}</span>
               <input
                 type="range"
+                aria-label={t("Тайлинг")}
                 min={1}
                 max={6}
                 step={1}
@@ -342,16 +413,17 @@ export default function Gallery() {
                   onClick={() => setPlaying((p) => !p)}
                   className="rounded border border-line px-2 py-0.5 text-[11px] text-dim hover:text-fg"
                 >
-                  {playing ? "Пауза" : "Анимация"}
+                  {t(playing ? "Пауза" : "Анимация")}
                 </button>
               )}
               <span className="mono text-mute">
                 {graphUsesTime(selected.graph)
-                  ? `t=${timeRef.current.toFixed(2)}${playing ? "" : " (пауза)"}`
-                  : "статичный"}
+                  ? `t=${timeRef.current.toFixed(2)}${playing ? "" : ` (${t("Пауза").toLowerCase()})`}`
+                  : t("статичный")}
               </span>
               <span className="ml-auto">
-                Показ: <span className="text-fg">{hintLabel(specOf(selected)) || "студия · среда"}</span>
+                {t("Показ:")}{" "}
+                <span className="text-fg">{hintLabel(specOf(selected), language) || t("студия · среда")}</span>
               </span>
             </div>
           </div>

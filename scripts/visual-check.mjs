@@ -627,13 +627,20 @@ async function main() {
     try {
       const context = await browser.createBrowserContext();
       try {
+        if (!viewerZipPath) throw new Error("нет экспортированного ZIP для языкового теста");
         const languagePage = await context.newPage();
         languagePage.on("pageerror", (e) => errors.push(`i18n pageerror: ${e.message}`));
         languagePage.on("console", (m) => {
           if (m.type() === "error") errors.push(`i18n console.error: ${m.text()}`);
         });
         console.log(
-          `[visual] language: ${JSON.stringify(await checkLanguage(languagePage, new URL("/?freeze=1&t=2", url).toString()))}`,
+          `[visual] language: ${JSON.stringify(
+            await checkLanguage(languagePage, new URL("/?freeze=1&t=2", url).toString(), {
+              stl: path.join(ROOT, "src/part-viewer/fixtures/parts4-iso7089-m8.stl"),
+              zip: viewerZipPath,
+              invalidStl: path.join(ROOT, "package.json"),
+            }),
+          )}`,
         );
       } finally {
         await context.close();
