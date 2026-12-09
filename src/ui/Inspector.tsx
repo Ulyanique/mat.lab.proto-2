@@ -34,7 +34,12 @@ function NodeParams({ nodeId }: { nodeId: string }) {
               return (
                 <Row key={s.name} label={s.label}>
                   <span className="mono truncate text-[10.5px] text-mute">← {parseLink(link).join(".")}</span>
-                  <button className="ghost" style={{ height: 20 }} onClick={() => disconnect(node.id, s.name)}>
+                  <button
+                    className="ghost"
+                    style={{ height: 20 }}
+                    aria-label={`Отсоединить ${s.label}`}
+                    onClick={() => disconnect(node.id, s.name)}
+                  >
                     отсоед.
                   </button>
                 </Row>

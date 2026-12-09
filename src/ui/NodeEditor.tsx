@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { parseLink } from "@/lib/procmat/compiler";
-import { HEAD_H, NODE_W, PAD, ROW_H, nodeHeight } from "@/lib/procmat/graph";
+import { HEAD_H, NODE_W, PAD, ROW_H, nodeHeight, wouldCycle } from "@/lib/procmat/graph";
 import { defaultValue, NODE_DEFS, NODE_LIST, CATEGORIES } from "@/lib/procmat/nodes";
-import type { SocketType } from "@/lib/procmat/types";
+import type { MaterialGraph, SocketType } from "@/lib/procmat/types";
 import { useStore } from "@/studio/store";
 
 const CAT_COLOR: Record<string, string> = {
@@ -45,6 +45,77 @@ export function NodeEditor() {
   const [temp, setTemp] = useState<Temp | null>(null);
   const [menu, setMenu] = useState<{ sx: number; sy: number; gx: number; gy: number } | null>(null);
   const [filter, setFilter] = useState("");
+  const [pending, setPending] = useState<{
+    kind: "in" | "out";
+    node: string;
+    sock: string;
+    graph: MaterialGraph;
+  } | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const addButtonRef = useRef<HTMLButtonElement>(null);
+
+  const focusNode = (id: string) =>
+    requestAnimationFrame(() => {
+      const button = [...(wrapRef.current?.querySelectorAll<HTMLButtonElement>("[data-node-head]") ?? [])].find(
+        (el) => el.dataset.nodeHead === id,
+      );
+      button?.focus();
+    });
+  const closeMenu = () => {
+    setMenu(null);
+    requestAnimationFrame(() => addButtonRef.current?.focus());
+  };
+  const addFromMenu = (type: string) => {
+    if (!menu) return;
+    const id = useStore.getState().addNode(type, [menu.gx, menu.gy]);
+    setMenu(null);
+    setAnnouncement(`Добавлен узел ${NODE_DEFS[type].label}, ${id}`);
+    focusNode(id);
+  };
+  const revealFocused = (el: HTMLElement) => {
+    const bounds = wrapRef.current?.getBoundingClientRect();
+    if (!bounds) return;
+    const r = el.getBoundingClientRect();
+    const dx =
+      r.left < bounds.left + 12
+        ? bounds.left + 12 - r.left
+        : r.right > bounds.right - 12
+          ? bounds.right - 12 - r.right
+          : 0;
+    const dy =
+      r.top < bounds.top + 12
+        ? bounds.top + 12 - r.top
+        : r.bottom > bounds.bottom - 12
+          ? bounds.bottom - 12 - r.bottom
+          : 0;
+    if (dx || dy) setV((cur) => ({ ...cur, x: cur.x + dx, y: cur.y + dy }));
+  };
+  const activatePort = (kind: "in" | "out", node: string, sock: string) => {
+    const graph = useStore.getState().graph;
+    if (pending && pending.graph !== graph) {
+      setPending(null);
+      setAnnouncement("Граф изменился. Создание связи отменено; выберите порт заново.");
+      return;
+    }
+    const p = { kind, node, sock, graph };
+    if (!pending || pending.kind === kind) {
+      setPending(p);
+      setAnnouncement(
+        `Выбран ${kind === "out" ? "выход" : "вход"} ${node}.${sock}. Выберите ${kind === "out" ? "вход" : "выход"}, затем Enter. Escape отменяет.`,
+      );
+      return;
+    }
+    const from = kind === "out" ? p : pending;
+    const to = kind === "in" ? p : pending;
+    const state = useStore.getState();
+    if (wouldCycle(state.graph, from.node, to.node)) {
+      setAnnouncement("Связь невозможна: возникнет цикл. Выберите другой порт или нажмите Escape.");
+      return;
+    }
+    state.connect(from.node, from.sock, to.node, to.sock);
+    setPending(null);
+    setAnnouncement(`Соединены ${from.node}.${from.sock} → ${to.node}.${to.sock}`);
+  };
 
   const toGraph = (cx: number, cy: number): [number, number] => {
     const r = wrapRef.current!.getBoundingClientRect();
@@ -81,6 +152,20 @@ export function NodeEditor() {
     const t = setTimeout(fit, 60);
     return () => clearTimeout(t);
   }, [graph.id, open, fit]);
+
+  const zoom = (factor: number) => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const { width, height } = el.getBoundingClientRect();
+    setV((cur) => {
+      const k = clamp(cur.k * factor, 0.2, 2);
+      return {
+        k,
+        x: width / 2 - ((width / 2 - cur.x) / cur.k) * k,
+        y: height / 2 - ((height / 2 - cur.y) / cur.k) * k,
+      };
+    });
+  };
 
   // зум колесом (нужен non-passive listener)
   useEffect(() => {
@@ -161,6 +246,7 @@ export function NodeEditor() {
           n2 = el.dataset.node!,
           s2 = el.dataset.sock!;
         if (from && k2 === "in") {
+          if (wouldCycle(S.graph, from.node, n2)) return;
           if (draggedFrom && !(draggedFrom.node === n2 && draggedFrom.sock === s2))
             S.disconnect(draggedFrom.node, draggedFrom.sock);
           S.connect(from.node, from.out, n2, s2);
@@ -178,6 +264,7 @@ export function NodeEditor() {
     const portEl = t.closest("[data-port]") as HTMLElement | null;
     const nodeEl = t.closest("[data-node]") as HTMLElement | null;
     if (portEl && e.button === 0) {
+      setPending(null);
       e.preventDefault();
       startLink(portEl, e);
       return;
@@ -264,6 +351,18 @@ export function NodeEditor() {
         backgroundPosition: `${v.x}px ${v.y}px`,
         touchAction: "none",
       }}
+      role="region"
+      aria-label="Редактор графа материала"
+      aria-describedby="graph-keyboard-help"
+      onFocus={(e) => revealFocused(e.target as HTMLElement)}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && pending) {
+          e.preventDefault();
+          e.stopPropagation();
+          setPending(null);
+          setAnnouncement("Создание связи отменено");
+        }
+      }}
       onPointerDown={onPointerDown}
       onDoubleClick={(e) => {
         if (!(e.target as HTMLElement).closest("[data-node],[data-menu]")) openMenu(e.clientX, e.clientY);
@@ -322,8 +421,53 @@ export function NodeEditor() {
               }}
             >
               <div className="ne-head" style={{ height: HEAD_H }}>
-                <span className="truncate">{def.label}</span>
-                {previewing && <span className="ml-auto text-acc">●</span>}
+                <button
+                  data-node-head={n.id}
+                  className="ne-head-button"
+                  aria-label={`Узел ${def.label}, ${n.id}`}
+                  aria-pressed={selected === n.id}
+                  onClick={() => useStore.getState().select(n.id)}
+                  onKeyDown={(e) => {
+                    const directions: Record<string, [number, number]> = {
+                      ArrowLeft: [-1, 0],
+                      ArrowRight: [1, 0],
+                      ArrowUp: [0, -1],
+                      ArrowDown: [0, 1],
+                    };
+                    const delta = directions[e.key];
+                    if (delta) {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      const step = e.shiftKey ? 50 : 10;
+                      const current = useStore.getState().graph.nodes.find((node) => node.id === n.id)?.pos ?? [0, 0];
+                      useStore.getState().select(n.id);
+                      useStore
+                        .getState()
+                        .moveNode(n.id, [current[0] + delta[0] * step, current[1] + delta[1] * step], true);
+                      setAnnouncement(`Узел ${n.id}: ${current[0] + delta[0] * step}, ${current[1] + delta[1] * step}`);
+                      const target = e.currentTarget;
+                      requestAnimationFrame(() => revealFocused(target));
+                    } else if (e.key === "Delete" || e.key === "Backspace") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      if (n.type === "output") {
+                        setAnnouncement("Выходной узел удалить нельзя");
+                        return;
+                      }
+                      useStore.getState().removeNode(n.id);
+                      setPending(null);
+                      setAnnouncement(`Узел ${n.id} удалён`);
+                      requestAnimationFrame(() => addButtonRef.current?.focus());
+                    }
+                  }}
+                >
+                  <span className="truncate">{def.label}</span>
+                </button>
+                {previewing && (
+                  <span className="ml-auto text-acc" aria-hidden="true">
+                    ●
+                  </span>
+                )}
               </div>
               <div style={{ padding: `${PAD}px 0` }}>
                 {Array.from({ length: rows }).map((_, i) => {
@@ -337,8 +481,29 @@ export function NodeEditor() {
                     <div key={i} className="relative flex items-center justify-between" style={{ height: ROW_H }}>
                       <div className="relative flex min-w-0 items-center gap-1.5 pl-3">
                         {inp && (
-                          <span
+                          <button
+                            type="button"
                             className="ne-port in"
+                            aria-label={`Вход ${inp.label}, узел ${def.label}, ${n.id}${linked ? ", подключён" : ", не подключён"}`}
+                            aria-pressed={pending?.kind === "in" && pending.node === n.id && pending.sock === inp.name}
+                            onClick={(e) => {
+                              if (e.detail === 0) activatePort("in", n.id, inp.name);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                activatePort("in", n.id, inp.name);
+                              } else if (e.key === "Delete" || e.key === "Backspace") {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                if (linked) {
+                                  useStore.getState().disconnect(n.id, inp.name);
+                                  setPending(null);
+                                  setAnnouncement(`Вход ${n.id}.${inp.name} отсоединён`);
+                                }
+                              }
+                            }}
                             data-port="in"
                             data-node={n.id}
                             data-sock={inp.name}
@@ -356,8 +521,21 @@ export function NodeEditor() {
                       </div>
                       <div className="relative pr-3">
                         {out && (
-                          <span
+                          <button
+                            type="button"
                             className="ne-port out"
+                            aria-label={`Выход ${out.label}, узел ${def.label}, ${n.id}`}
+                            aria-pressed={pending?.kind === "out" && pending.node === n.id && pending.sock === out.name}
+                            onClick={(e) => {
+                              if (e.detail === 0) activatePort("out", n.id, out.name);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                activatePort("out", n.id, out.name);
+                              }
+                            }}
                             data-port="out"
                             data-node={n.id}
                             data-sock={out.name}
@@ -377,6 +555,8 @@ export function NodeEditor() {
 
       <div className="absolute right-2 top-2 flex gap-1" onPointerDown={(e) => e.stopPropagation()}>
         <button
+          ref={addButtonRef}
+          data-add-node
           className="!bg-bg1"
           onClick={() => {
             const r = wrapRef.current!.getBoundingClientRect();
@@ -394,12 +574,25 @@ export function NodeEditor() {
         >
           Раскладка
         </button>
+        <button className="!bg-bg1" onClick={() => zoom(1.25)} aria-label="Увеличить граф">
+          +
+        </button>
+        <button className="!bg-bg1" onClick={() => zoom(0.8)} aria-label="Уменьшить граф">
+          −
+        </button>
         <button className="!bg-bg1" onClick={fit}>
           Вписать
         </button>
       </div>
-      <div className="mono pointer-events-none absolute bottom-1.5 left-2.5 text-[9.5px] text-mute">
-        двойной клик — добавить узел · Del — удалить · колесо — масштаб · тянуть от порта — связь
+      <div
+        id="graph-keyboard-help"
+        className="mono pointer-events-none absolute bottom-1.5 left-2.5 text-[9.5px] text-mute"
+      >
+        Tab — узлы и порты · Enter — выбрать / связать · Escape — отмена · Del — удалить / отсоединить · стрелки —
+        переместить (Shift: 50)
+      </div>
+      <div role="status" aria-live="polite" className="sr-only">
+        {announcement}
       </div>
 
       {menu && (
@@ -416,10 +609,14 @@ export function NodeEditor() {
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Escape") setMenu(null);
+              if (e.key === "Escape") {
+                e.preventDefault();
+                e.stopPropagation();
+                closeMenu();
+              }
               if (e.key === "Enter" && items[0]) {
-                useStore.getState().addNode(items[0].type, [menu.gx, menu.gy]);
-                setMenu(null);
+                e.preventDefault();
+                addFromMenu(items[0].type);
               }
             }}
           />
@@ -433,17 +630,21 @@ export function NodeEditor() {
                     {c}
                   </div>
                   {its.map((d) => (
-                    <div
+                    <button
                       key={d.type}
-                      className="cursor-pointer px-2.5 py-1 hover:bg-bg3"
+                      className="!block !h-auto !w-full !border-0 !px-2.5 !py-1 text-left hover:bg-bg3"
                       title={d.desc}
-                      onClick={() => {
-                        useStore.getState().addNode(d.type, [menu.gx, menu.gy]);
-                        setMenu(null);
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          closeMenu();
+                        }
                       }}
+                      onClick={() => addFromMenu(d.type)}
                     >
                       {d.label}
-                    </div>
+                    </button>
                   ))}
                 </div>
               );

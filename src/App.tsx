@@ -121,14 +121,10 @@ export default function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (
-        /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) &&
-        (t as HTMLInputElement).type !== "range" &&
-        (t as HTMLInputElement).type !== "checkbox"
-      )
-        return;
+      if (e.defaultPrevented || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) return;
       const S = useStore.getState();
       const mod = e.ctrlKey || e.metaKey;
+      if (!mod && /^(BUTTON|A)$/.test(t.tagName)) return;
       if (mod && e.key.toLowerCase() === "z") {
         e.preventDefault();
         if (e.shiftKey) S.redo();

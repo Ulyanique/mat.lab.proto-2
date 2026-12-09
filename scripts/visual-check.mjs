@@ -16,6 +16,7 @@ import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, statSync, readFileSync } from "node:fs";
 import JSZip from "jszip";
 import { build } from "esbuild";
+import { checkKeyboardGraph, checkPointerGraph } from "./keyboard-smoke.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import chromium, { inflate } from "@sparticuz/chromium";
@@ -605,11 +606,30 @@ async function main() {
       failGallery.push(`галерея: ${e.message}`);
     }
 
+    const failKeyboard = [];
+    try {
+      const keyboardPage = await browser.newPage();
+      try {
+        keyboardPage.on("pageerror", (e) => errors.push(`keyboard pageerror: ${e.message}`));
+        keyboardPage.on("console", (m) => {
+          if (m.type() === "error") errors.push(`keyboard console.error: ${m.text()}`);
+        });
+        const result = await checkKeyboardGraph(keyboardPage, new URL("/?freeze=1&t=2", url).toString());
+        console.log(`[visual] graph keyboard: ${JSON.stringify(result)}`);
+        console.log(`[visual] graph pointer: ${JSON.stringify(await checkPointerGraph(keyboardPage))}`);
+      } finally {
+        await keyboardPage.close();
+      }
+    } catch (e) {
+      failKeyboard.push(e.message);
+    }
+
     const fail = [];
     if (!probe.hasCanvas) fail.push("нет <canvas> на странице");
     if (!probe.webgl2) fail.push("WebGL2 контекст не создался (SwiftShader)");
     if (!probe.studio) fail.push("window.__studio не найден — Studio не смонтировалась");
     if (shotSize < 20_000) fail.push(`скриншот подозрительно мал: ${shotSize} байт (вероятно пустой экран)`);
+    if (failKeyboard.length) fail.push(`клавиатура графа: ${failKeyboard.join("; ")}`);
     if (failMicro.length) fail.push(`микрорельеф: ${failMicro.join("; ")}`);
     if (failGlb.length) fail.push(`GLB: ${failGlb.join("; ")}`);
     if (failPartViewer.length) fail.push(`просмотрщик детали: ${failPartViewer.join("; ")}`);

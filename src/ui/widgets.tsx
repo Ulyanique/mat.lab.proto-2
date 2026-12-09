@@ -1,5 +1,7 @@
-import { useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import type { ParamDef, ParamValue, RampStop, SocketDef } from "@/lib/procmat/types";
+
+const LabelContext = createContext("");
 
 export function Section({ title, right, children }: { title: string; right?: ReactNode; children: ReactNode }) {
   return (
@@ -19,17 +21,21 @@ export function Row({ label, children, title }: { label: string; children: React
       <span className="w-[112px] shrink-0 truncate text-dim" title={title ?? label}>
         {label}
       </span>
-      <div className="flex min-w-0 flex-1 items-center justify-end gap-2">{children}</div>
+      <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
+        <LabelContext.Provider value={label}>{children}</LabelContext.Provider>
+      </div>
     </div>
   );
 }
 
 function NumInput({ value, step, onCommit }: { value: number; step: number; onCommit: (v: number) => void }) {
+  const label = useContext(LabelContext);
   const [txt, setTxt] = useState<string | null>(null);
   const shown = String(Number(value.toFixed(4)));
   return (
     <input
       type="number"
+      aria-label={label ? `${label}, число` : "Число"}
       step={step}
       value={txt ?? shown}
       onFocus={() => setTxt(shown)}
@@ -58,10 +64,12 @@ export function Num({
   onChange: (v: number) => void;
   int?: boolean;
 }) {
+  const label = useContext(LabelContext);
   return (
     <>
       <input
         type="range"
+        aria-label={label ? `${label}, ползунок` : "Ползунок"}
         className="slim"
         min={min}
         max={max}
@@ -75,11 +83,13 @@ export function Num({
 }
 
 export function ColorInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const label = useContext(LabelContext);
   return (
     <>
       <span className="mono text-[10.5px] text-mute">{value}</span>
       <input
         type="color"
+        aria-label={label || "Цвет"}
         value={/^#[0-9a-fA-F]{6}$/.test(value) ? value : "#808080"}
         onChange={(e) => onChange(e.target.value)}
       />
@@ -122,6 +132,7 @@ function RampEditor({
         <div key={i} className="flex items-center gap-2">
           <input
             type="range"
+            aria-label={`${label}, позиция стопа ${i + 1}`}
             className="slim"
             min={0}
             max={1}
@@ -129,12 +140,20 @@ function RampEditor({
             value={s.p}
             onChange={(e) => set(i, { p: +e.target.value })}
           />
-          <NumInput value={s.p} step={0.01} onCommit={(v) => set(i, { p: Math.min(1, Math.max(0, v)) })} />
-          <input type="color" value={s.c} onChange={(e) => set(i, { c: e.target.value })} />
+          <LabelContext.Provider value={`${label}, позиция стопа ${i + 1}`}>
+            <NumInput value={s.p} step={0.01} onCommit={(v) => set(i, { p: Math.min(1, Math.max(0, v)) })} />
+          </LabelContext.Provider>
+          <input
+            type="color"
+            aria-label={`${label}, цвет стопа ${i + 1}`}
+            value={s.c}
+            onChange={(e) => set(i, { c: e.target.value })}
+          />
           <button
             className="ghost"
             style={{ width: 22, padding: 0, height: 20 }}
             disabled={value.length <= 2}
+            aria-label={`${label}, удалить стоп ${i + 1}`}
             onClick={() => onChange(sorted.filter((_, k) => k !== i))}
           >
             ×
@@ -185,13 +204,18 @@ export function ParamWidget({
     case "bool":
       return (
         <Row label={def.label}>
-          <input type="checkbox" checked={!!value} onChange={(e) => onChange(e.target.checked)} />
+          <input
+            type="checkbox"
+            aria-label={def.label}
+            checked={!!value}
+            onChange={(e) => onChange(e.target.checked)}
+          />
         </Row>
       );
     case "enum":
       return (
         <Row label={def.label}>
-          <select value={String(value)} onChange={(e) => onChange(e.target.value)}>
+          <select aria-label={def.label} value={String(value)} onChange={(e) => onChange(e.target.value)}>
             {def.options!.map((o) => (
               <option key={o} value={o}>
                 {o}

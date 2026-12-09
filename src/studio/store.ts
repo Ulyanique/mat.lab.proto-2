@@ -45,7 +45,7 @@ interface State {
   disconnect: (dst: string, inp: string) => void;
   addNode: (type: string, pos: [number, number]) => string;
   removeNode: (id: string) => void;
-  moveNode: (id: string, pos: [number, number]) => void;
+  moveNode: (id: string, pos: [number, number], undoable?: boolean) => void;
   relayout: () => void;
   select: (id: string | null) => void;
   rename: (name: string) => void;
@@ -185,7 +185,8 @@ export const useStore = create<State>((set, get) => {
           selected: s.selected === id ? null : s.selected,
         };
       }),
-    moveNode: (id, pos) => set((s) => ({ graph: moveNode(s.graph, id, pos) })),
+    moveNode: (id, pos, undoable = false) =>
+      set((s) => ({ ...(undoable ? hist(s, `move.${id}`) : {}), graph: moveNode(s.graph, id, pos) })),
     relayout: () => set((s) => ({ ...hist(s), graph: autoLayout(s.graph) })),
     select: (id) => set((s) => ({ selected: id, rightTab: id && s.rightTab === "material" ? "node" : s.rightTab })),
     rename: (name) => set((s) => ({ ...hist(s, "rename"), graph: { ...s.graph, name } })),
