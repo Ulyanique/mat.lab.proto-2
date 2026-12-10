@@ -247,7 +247,8 @@
       "id": "out",
       "type": "output",
       "params": {
-        "heightScale": 0.012
+        "heightScale": 0.012,
+        "density": 2400
       },
       "in": {
         "baseColor": "n12",

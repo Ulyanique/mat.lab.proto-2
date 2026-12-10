@@ -249,7 +249,8 @@
       "params": {
         "heightScale": 0.012,
         "clearcoatRoughness": 0.05,
-        "clearcoat": 0.2
+        "clearcoat": 0.2,
+        "density": 2300
       },
       "in": {
         "baseColor": "n7",

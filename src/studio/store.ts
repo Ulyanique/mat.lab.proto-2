@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { LIBRARY } from "@/lib/procmat/library";
 import { validateGraph } from "@/lib/procmat/compiler";
+import { upgradeGraphDensity } from "@/lib/procmat/density";
 import {
   addNode,
   autoLayout,
@@ -276,7 +277,7 @@ export const useStore = create<State>((set, get) => {
         const data = JSON.parse(text);
         const list: MaterialGraph[] = Array.isArray(data?.materials) ? data.materials : [data];
         if (list.length > 200) throw new Error(`Слишком много материалов в файле: ${list.length} (лимит 200)`);
-        const ok = list.filter((g) => g?.schema === "procmat/1");
+        const ok = list.filter((g) => g?.schema === "procmat/1").map((g) => upgradeGraphDensity(g).graph);
         if (!ok.length) throw new Error("Не найден материал схемы procmat/1");
         for (const g of ok) {
           const errs = validateGraph(g);

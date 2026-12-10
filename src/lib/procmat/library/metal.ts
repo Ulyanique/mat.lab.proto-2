@@ -82,7 +82,7 @@ const steel = metal({
 });
 steel.variants = [
   { name: "Тёмная шлифованная сталь", set: { "metal.color": "#8c8e92" } },
-  { name: "Титан шлифованный", set: { "metal.color": "#c1b9b1" } },
+  { name: "Титан шлифованный", set: { "metal.color": "#c1b9b1", "out.density": 4500 } },
 ];
 const chrome = metal({ id: "metal.chrome", name: "Хром", color: "#e3e4e5", rough: 0.035, scratch: 0.25, smudge: 0.5 });
 const titanium = metal({ id: "metal.titanium", name: "Титан", color: "#c1b9b1", rough: 0.3, scratch: 0.6 });

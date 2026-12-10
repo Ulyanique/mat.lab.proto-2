@@ -313,7 +313,8 @@
       "params": {
         "heightScale": 0.002,
         "clearcoat": 0.2,
-        "clearcoatRoughness": 0.06
+        "clearcoatRoughness": 0.06,
+        "density": 2500
       },
       "in": {
         "baseColor": "n14",

@@ -185,7 +185,8 @@
       "type": "output",
       "params": {
         "heightScale": 0.035,
-        "metalness": 1
+        "metalness": 1,
+        "density": 2700
       },
       "in": {
         "baseColor": "n12",

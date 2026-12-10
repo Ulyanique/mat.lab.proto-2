@@ -126,7 +126,8 @@
         "heightScale": 0.006,
         "sheen": 1,
         "sheenColor": "#ff8a9a",
-        "sheenRoughness": 0.3
+        "sheenRoughness": 0.3,
+        "density": 450
       },
       "in": {
         "baseColor": "velvet",

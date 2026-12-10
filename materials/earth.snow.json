@@ -202,7 +202,8 @@
         "heightScale": 0.03,
         "sheen": 1,
         "sheenColor": "#c6dcff",
-        "sheenRoughness": 0.4
+        "sheenRoughness": 0.4,
+        "density": 300
       },
       "in": {
         "baseColor": "n8",

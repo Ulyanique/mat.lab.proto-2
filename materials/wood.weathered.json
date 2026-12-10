@@ -309,7 +309,8 @@
       "id": "out",
       "type": "output",
       "params": {
-        "heightScale": 0.02
+        "heightScale": 0.02,
+        "density": 560
       },
       "in": {
         "baseColor": "n14",

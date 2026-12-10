@@ -138,7 +138,8 @@
         "heightScale": 0.012,
         "clearcoat": 0,
         "transmission": 1,
-        "thickness": 1.2
+        "thickness": 1.2,
+        "density": 1420
       },
       "in": {
         "baseColor": "n5",

@@ -97,10 +97,10 @@ UI/UX-язык и контракты данных, поэтому любой и�
 - **И-7 (Б) ✅ 2026-12-04** Конвертер `matgen → procmat`: `src/lib/procmat/convert.ts` +
   CLI `npm run convert:matgen`; все 63 материала proto-1 конвертируются в валидные графы
   (тесты на фикстурах `exchange/matgen/`). Обратное направление (procmat → matgen) — по запросу.
-- **И-8 (Б)** `density` сквозной путь: procmat output → material.json (appearance/1) → расчёт массы в parts. _(Начато: параметр density в output-ноде.)_
+- **И-8 (Б) · experimenting 2026-12-04** `density` сквозной путь в СИ (`кг/м³`, DECISIONS D-4 / LABS-019): `src/lib/procmat/density.ts` задаёт справочную плотность 78 объёмным материалам библиотеки (`materials/*.json` + `index.json`; газовые пламена и плёнки оставлены `0`), нормализует старые записи `< 30` (`кг/дм³ → кг/м³`) в `convert:parts` (`exchange/out-parts/`) и при чтении графов/ZIP, передаёт `density` через `material.json` (`appearance/1`) в `part-viewer.html`, где по замкнутой сетке STL вычисляется объём и масса (`1.825 г` для шайбы ISO 7089 M8 при `7850 кг/м³`, совпадает с `parts.proto-4`). Прямой приём ZIP в `parts.lab` ещё впереди (И-10).
 - **И-9 (С) ✅ 2026-12-04** `parts → mat` пресеты: `src/lib/procmat/convert-parts.ts` +
   CLI `npm run convert:parts`; 20 покрытий parts-2 → валидные графы (зерно+пятнистость+высота,
-  density переносится). Пресеты импортируются в студию через «Импорт».
+  `density` нормализуется в `кг/м³` по D-4). Пресеты импортируются в студию через «Импорт».
 - **И-10 (С) · experimenting 2026-12-04** mat.proto-2: ZIP с `material.json` (appearance/1, scaleMm, density, ссылки на карты), `graph.json` и PNG; импорт графа с предупреждением о пересоздании PNG. Описание и ограничения — `src/lib/procmat/README.md`. Проверено внутри mat; приёмник parts и межпроектный round-trip ещё не реализованы (LABS-017).
 - **И-11 (С) · черновик** `packages/partsdef/`: пробная обёртка `labs.partsdef-draft/1` для пяти видов JSON и `extends` конкретного снимка parts-4; JSON Schema, проверка ссылок, зафиксированная фикстура и CLI. Выражения и геометрия не исполняются и не проверяются; формат не согласован с parts и не объявляется совместимым `partsdef/1`.
 - **И-12 (Д) · experimenting** `part-viewer.html`: бинарный STL parts (мм, Z вверх) + PNG из ZIP mat с box-UV и масштабом `scaleMm`. Один проверенный поток — шайба ISO 7089 M8 из parts.proto-4 → mat, visual smoke с настоящим ZIP. Это приблизительный просмотр с ограничениями, не обмен в обе стороны; см. `src/part-viewer/README.md`.
@@ -119,7 +119,7 @@ UI/UX-язык и контракты данных, поэтому любой и�
 ## 7. Состояние на 2026-12-04
 
 - Стандарт 0.1-draft: стек/слои/UI-токены/тесты/экспорт — зафиксированы, см. `lab-standards.md`.
-- mat.lab.proto-2: **146 тестов**, `npm run verify` зелёный, visual PASS (freeze + ACES + bloom), снапшот 83 материалов — LABS-022 (огонь: лава/пламени + искры/дым `lab.fx/1` + bloom; freeze `?freeze=1&t=2`). Подсказка показа `view` в графе (tone/background/bloom/exposure): студия применяет при выборе из библиотеки; интероп-читатели игнорируют.
+- mat.lab.proto-2: **152 теста**, `npm run verify` зелёный, visual PASS (freeze + ACES + bloom), снапшот 83 материалов — LABS-022 (огонь: лава/пламени + искры/дым `lab.fx/1` + bloom; freeze `?freeze=1&t=2`). Подсказка показа `view` в графе (tone/background/bloom/exposure): студия применяет при выборе из библиотеки; интероп-читатели игнорируют.
 - parts.lab.proto-1…4: анализ проведён (`parts-lab-exchange.md`), предложение стандарта в обменных документах.
 - Сделано из roadmap: **И-1, И-2, И-3, И-4, И-5, И-7, И-9** (И-8, И-10, И-11, И-12, И-13, И-14 и И-15 начаты), снапшот-мост `materials/`, шрифты-унификация.
 - LABS-пакет (Drive `arena.ai/LABS` + `docs/labs/`, версия 0.1.1, 2026-12-04): канон-документы

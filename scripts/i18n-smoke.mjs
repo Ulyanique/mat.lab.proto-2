@@ -169,21 +169,26 @@ export async function checkLanguage(page, url, assets = null) {
         document.querySelector("[data-part-name]")?.textContent.includes("16.0 × 16.0 × 1.6 mm"),
     );
     await (await page.$("[data-maps-input]")).uploadFile(assets.zip);
-    await page.waitForFunction(() => document.querySelector("[data-maps-name]")?.textContent.includes("25 mm/tile"), {
-      timeout: 60000,
-    });
+    await page.waitForFunction(
+      () =>
+        document.querySelector("[data-maps-name]")?.textContent.includes("25 mm/tile") &&
+        document.querySelector("[data-part-mass]")?.textContent.includes("1.825 g (0.232 cm³ × 7.85 g/cm³)"),
+      { timeout: 60000 },
+    );
     await page.select("[data-language]", "ru");
     await page.waitForFunction(
       () =>
         document.documentElement.lang === "ru" &&
         document.querySelector("[data-part-name]")?.textContent.includes("16.0 × 16.0 × 1.6 мм") &&
-        document.querySelector("[data-maps-name]")?.textContent.includes("25 мм/тайл"),
+        document.querySelector("[data-maps-name]")?.textContent.includes("25 мм/тайл") &&
+        document.querySelector("[data-part-mass]")?.textContent.includes("1.825 г (0.232 см³ × 7.85 г/см³)"),
     );
     await page.select("[data-language]", "en");
     await page.waitForFunction(
       () =>
         document.documentElement.lang === "en" &&
-        document.querySelector("[data-maps-name]")?.textContent.includes("25 mm/tile"),
+        document.querySelector("[data-maps-name]")?.textContent.includes("25 mm/tile") &&
+        document.querySelector("[data-part-mass]")?.textContent.includes("1.825 g"),
     );
   }
   return {

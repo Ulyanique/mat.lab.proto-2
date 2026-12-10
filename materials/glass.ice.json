@@ -379,7 +379,8 @@
         "attenuationColor": "#a9dcf7",
         "attenuationDistance": 1.4,
         "heightScale": 0.02,
-        "thickness": 1.2
+        "thickness": 1.2,
+        "density": 917
       },
       "in": {
         "baseColor": "n20",

@@ -66,9 +66,9 @@
 | --------------------------------------------- | ------------------------------------------------------- |
 | Экспорт библиотеки mat.lab → materials/*.json | ✅ сделано (`npm run export:library`)                   |
 | Стандарт токенов UI/шрифты                    | ✅ применено в mat.lab.proto-2 (эталон), parts-2 близок |
-| Конвертер matgen ↔ procmat                    | ⏳ backlog (см. docs/proto-1-exchange.md)               |
-| appearance/1 конвертер parts→mat пресеты      | ⏳ backlog                                              |
-| density в output-ноде procmat                 | ⏳ backlog                                              |
+| Конвертер matgen ↔ procmat                    | ✅ matgen → procmat (`src/lib/procmat/convert.ts`)      |
+| appearance/1 конвертер parts→mat пресеты      | ✅ 20 покрытий (`convert-parts.ts`, `density` в кг/м³)  |
+| density в output-ноде procmat + масса STL     | 🧪 эксперимент И-8: СИ кг/м³ (D-4), ZIP → part-viewer   |
 | GLB-экспорт mat.lab (референс parts-4)        | 🧪 эксперимент: сфера со встроенными картами            |
 | mm-space micro overlay в mat.lab              | 🧪 эксперимент: только рендер студии, без экспорта      |
 | Валидатор каталога + тесты для parts          | ⏳ предложить PR в parts                                |

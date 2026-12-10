@@ -264,7 +264,8 @@
         "heightScale": 0.004,
         "anisotropy": 0.55,
         "ior": 1.5,
-        "metalness": 1
+        "metalness": 1,
+        "density": 2700
       },
       "in": {
         "baseColor": "n20",

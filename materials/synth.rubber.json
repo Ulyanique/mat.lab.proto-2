@@ -144,7 +144,8 @@
       "type": "output",
       "params": {
         "heightScale": 0.006,
-        "ior": 1.5
+        "ior": 1.5,
+        "density": 1200
       },
       "in": {
         "baseColor": "n7",

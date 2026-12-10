@@ -115,7 +115,8 @@
         "heightScale": 0.0012,
         "ior": 1.52,
         "clearcoat": 0.4,
-        "clearcoatRoughness": 0.03
+        "clearcoatRoughness": 0.03,
+        "density": 2400
       },
       "in": {
         "baseColor": "n4",

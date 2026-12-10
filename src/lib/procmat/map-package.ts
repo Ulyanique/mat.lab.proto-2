@@ -1,6 +1,7 @@
 import JSZip from "jszip";
 import { EXPORT_MAPS } from "./baker";
 import { validateGraph } from "./compiler";
+import { normalizeDensityKgM3, upgradeGraphDensity } from "./density";
 import { analyzeOutput } from "./graph";
 import type { MaterialGraph } from "./types";
 
@@ -11,6 +12,7 @@ export type Appearance = Record<string, unknown> & {
   name: string;
   scaleMm: number;
   tiling: number;
+  density?: number;
   graph: string;
   maps: Record<string, string>;
 };
@@ -57,7 +59,8 @@ export function makeAppearance(
   if (typeof params.iridMin !== "number" || typeof params.iridMax !== "number" || params.iridMin > params.iridMax)
     throw new Error("Минимальная толщина плёнки больше максимальной");
   material.iridescenceThickness = [params.iridMin, params.iridMax];
-  if (typeof params.density === "number" && params.density > 0) material.density = params.density;
+  if (typeof params.density === "number" && params.density > 0)
+    material.density = normalizeDensityKgM3(params.density).densityKgM3;
   else delete material.density;
   const paths: Record<string, string> = {};
   for (const name of Object.keys(maps)) {
@@ -85,7 +88,8 @@ export async function createMapPackage(
   const errors = validateGraph(graph);
   if (errors.length) throw new Error(errors[0]);
   if (!Object.keys(maps).length) throw new Error("Выберите хотя бы одну карту");
-  const material = makeAppearance(graph, scaleMm, tiling, maps);
+  const { graph: normalized } = upgradeGraphDensity(graph);
+  const material = makeAppearance(normalized, scaleMm, tiling, maps);
   const mapBytes = Object.values(maps).reduce(
     (sum, data) => sum + (data instanceof Uint8Array ? data.byteLength : data.size),
     0,
@@ -93,7 +97,7 @@ export async function createMapPackage(
   if (mapBytes > 250_000_000) throw new Error("Карты слишком велики для импорта в студию");
   const zip = new JSZip();
   // Appearance metadata lives in material.json, not duplicated in graph.json.
-  const cleanGraph: GraphWithAppearance = { ...graph };
+  const cleanGraph: GraphWithAppearance = { ...normalized };
   delete cleanGraph.exchangeAppearance;
   zip.file("graph.json", JSON.stringify({ ...cleanGraph, tiling }, null, 2));
   zip.file("material.json", JSON.stringify(material, null, 2));
@@ -292,7 +296,16 @@ export async function readMapPackage(bytes: Uint8Array): Promise<{ graph: Materi
   if (errors.length) throw new Error(errors[0]);
   if (graph.id !== material.id || graph.name !== material.name || graph.tiling !== material.tiling)
     throw new Error("Граф и material.json не совпадают");
-  const graphDensity = analyzeOutput(graph).params.density;
-  if ((material.density ?? 0) !== graphDensity) throw new Error("Плотность в графе и material.json не совпадает");
-  return { graph: { ...graph, exchangeAppearance: material } as MaterialGraph, material: material as Appearance };
+  const { graph: normalizedGraph } = upgradeGraphDensity(graph);
+  const normalizedMaterial =
+    typeof material.density === "number"
+      ? { ...material, density: normalizeDensityKgM3(material.density).densityKgM3 }
+      : material;
+  const graphDensity = analyzeOutput(normalizedGraph).params.density;
+  if ((normalizedMaterial.density ?? 0) !== graphDensity)
+    throw new Error("Плотность в графе и material.json не совпадает");
+  return {
+    graph: { ...normalizedGraph, exchangeAppearance: normalizedMaterial } as MaterialGraph,
+    material: normalizedMaterial as Appearance,
+  };
 }

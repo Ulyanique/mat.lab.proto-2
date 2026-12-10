@@ -224,12 +224,17 @@ export const english: Readonly<Record<string, string>> = {
   "Материал не загружен": "No material loaded",
   "01 · Деталь STL": "01 · STL part",
   "02 · Карты ZIP": "02 · ZIP maps",
+  "03 · Масса детали": "03 · Part mass",
+  "незамкнутая сетка": "open mesh",
+  "Нужны деталь STL и карты ZIP": "Requires an STL part and ZIP maps",
+  "Незамкнутая сетка STL — объём не определён": "Open STL mesh — volume is undefined",
+  "Плотность материала не задана": "Material density is not set",
   "3D просмотр детали": "3D part preview",
   "ЛКМ · вращать / колесо · масштаб": "Drag · rotate / wheel · zoom",
   "Загрузите бинарный STL детали из parts и ZIP-карты из PROCMAT. Файлы остаются в браузере.":
     "Load a binary STL part from parts and ZIP maps from PROCMAT. Files stay in your browser.",
-  "STL считается в миллиметрах, ось Z направлена вверх. Box-UV строится по граням; возможны швы и зеркалирование. Используется scaleMm из ZIP, а не tiling. Прозрачность, высота, эффекты и внешний вид могут отличаться от студии.":
-    "STL dimensions are in millimeters, with Z up. Box UVs use face directions; seams and mirroring are possible. The ZIP's scaleMm is used, not tiling. Transparency, height, effects and appearance may differ from the studio.",
+  "STL считается в миллиметрах, ось Z направлена вверх; масса вычисляется для замкнутой сетки без самопересечений с одним материалом (V × ρ). Box-UV строится по граням; возможны швы и зеркалирование. Используется scaleMm из ZIP, а не tiling. Прозрачность, высота, эффекты и внешний вид могут отличаться от студии.":
+    "STL dimensions are in millimeters, with Z up; mass is computed for a closed non-self-intersecting single-material mesh (V × ρ). Box UVs use face directions; seams and mirroring are possible. The ZIP's scaleMm is used, not tiling. Transparency, height, effects and appearance may differ from the studio.",
   "Просмотрщик недоступен": "Viewer unavailable",
   "STL больше 50 МБ": "STL exceeds 50 MB",
   "ZIP больше 100 МБ": "ZIP exceeds 100 MB",

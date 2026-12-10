@@ -54,7 +54,8 @@
         "baseColor": "#ffffff",
         "roughness": 0,
         "transmission": 1,
-        "thickness": 1.4
+        "thickness": 1.4,
+        "density": 3510
       },
       "in": {
         "height": "n3"

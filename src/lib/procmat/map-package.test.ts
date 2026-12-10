@@ -117,3 +117,16 @@ it("rejects material density that disagrees with graph", async () => {
   });
   await expect(readMapPackage(bytes)).rejects.toThrow("Плотность");
 });
+
+it("normalizes legacy kg/dm³ (< 30) in older archives to kg/m³ (DECISIONS D-4)", async () => {
+  const zip = await JSZip.loadAsync(await createMapPackage(graph(), 25, 1, maps));
+  const m = JSON.parse(await zip.file("material.json")!.async("string"));
+  const g = JSON.parse(await zip.file("graph.json")!.async("string"));
+  m.density = 7.85;
+  g.nodes.find((n: { type: string }) => n.type === "output").params.density = 7.85;
+  zip.file("material.json", JSON.stringify(m));
+  zip.file("graph.json", JSON.stringify(g));
+  const loaded = await readMapPackage(await zip.generateAsync({ type: "uint8array" }));
+  expect(loaded.material.density).toBe(7850);
+  expect(loaded.graph.nodes.find((n) => n.type === "output")?.params?.density).toBe(7850);
+});

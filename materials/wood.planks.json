@@ -442,7 +442,8 @@
         "clearcoat": 0.35,
         "clearcoatRoughness": 0.25,
         "ior": 1.45,
-        "specularIntensity": 0.8
+        "specularIntensity": 0.8,
+        "density": 700
       },
       "in": {
         "baseColor": "n29",

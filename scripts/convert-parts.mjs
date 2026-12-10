@@ -35,7 +35,14 @@ for (const r of results) {
     continue;
   }
   writeFileSync(path.join(OUT, `${r.graph.id}.json`), JSON.stringify(r.graph, null, 2) + "\n");
-  index.push({ id: r.graph.id, name: r.graph.name, category: r.graph.category, file: `${r.graph.id}.json` });
+  const outDensity = r.graph.nodes.find((n) => n.type === "output")?.params?.density;
+  index.push({
+    id: r.graph.id,
+    name: r.graph.name,
+    category: r.graph.category,
+    ...(typeof outDensity === "number" && outDensity > 0 ? { density: outDensity } : {}),
+    file: `${r.graph.id}.json`,
+  });
   ok++;
 }
 index.sort((a, b) => a.id.localeCompare(b.id));

@@ -1,10 +1,23 @@
 import { useEffect, useRef, useState } from "react";
-import { useLanguage, useT } from "@/i18n";
+import { useLanguage, useT, type Language } from "@/i18n";
 import { LanguageControl, useDocumentLanguage } from "@/i18n/LanguageControl";
 import { translateDiagnostic } from "@/i18n/diagnostic";
+import { computeMassGrams } from "@/lib/procmat/density";
 import { loadPart } from "./geometry";
 import { readPreviewMaps } from "./maps";
 import { PartScene } from "./scene";
+
+function formatVolume(volumeMm3: number, language: Language): string {
+  const cm3 = volumeMm3 / 1000;
+  const unit = language === "en" ? "cm³" : "см³";
+  return `${cm3 >= 100 ? cm3.toFixed(1) : cm3.toFixed(3)} ${unit}`;
+}
+
+function formatMass(massGrams: number, language: Language): string {
+  if (massGrams >= 1000) return `${(massGrams / 1000).toFixed(3)} ${language === "en" ? "kg" : "кг"}`;
+  if (massGrams >= 1) return `${massGrams.toFixed(3)} ${language === "en" ? "g" : "г"}`;
+  return `${massGrams.toFixed(4)} ${language === "en" ? "g" : "г"}`;
+}
 
 export default function Viewer() {
   const t = useT();
@@ -13,8 +26,17 @@ export default function Viewer() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<PartScene | null>(null);
   const mapToken = useRef(0);
-  const [part, setPart] = useState<{ name: string; size: [number, number, number] } | null>(null);
-  const [maps, setMaps] = useState<{ name: string; scaleMm: number; ignored: string[] } | null>(null);
+  const [part, setPart] = useState<{
+    name: string;
+    size: [number, number, number];
+    volumeMm3: number | null;
+  } | null>(null);
+  const [maps, setMaps] = useState<{
+    name: string;
+    scaleMm: number;
+    density?: number;
+    ignored: string[];
+  } | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -30,6 +52,20 @@ export default function Viewer() {
       scene.current = null;
     };
   }, []);
+
+  let massLabel = t("Нужны деталь STL и карты ZIP");
+  if (part && maps) {
+    if (part.volumeMm3 === null) {
+      massLabel = t("Незамкнутая сетка STL — объём не определён");
+    } else if (!maps.density || maps.density <= 0) {
+      massLabel = t("Плотность материала не задана");
+    } else {
+      const massG = computeMassGrams(part.volumeMm3, maps.density);
+      const rhoUnit = language === "en" ? "g/cm³" : "г/см³";
+      massLabel = `${formatMass(massG, language)} (${formatVolume(part.volumeMm3, language)} × ${(maps.density / 1000).toFixed(2)} ${rhoUnit})`;
+    }
+  }
+
   return (
     <main className="flex h-full flex-col bg-bg0" data-part-viewer>
       <header className="flex h-12 shrink-0 items-center gap-4 overflow-x-auto border-b border-line px-4">
@@ -57,7 +93,7 @@ export default function Viewer() {
             <span className="lbl">{t("01 · Деталь STL")}</span>
             <span data-part-name className="break-words">
               {part
-                ? `${part.name} · ${part.size.map((n) => n.toFixed(1)).join(" × ")} ${language === "en" ? "mm" : "мм"}`
+                ? `${part.name} · ${part.size.map((n) => n.toFixed(1)).join(" × ")} ${language === "en" ? "mm" : "мм"} · ${part.volumeMm3 !== null ? formatVolume(part.volumeMm3, language) : t("незамкнутая сетка")}`
                 : t("Деталь не загружена")}
             </span>
             <input
@@ -79,7 +115,7 @@ export default function Viewer() {
                     result.geometry.dispose();
                     throw err;
                   }
-                  setPart({ name: file.name, size: result.size });
+                  setPart({ name: file.name, size: result.size, volumeMm3: result.volumeMm3 });
                   setError("");
                 } catch (err) {
                   setError(err instanceof Error ? err.message : String(err));
@@ -91,7 +127,7 @@ export default function Viewer() {
             <span className="lbl">{t("02 · Карты ZIP")}</span>
             <span data-maps-name className="break-words">
               {maps
-                ? `${maps.name} · ${maps.scaleMm} ${language === "en" ? "mm/tile" : "мм/тайл"}${maps.ignored.length ? ` · ${language === "en" ? "unused" : "не используются"}: ${maps.ignored.join(", ")}` : ""}`
+                ? `${maps.name} · ${maps.scaleMm} ${language === "en" ? "mm/tile" : "мм/тайл"}${maps.density ? ` · ${maps.density} ${language === "en" ? "kg/m³" : "кг/м³"}` : ""}${maps.ignored.length ? ` · ${language === "en" ? "unused" : "не используются"}: ${maps.ignored.join(", ")}` : ""}`
                 : t("Материал не загружен")}
             </span>
             <input
@@ -114,7 +150,12 @@ export default function Viewer() {
                   if (token !== mapToken.current || !scene.current) return;
                   await scene.current.setMaps(pkg);
                   if (token !== mapToken.current) return;
-                  setMaps({ name: pkg.appearance.name, scaleMm: pkg.appearance.scaleMm, ignored: pkg.ignored });
+                  setMaps({
+                    name: pkg.appearance.name,
+                    scaleMm: pkg.appearance.scaleMm,
+                    density: pkg.appearance.density,
+                    ignored: pkg.ignored,
+                  });
                 } catch (err) {
                   if (token === mapToken.current) setError(err instanceof Error ? err.message : String(err));
                 } finally {
@@ -123,9 +164,15 @@ export default function Viewer() {
               }}
             />
           </label>
+          <div className="flex flex-col gap-1.5 border border-line2 p-3">
+            <span className="lbl">{t("03 · Масса детали")}</span>
+            <span data-part-mass className="mono break-words text-fg">
+              {massLabel}
+            </span>
+          </div>
           <p className="leading-relaxed text-mute">
             {t(
-              "STL считается в миллиметрах, ось Z направлена вверх. Box-UV строится по граням; возможны швы и зеркалирование. Используется scaleMm из ZIP, а не tiling. Прозрачность, высота, эффекты и внешний вид могут отличаться от студии.",
+              "STL считается в миллиметрах, ось Z направлена вверх; масса вычисляется для замкнутой сетки без самопересечений с одним материалом (V × ρ). Box-UV строится по граням; возможны швы и зеркалирование. Используется scaleMm из ZIP, а не tiling. Прозрачность, высота, эффекты и внешний вид могут отличаться от студии.",
             )}
           </p>
           {error && (

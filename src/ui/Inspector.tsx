@@ -56,9 +56,19 @@ function NodeParams({ nodeId }: { nodeId: string }) {
       )}
       {[...groups].map(([g, ps]) => (
         <Section key={g} title={g}>
-          {ps.map((p) => (
-            <ParamWidget key={p.key} def={p} value={val(p.key)} onChange={(v) => setParam(node.id, p.key, v)} />
-          ))}
+          {ps.map((p) => {
+            const v = val(p.key);
+            return (
+              <div key={p.key}>
+                <ParamWidget def={p} value={v} onChange={(next) => setParam(node.id, p.key, next)} />
+                {isOut && p.key === "density" && typeof v === "number" && v > 0 && (
+                  <div className="mono mt-0.5 text-right text-[10px] text-mute">
+                    ≈ {(v / 1000).toFixed(2)} {language === "en" ? "g/cm³" : "г/см³"}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </Section>
       ))}
     </>

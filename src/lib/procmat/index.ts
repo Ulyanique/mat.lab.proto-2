@@ -24,4 +24,13 @@ export {
   wouldCycle,
 } from "./graph";
 export { varyGraph, randomizeGraph, rerollSeeds, applyVariant, mulberry32, randomRng } from "./variation";
+export {
+  LEGACY_DENSITY_THRESHOLD_KG_M3,
+  MAX_DENSITY_KG_M3,
+  REFERENCE_DENSITY_KG_M3,
+  computeMassGrams,
+  normalizeDensityKgM3,
+  upgradeGraphDensity,
+} from "./density";
+export type { NormalizedDensity } from "./density";
 export { LIBRARY, LIBRARY_CATEGORIES } from "./library";

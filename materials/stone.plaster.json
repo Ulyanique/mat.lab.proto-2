@@ -133,7 +133,8 @@
       "id": "out",
       "type": "output",
       "params": {
-        "heightScale": 0.015
+        "heightScale": 0.015,
+        "density": 1600
       },
       "in": {
         "baseColor": "n5",

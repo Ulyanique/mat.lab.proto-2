@@ -441,7 +441,8 @@
       "type": "output",
       "params": {
         "heightScale": 0.04,
-        "emissionStrength": 4
+        "emissionStrength": 4,
+        "density": 400
       },
       "in": {
         "baseColor": "n20",

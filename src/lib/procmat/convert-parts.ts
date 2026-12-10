@@ -1,3 +1,4 @@
+import { normalizeDensityKgM3 } from "./density";
 import type { MaterialGraph, NodeData, ParamValue } from "./types";
 
 /**
@@ -148,6 +149,12 @@ export function partsToProcmat(id: string, def: PartsMaterialDef): PartsConvertR
     heightLink = "grain.value";
   }
 
+  const normDensity = normalizeDensityKgM3(def.density);
+  if (normDensity.convertedFromKgDm3) {
+    warn(
+      `density=${def.density} (< 30) интерпретирована как кг/дм³ и переведена в ${normDensity.densityKgM3} кг/м³ (D-4)`,
+    );
+  }
   const params: Record<string, ParamValue> = {
     metalness: clamp(num(def.metalness, 0), 0, 1),
     ior: 1.5,
@@ -158,7 +165,7 @@ export function partsToProcmat(id: string, def: PartsMaterialDef): PartsConvertR
     iridescence: clamp(num(def.iridescence, 0), 0, 1),
     iridescenceIOR: clamp(num(def.iridescenceIOR, 1.3), 1, 2.5),
     iridMax: clamp(num(def.iridescenceThickness?.[1], 400), 0, 1200),
-    density: clamp(num(def.density, 0), 0, 25000),
+    density: normDensity.densityKgM3,
   };
   if (hasMicro) {
     params.heightScale = clamp(num(micro.bump, 0.004) * 50, 0.002, 0.3);

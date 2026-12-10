@@ -9,6 +9,7 @@
       "tags": [
         "wood"
       ],
+      "density": 650,
       "file": "wood.birch.json"
     },
     {
@@ -18,6 +19,7 @@
       "tags": [
         "wood"
       ],
+      "density": 600,
       "file": "wood.cherry.json"
     },
     {
@@ -27,6 +29,7 @@
       "tags": [
         "wood"
       ],
+      "density": 1120,
       "file": "wood.ebony.json"
     },
     {
@@ -36,6 +39,7 @@
       "tags": [
         "wood"
       ],
+      "density": 720,
       "file": "wood.oak.json"
     },
     {
@@ -45,6 +49,7 @@
       "tags": [
         "wood"
       ],
+      "density": 520,
       "file": "wood.pine.json"
     },
     {
@@ -54,6 +59,7 @@
       "tags": [
         "wood"
       ],
+      "density": 700,
       "file": "wood.planks.json"
     },
     {
@@ -63,6 +69,7 @@
       "tags": [
         "wood"
       ],
+      "density": 640,
       "file": "wood.walnut.json"
     },
     {
@@ -73,6 +80,7 @@
         "wood",
         "aged"
       ],
+      "density": 560,
       "file": "wood.weathered.json"
     },
     {
@@ -83,6 +91,7 @@
         "coal",
         "fuel"
       ],
+      "density": 1350,
       "file": "earth.coal.json"
     },
     {
@@ -93,6 +102,7 @@
         "ground",
         "dry"
       ],
+      "density": 1500,
       "file": "earth.cracked.json"
     },
     {
@@ -103,6 +113,7 @@
         "fire",
         "emissive"
       ],
+      "density": 400,
       "file": "earth.embers.json"
     },
     {
@@ -113,6 +124,7 @@
         "ground",
         "stone"
       ],
+      "density": 1700,
       "file": "earth.gravel.json"
     },
     {
@@ -124,6 +136,7 @@
         "emissive",
         "volcanic"
       ],
+      "density": 2700,
       "file": "earth.lava.json"
     },
     {
@@ -134,6 +147,7 @@
         "ground",
         "desert"
       ],
+      "density": 1600,
       "file": "earth.sand.json"
     },
     {
@@ -144,6 +158,7 @@
         "snow",
         "winter"
       ],
+      "density": 300,
       "file": "earth.snow.json"
     },
     {
@@ -154,6 +169,7 @@
         "ground",
         "dirt"
       ],
+      "density": 1400,
       "file": "earth.soil.json"
     },
     {
@@ -164,6 +180,7 @@
         "road",
         "construction"
       ],
+      "density": 2350,
       "file": "stone.asphalt.json"
     },
     {
@@ -174,6 +191,7 @@
         "stone",
         "volcanic"
       ],
+      "density": 2900,
       "file": "stone.basalt.json"
     },
     {
@@ -184,6 +202,7 @@
         "tile",
         "ceramic"
       ],
+      "density": 2400,
       "file": "stone.blacktile.json"
     },
     {
@@ -194,6 +213,7 @@
         "brick",
         "wall"
       ],
+      "density": 1800,
       "file": "stone.brick.json"
     },
     {
@@ -205,6 +225,7 @@
         "marble",
         "polished"
       ],
+      "density": 2710,
       "file": "stone.carrara.json"
     },
     {
@@ -215,6 +236,7 @@
         "street",
         "stone"
       ],
+      "density": 2650,
       "file": "stone.cobble.json"
     },
     {
@@ -225,6 +247,7 @@
         "concrete",
         "construction"
       ],
+      "density": 2400,
       "file": "stone.concrete.json"
     },
     {
@@ -235,6 +258,7 @@
         "stone",
         "polished"
       ],
+      "density": 2650,
       "file": "stone.granite.json"
     },
     {
@@ -246,6 +270,7 @@
         "marble",
         "polished"
       ],
+      "density": 2710,
       "file": "stone.nero.json"
     },
     {
@@ -256,6 +281,7 @@
         "wall",
         "construction"
       ],
+      "density": 1600,
       "file": "stone.plaster.json"
     },
     {
@@ -266,6 +292,7 @@
         "stone",
         "layered"
       ],
+      "density": 2300,
       "file": "stone.sandstone.json"
     },
     {
@@ -276,6 +303,7 @@
         "stone",
         "layered"
       ],
+      "density": 2750,
       "file": "stone.slate.json"
     },
     {
@@ -286,6 +314,7 @@
         "tile",
         "ceramic"
       ],
+      "density": 2300,
       "file": "stone.subway.json"
     },
     {
@@ -296,6 +325,7 @@
         "tile",
         "ceramic"
       ],
+      "density": 2000,
       "file": "stone.terracotta.json"
     },
     {
@@ -306,6 +336,7 @@
         "stone",
         "polished"
       ],
+      "density": 2500,
       "file": "stone.terrazzo.json"
     },
     {
@@ -317,6 +348,7 @@
         "marble",
         "polished"
       ],
+      "density": 2680,
       "file": "stone.verde.json"
     },
     {
@@ -326,6 +358,7 @@
       "tags": [
         "metal"
       ],
+      "density": 2700,
       "file": "metal.aluminum.json"
     },
     {
@@ -335,6 +368,7 @@
       "tags": [
         "metal"
       ],
+      "density": 7850,
       "file": "metal.blued.json"
     },
     {
@@ -344,6 +378,7 @@
       "tags": [
         "metal"
       ],
+      "density": 8450,
       "file": "metal.brass.json"
     },
     {
@@ -354,6 +389,7 @@
         "carbon",
         "composite"
       ],
+      "density": 1600,
       "file": "metal.carbon.json"
     },
     {
@@ -363,6 +399,7 @@
       "tags": [
         "metal"
       ],
+      "density": 7200,
       "file": "metal.castiron.json"
     },
     {
@@ -372,6 +409,7 @@
       "tags": [
         "metal"
       ],
+      "density": 7190,
       "file": "metal.chrome.json"
     },
     {
@@ -381,6 +419,7 @@
       "tags": [
         "metal"
       ],
+      "density": 8960,
       "file": "metal.copper.json"
     },
     {
@@ -390,6 +429,7 @@
       "tags": [
         "metal"
       ],
+      "density": 7850,
       "file": "metal.corrugated.json"
     },
     {
@@ -400,6 +440,7 @@
         "metal",
         "foil"
       ],
+      "density": 2700,
       "file": "metal.foil.json"
     },
     {
@@ -409,6 +450,7 @@
       "tags": [
         "metal"
       ],
+      "density": 7850,
       "file": "metal.galvanized.json"
     },
     {
@@ -418,6 +460,7 @@
       "tags": [
         "metal"
       ],
+      "density": 19320,
       "file": "metal.gold.json"
     },
     {
@@ -428,6 +471,7 @@
         "metal",
         "copper"
       ],
+      "density": 8960,
       "file": "metal.hammered.json"
     },
     {
@@ -439,6 +483,7 @@
         "copper",
         "aged"
       ],
+      "density": 8960,
       "file": "metal.patina.json"
     },
     {
@@ -450,6 +495,7 @@
         "rust",
         "aged"
       ],
+      "density": 7850,
       "file": "metal.rust.json"
     },
     {
@@ -459,6 +505,7 @@
       "tags": [
         "metal"
       ],
+      "density": 10490,
       "file": "metal.silver.json"
     },
     {
@@ -468,6 +515,7 @@
       "tags": [
         "metal"
       ],
+      "density": 7900,
       "file": "metal.steel.json"
     },
     {
@@ -477,6 +525,7 @@
       "tags": [
         "metal"
       ],
+      "density": 4500,
       "file": "metal.titanium.json"
     },
     {
@@ -502,6 +551,7 @@
         "emissive",
         "animated"
       ],
+      "density": 2700,
       "file": "fire.lava.json"
     },
     {
@@ -538,6 +588,7 @@
         "glass",
         "transparent"
       ],
+      "density": 2500,
       "file": "glass.amber.json"
     },
     {
@@ -548,6 +599,7 @@
         "glass",
         "transparent"
       ],
+      "density": 2500,
       "file": "glass.bottle.json"
     },
     {
@@ -567,6 +619,7 @@
       "tags": [
         "glass"
       ],
+      "density": 2500,
       "file": "glass.cathedral.json"
     },
     {
@@ -577,6 +630,7 @@
         "glass",
         "transparent"
       ],
+      "density": 2500,
       "file": "glass.clear.json"
     },
     {
@@ -587,6 +641,7 @@
         "glass",
         "transparent"
       ],
+      "density": 2500,
       "file": "glass.cobalt.json"
     },
     {
@@ -597,6 +652,7 @@
         "gem",
         "crystal"
       ],
+      "density": 3510,
       "file": "glass.crystal.json"
     },
     {
@@ -607,6 +663,7 @@
         "water",
         "glass"
       ],
+      "density": 2500,
       "file": "glass.drops.json"
     },
     {
@@ -617,6 +674,7 @@
         "ice",
         "frost"
       ],
+      "density": 400,
       "file": "glass.frost.json"
     },
     {
@@ -627,6 +685,7 @@
         "glass",
         "transparent"
       ],
+      "density": 2500,
       "file": "glass.frosted.json"
     },
     {
@@ -637,6 +696,7 @@
         "liquid",
         "resin"
       ],
+      "density": 1420,
       "file": "glass.honey.json"
     },
     {
@@ -647,6 +707,7 @@
         "ice",
         "frozen"
       ],
+      "density": 917,
       "file": "glass.ice.json"
     },
     {
@@ -656,6 +717,7 @@
       "tags": [
         "glass"
       ],
+      "density": 2500,
       "file": "glass.reeded.json"
     },
     {
@@ -666,6 +728,7 @@
         "water",
         "liquid"
       ],
+      "density": 1025,
       "file": "liquid.sea.json"
     },
     {
@@ -676,6 +739,7 @@
         "water",
         "liquid"
       ],
+      "density": 1000,
       "file": "liquid.water.json"
     },
     {
@@ -686,6 +750,7 @@
         "fabric",
         "textile"
       ],
+      "density": 520,
       "file": "fabric.denim.json"
     },
     {
@@ -696,6 +761,7 @@
         "fabric",
         "textile"
       ],
+      "density": 480,
       "file": "fabric.linen.json"
     },
     {
@@ -706,6 +772,7 @@
         "fabric",
         "textile"
       ],
+      "density": 450,
       "file": "fabric.velvet.json"
     },
     {
@@ -715,6 +782,7 @@
       "tags": [
         "leather"
       ],
+      "density": 950,
       "file": "leather.black.json"
     },
     {
@@ -724,6 +792,7 @@
       "tags": [
         "leather"
       ],
+      "density": 950,
       "file": "leather.brown.json"
     },
     {
@@ -733,6 +802,7 @@
       "tags": [
         "leather"
       ],
+      "density": 950,
       "file": "leather.tan.json"
     },
     {
@@ -742,6 +812,7 @@
       "tags": [
         "plastic"
       ],
+      "density": 1050,
       "file": "synth.abs.json"
     },
     {
@@ -751,6 +822,7 @@
       "tags": [
         "paper"
       ],
+      "density": 690,
       "file": "synth.cardboard.json"
     },
     {
@@ -770,6 +842,7 @@
       "tags": [
         "organic"
       ],
+      "density": 240,
       "file": "synth.cork.json"
     },
     {
@@ -780,6 +853,7 @@
         "iridescent",
         "gem"
       ],
+      "density": 2700,
       "file": "synth.pearl.json"
     },
     {
@@ -789,6 +863,7 @@
       "tags": [
         "plastic"
       ],
+      "density": 1180,
       "file": "synth.plastic.json"
     },
     {
@@ -798,6 +873,7 @@
       "tags": [
         "ceramic"
       ],
+      "density": 2400,
       "file": "synth.porcelain.json"
     },
     {
@@ -807,6 +883,7 @@
       "tags": [
         "rubber"
       ],
+      "density": 1200,
       "file": "synth.rubber.json"
     },
     {
@@ -817,6 +894,7 @@
         "wax",
         "translucent"
       ],
+      "density": 900,
       "file": "synth.wax.json"
     }
   ]

@@ -148,7 +148,8 @@
         "heightScale": 0.002,
         "baseColor": "#ffffff",
         "transmission": 1,
-        "thickness": 0.8
+        "thickness": 0.8,
+        "density": 2500
       },
       "in": {
         "roughness": "n9",

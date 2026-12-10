@@ -210,7 +210,8 @@
         "sheenRoughness": 0.5,
         "ior": 1.45,
         "clearcoat": 0.12,
-        "clearcoatRoughness": 0.35
+        "clearcoatRoughness": 0.35,
+        "density": 950
       },
       "in": {
         "baseColor": "n11",

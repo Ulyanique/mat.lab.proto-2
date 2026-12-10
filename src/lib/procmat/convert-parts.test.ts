@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { compileGraph, validateGraph } from "./compiler";
-import { partsCatalogToProcmat } from "./convert-parts";
+import { partsCatalogToProcmat, partsToProcmat } from "./convert-parts";
 
 /**
  * И-9 (LABS): конвертер каталога parts.lab (appearance-подмножество) → пресеты procmat/1.
@@ -25,11 +25,24 @@ describe("convert: parts.lab → procmat пресеты", () => {
     }
   });
 
-  it("density переносится в output-ноду (сквозное поле LABS)", () => {
-    const [first] = partsCatalogToProcmat(catalog as never);
-    const out = first.graph!.nodes.find((n) => n.type === "output")!;
-    expect(typeof out.params!.density).toBe("number");
-    expect(out.params!.density).toBeGreaterThan(0);
+  it("density переносится в output-ноду в СИ (кг/м³, DECISIONS D-4) и совпадает со снапшотом out-parts", () => {
+    const results = partsCatalogToProcmat(catalog as never);
+    for (const r of results) {
+      const out = r.graph!.nodes.find((n) => n.type === "output")!;
+      const d = out.params!.density as number;
+      expect(typeof d).toBe("number");
+      expect(d, r.graph!.id).toBeGreaterThanOrEqual(1000);
+      expect(d, r.graph!.id).toBeLessThanOrEqual(25000);
+      const snap = JSON.parse(
+        readFileSync(new URL(`../../../exchange/out-parts/${r.graph!.id}.json`, import.meta.url), "utf8"),
+      );
+      expect(snap).toEqual(r.graph);
+    }
+    const zinc = results.find((r) => r.graph!.id === "parts.zinc_blue")!;
+    expect(zinc.graph!.nodes.find((n) => n.type === "output")!.params!.density).toBe(7850);
+    const alreadySi = partsToProcmat("steel_si", { name: "Сталь СИ", color: "#808080", density: 7850 });
+    expect(alreadySi.graph!.nodes.find((n) => n.type === "output")!.params!.density).toBe(7850);
+    expect(alreadySi.warnings).toEqual([]);
   });
 
   it("id и категория по конвенции обмена", () => {

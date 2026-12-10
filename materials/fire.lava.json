@@ -778,7 +778,8 @@
         "emissionStrength": 2.6,
         "heightScale": 0.03,
         "normalStrength": 1.6,
-        "ior": 1.6
+        "ior": 1.6,
+        "density": 2700
       },
       "in": {
         "baseColor": "n47",

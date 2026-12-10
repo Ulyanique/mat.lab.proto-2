@@ -31,7 +31,15 @@ for (const m of LIBRARY) {
   }
   const doc = { ...m };
   writeFileSync(path.join(OUT, `${m.id}.json`), JSON.stringify(doc, null, 2) + "\n");
-  index.push({ id: m.id, name: m.name, category: m.category, tags: m.tags, file: `${m.id}.json` });
+  const outDensity = m.nodes.find((n) => n.type === "output")?.params?.density;
+  index.push({
+    id: m.id,
+    name: m.name,
+    category: m.category,
+    tags: m.tags,
+    ...(typeof outDensity === "number" && outDensity > 0 ? { density: outDensity } : {}),
+    file: `${m.id}.json`,
+  });
 }
 
 index.sort((a, b) =>

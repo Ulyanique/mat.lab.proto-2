@@ -288,6 +288,7 @@ async function main() {
     // ZIP: настоящий GPU-бейк, загрузка в браузер и повторный импорт графа.
     const failPackage = [];
     let viewerZipPath = null;
+    let steelZipPath = null;
     try {
       await page.evaluate(() => window.__store.getState().setUi({ rightTab: "export" }));
       await page.waitForSelector("[data-package-export]");
@@ -462,24 +463,72 @@ async function main() {
       failGlb.push(e.message);
     }
 
-    // И-12: настоящая шайба из parts.proto-4 и карты, только что запечённые в студии.
+    // И-12 + И-8: настоящая шайба из parts.proto-4, запечённые карты и расчёт массы по density (кг/м³).
     const failPartViewer = [];
     try {
       if (!viewerZipPath) throw new Error("нет экспортированного ZIP");
+      const cdpSteel = await page.createCDPSession();
+      await cdpSteel.send("Browser.setDownloadBehavior", {
+        behavior: "allowAndName",
+        downloadPath: SHOTS,
+        eventsEnabled: true,
+      });
+      await page.evaluate(() => {
+        const el = document.querySelector('[data-library-item="metal.galvanized"]');
+        if (!el) throw new Error("нет metal.galvanized в библиотеке");
+        el.click();
+      });
+      await page.waitForFunction(() => window.__store.getState().graph.id === "metal.galvanized", { timeout: 15000 });
+      await page.evaluate(() => {
+        window.__store.getState().setUi({ rightTab: "export" });
+      });
+      await page.waitForSelector("[data-package-export]");
+      await page.evaluate(() => {
+        const scale = document.querySelector("[data-package-scale]");
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+        setter.call(scale, "25");
+        scale.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      const steelDone = new Promise((resolve, reject) => {
+        const finish = (event) => {
+          if (event.state !== "completed" && event.state !== "canceled") return;
+          clearTimeout(timer);
+          cdpSteel.off("Browser.downloadProgress", finish);
+          if (event.state === "completed") resolve(event.guid);
+          else reject(new Error("скачивание стального ZIP отменено"));
+        };
+        const timer = setTimeout(() => {
+          cdpSteel.off("Browser.downloadProgress", finish);
+          reject(new Error("таймаут скачивания стального ZIP"));
+        }, 120000);
+        cdpSteel.on("Browser.downloadProgress", finish);
+      });
+      await page.click("[data-package-export]");
+      steelZipPath = path.join(SHOTS, await steelDone);
+      await cdpSteel.detach();
+      const steelZip = await JSZip.loadAsync(readFileSync(steelZipPath));
+      const steelManifest = JSON.parse(await steelZip.file("material.json").async("string"));
+      if (steelManifest.density !== 7850 || steelManifest.scaleMm !== 25)
+        throw new Error(`ожидалась плотность 7850 в ZIP: ${JSON.stringify(steelManifest)}`);
       await page.goto(new URL("part-viewer.html", url).toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
       await page.waitForSelector("[data-part-input]");
       await (
         await page.$("[data-part-input]")
       ).uploadFile(path.join(ROOT, "src/part-viewer/fixtures/parts4-iso7089-m8.stl"));
       await page.waitForFunction(
-        () => document.querySelector("[data-part-name]")?.textContent?.includes("16.0 × 16.0 × 1.6"),
+        () => {
+          const text = document.querySelector("[data-part-name]")?.textContent ?? "";
+          return text.includes("16.0 × 16.0 × 1.6") && text.includes("0.232 см³");
+        },
         { timeout: 30000 },
       );
       const canvas = await page.$("[data-part-viewer] canvas");
       const before = await canvas.screenshot({ encoding: "base64" });
       await (await page.$("[data-maps-input]")).uploadFile(viewerZipPath);
       await page.waitForFunction(
-        () => document.querySelector("[data-maps-name]")?.textContent?.includes("25 мм/тайл"),
+        () =>
+          document.querySelector("[data-maps-name]")?.textContent?.includes("25 мм/тайл") &&
+          document.querySelector("[data-part-mass]")?.textContent?.includes("Плотность материала не задана"),
         { timeout: 30000 },
       );
       await new Promise((r) => setTimeout(r, 1500));
@@ -508,8 +557,15 @@ async function main() {
         after,
       );
       if (diff < 1000) throw new Error(`материал не изменил изображение детали: ${diff} пикселей`);
+      await (await page.$("[data-maps-input]")).uploadFile(steelZipPath);
+      await page.waitForFunction(
+        () =>
+          document.querySelector("[data-maps-name]")?.textContent?.includes("7850 кг/м³") &&
+          document.querySelector("[data-part-mass]")?.textContent?.includes("1.825 г (0.232 см³ × 7.85 г/см³)"),
+        { timeout: 30000 },
+      );
       await page.screenshot({ path: path.join(SHOTS, "part-viewer.png") });
-      console.log(`[visual] part viewer: ISO 7089 M8 + baked ZIP, changed pixels=${diff}`);
+      console.log(`[visual] part viewer: ISO 7089 M8 + baked ZIP, changed pixels=${diff}, mass=1.825 g`);
     } catch (e) {
       failPartViewer.push(e.message);
     }
@@ -627,7 +683,7 @@ async function main() {
     try {
       const context = await browser.createBrowserContext();
       try {
-        if (!viewerZipPath) throw new Error("нет экспортированного ZIP для языкового теста");
+        if (!viewerZipPath || !steelZipPath) throw new Error("нет экспортированного ZIP для языкового теста");
         const languagePage = await context.newPage();
         languagePage.on("pageerror", (e) => errors.push(`i18n pageerror: ${e.message}`));
         languagePage.on("console", (m) => {
@@ -637,7 +693,7 @@ async function main() {
           `[visual] language: ${JSON.stringify(
             await checkLanguage(languagePage, new URL("/?freeze=1&t=2", url).toString(), {
               stl: path.join(ROOT, "src/part-viewer/fixtures/parts4-iso7089-m8.stl"),
-              zip: viewerZipPath,
+              zip: steelZipPath,
               invalidStl: path.join(ROOT, "package.json"),
             }),
           )}`,

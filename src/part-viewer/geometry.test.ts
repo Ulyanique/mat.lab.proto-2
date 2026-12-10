@@ -13,6 +13,8 @@ describe("parts STL viewer", () => {
     expect(part.size[0]).toBeCloseTo(16);
     expect(part.size[1]).toBeCloseTo(16);
     expect(part.size[2]).toBeCloseTo(1.6);
+    expect(part.volumeMm3).not.toBeNull();
+    expect(part.volumeMm3!).toBeCloseTo(232.457, 2);
     expect(part.geometry.getAttribute("position").count).toBe(6912 * 3);
     applyBoxUv(part.geometry, 10);
     const uv = part.geometry.getAttribute("uv");
@@ -37,5 +39,16 @@ describe("parts STL viewer", () => {
     new DataView(bad2).setFloat32(96, Infinity, true);
     expect(() => loadPart(bad2)).toThrow();
     expect(() => applyBoxUv(new THREE.BufferGeometry(), 0)).toThrow();
+  });
+  it("returns null volumeMm3 for open STL surfaces without rejecting visual preview", () => {
+    const open = new ArrayBuffer(84 + 50);
+    const dv = new DataView(open);
+    dv.setUint32(80, 1, true);
+    const coords = [0, 0, 0, 10, 0, 0, 0, 10, 0];
+    coords.forEach((v, idx) => dv.setFloat32(84 + 12 + idx * 4, v, true));
+    const part = loadPart(open);
+    expect(part.size).toEqual([10, 10, 0]);
+    expect(part.volumeMm3).toBeNull();
+    part.geometry.dispose();
   });
 });

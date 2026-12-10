@@ -215,7 +215,8 @@
         "attenuationDistance": 5,
         "heightScale": 0.09,
         "baseColor": "#ffffff",
-        "transmission": 1
+        "transmission": 1,
+        "density": 2500
       },
       "in": {
         "roughness": "n13",
