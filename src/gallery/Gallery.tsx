@@ -12,6 +12,7 @@ import { LanguageControl, useDocumentLanguage } from "@/i18n/LanguageControl";
 import { translateMaterialName } from "@/i18n/presets";
 import { graphUsesTime } from "@/lib/procmat/compiler";
 import { mergeViewHint } from "@/lib/procmat/view-hint";
+import { ThemeControl } from "@/theme";
 import { CATEGORIES, ENTRIES, filterEntries, origin, parseParams, type GalleryEntry } from "./data";
 import { GalleryBaker, type RenderSpec, type ShapeKind } from "./bake";
 
@@ -273,6 +274,7 @@ export default function Gallery() {
           )}
         </div>
         <LanguageControl />
+        <ThemeControl />
         <a className="ml-auto text-[11px] text-acc underline-offset-2 hover:underline" href="./index.html">
           {t("Студия →")}
         </a>
@@ -302,7 +304,10 @@ export default function Gallery() {
         </div>
 
         {error && (
-          <div role="alert" className="mx-4 mb-3 rounded border border-[#5a2a2a] bg-[#301414] px-3 py-2 text-[12px]">
+          <div
+            role="alert"
+            className="mx-4 mb-3 rounded border border-err-line bg-err-bg px-3 py-2 text-[12px] text-err-fg"
+          >
             {t("Ошибка рендера:")} {error}
           </div>
         )}
@@ -323,10 +328,10 @@ export default function Gallery() {
                     openerRef.current = event.currentTarget;
                     setSelId(e.id);
                   }}
-                  style={{ height: 210 }}
+                  style={{ height: 224, padding: 0 }}
                   className="group flex shrink-0 flex-col overflow-hidden rounded-md border border-line bg-bg1 text-left hover:border-dim"
                 >
-                  <div className="relative h-[176px] w-full shrink-0 bg-[#131315]">
+                  <div className="relative h-[176px] w-full shrink-0 bg-bg2">
                     {thumbs[e.id] ? (
                       <img
                         src={thumbs[e.id]}
@@ -339,7 +344,7 @@ export default function Gallery() {
                       </div>
                     )}
                     {hl && (
-                      <div className="absolute bottom-1 left-1 rounded bg-black/55 px-1 py-0.5 text-[10px] text-amber-300">
+                      <div className="absolute bottom-1 left-1 rounded bg-black/75 px-1 py-0.5 text-[10px] text-amber-300">
                         {hl}
                       </div>
                     )}

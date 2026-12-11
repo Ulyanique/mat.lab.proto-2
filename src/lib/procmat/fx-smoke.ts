@@ -66,7 +66,15 @@ void main(){
 
 export interface SmokeHandle {
   points: THREE.Points;
-  setEnabled(on: boolean, radius: number, count: number, seed: number, life: number, sizePx: number, rise: number): void;
+  setEnabled(
+    on: boolean,
+    radius: number,
+    count: number,
+    seed: number,
+    life: number,
+    sizePx: number,
+    rise: number,
+  ): void;
   setTime(t: number): void;
   dispose(): void;
 }

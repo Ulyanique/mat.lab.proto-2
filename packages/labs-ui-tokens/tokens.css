@@ -1,8 +1,8 @@
 /* ==========================================================================
-   labs-ui-tokens — единые токены оформления экосистемы LABS (стандарт §5.1).
-   Копируется в проект целиком; содержит @theme Tailwind 4, шрифты (подключать
-   @fontsource-variable/inter + @fontsource/jetbrains-mono в main.tsx) и базовые
-   элементы. Акцент (--color-acc) — один на лабораторию (mat.lab: оранжевый).
+   labs-ui-tokens — единые токены оформления экосистемы LABS (DECISIONS D-3, D-5, D-10).
+   Копируется в проект целиком; содержит @theme Tailwind 4, тёмную и светлую
+   темы (html[data-theme="dark" | "light"]), шрифты (@fontsource-variable/inter +
+   @fontsource/jetbrains-mono в main.tsx) и базовые элементы.
    ========================================================================== */
 
 @import "tailwindcss";
@@ -16,13 +16,42 @@
   --color-line: #26262b;
   --color-line2: #34343a;
   --color-fg: #d6d6da;
-  --color-dim: #85858e;
-  --color-mute: #5a5a62;
-  /* акцент лаборатории */
+  --color-dim: #9a9aa4;
+  --color-mute: #8a8a94;
+  /* акцент лаборатории и контур фокуса (D-3, D-10) */
   --color-acc: #ff7a1a;
+  --color-acc-fg: #0a0a0b;
+  --color-focus: #ff7a1a;
+  --color-err-bg: #301414;
+  --color-err-line: #6b2c2c;
+  --color-err-fg: #fecaca;
   /* шрифты — одинаковы во всех лабораториях */
   --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+:root,
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --color-bg0: #f7f7f9;
+  --color-bg1: #efeff3;
+  --color-bg2: #e6e6ec;
+  --color-bg3: #dcdce4;
+  --color-line: #d4d4de;
+  --color-line2: #bcbcc8;
+  --color-fg: #16161a;
+  --color-dim: #4a4a55;
+  --color-mute: #5c5c68;
+  --color-acc: #a63307;
+  --color-acc-fg: #ffffff;
+  --color-focus: #b4390a;
+  --color-err-bg: #fdecec;
+  --color-err-line: #d97777;
+  --color-err-fg: #8a1c1c;
 }
 
 html,
@@ -46,9 +75,14 @@ body {
 ::selection {
   background: color-mix(in srgb, var(--color-acc) 33%, transparent);
 }
-:focus-visible {
-  outline: 1px solid var(--color-mute);
-  outline-offset: 1px;
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 /* моно-подпись секций */
@@ -99,7 +133,7 @@ button.acc {
 }
 button.acc:hover:not(:disabled) {
   background: var(--color-acc);
-  color: var(--color-bg0);
+  color: var(--color-acc-fg);
   border-color: var(--color-acc);
 }
 button.ghost {

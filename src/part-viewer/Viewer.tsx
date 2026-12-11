@@ -4,6 +4,7 @@ import { LanguageControl, useDocumentLanguage } from "@/i18n/LanguageControl";
 import { translateDiagnostic } from "@/i18n/diagnostic";
 import { translateMaterialName } from "@/i18n/presets";
 import { computeMassGrams } from "@/lib/procmat/density";
+import { ThemeControl } from "@/theme";
 import { loadPart } from "./geometry";
 import { readPreviewMaps } from "./maps";
 import { PartScene } from "./scene";
@@ -82,6 +83,7 @@ export default function Viewer() {
         <strong>{t("Деталь + материал")}</strong>
         <span className="text-mute">{t("эксперимент · И-12")}</span>
         <LanguageControl />
+        <ThemeControl />
         <div className="flex-1" />
         <a href="./gallery.html" className="text-dim hover:text-fg">
           {t("Галерея")}
@@ -186,14 +188,14 @@ export default function Viewer() {
             )}
           </p>
           {error && (
-            <div role="alert" className="border border-red-700 p-3 text-red-300">
+            <div role="alert" className="border border-err-line bg-err-bg p-3 text-err-fg">
               {translateDiagnostic(language, error)}
             </div>
           )}
         </aside>
         <main className="relative min-h-[300px] min-w-0 flex-1" data-viewport-state={viewportState}>
           <canvas ref={canvas} className="h-full w-full" aria-label={t("3D просмотр детали")} />
-          <div className="pointer-events-none absolute bottom-4 left-4 text-mute">
+          <div className="pointer-events-none absolute bottom-4 left-4 bg-bg0/85 px-2 py-0.5 text-mute">
             {t("ЛКМ · вращать / колесо · масштаб")}
           </div>
         </main>

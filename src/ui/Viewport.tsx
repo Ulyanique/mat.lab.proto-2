@@ -147,8 +147,8 @@ export function Viewport() {
           aria-label={t("3D предпросмотр материала")}
           className="absolute inset-0 h-full w-full"
         />
-        <div className="pointer-events-none absolute left-3 top-2.5 flex flex-col gap-0.5">
-          <span className="lbl !text-fg/70">{translateMaterialName(language, graphId, name)}</span>
+        <div className="pointer-events-none absolute left-3 top-2.5 flex flex-col gap-0.5 bg-bg0/85 px-1.5 py-0.5">
+          <span className="lbl !text-fg">{translateMaterialName(language, graphId, name)}</span>
           {stats && (
             <span className="mono text-[10px] text-mute">
               {stats.res}² · {stats.ms.toFixed(1)} {language === "en" ? "ms" : "мс"}

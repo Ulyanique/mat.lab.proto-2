@@ -11,9 +11,59 @@
   --color-dim: #9a9aa4;
   --color-mute: #8a8a94;
   --color-acc: #ff7a1a;
+  --color-acc-fg: #0a0a0b;
   --color-focus: #ff7a1a;
+  --color-err-bg: #301414;
+  --color-err-line: #6b2c2c;
+  --color-err-fg: #fecaca;
   --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+:root,
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cat-input: #9a9aa4;
+  --cat-coord: #6aa6e0;
+  --cat-noise: #d49a4a;
+  --cat-pattern: #d08474;
+  --cat-math: #a698e0;
+  --cat-color: #e0c050;
+  --cat-filter: #6ac0a0;
+  --cat-output: #ff7a1a;
+  --sock-f: #a8a8b0;
+  --sock-c: #e0a84a;
+  --sock-v: #6aa6e0;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --color-bg0: #f7f7f9;
+  --color-bg1: #efeff3;
+  --color-bg2: #e6e6ec;
+  --color-bg3: #dcdce4;
+  --color-line: #d4d4de;
+  --color-line2: #bcbcc8;
+  --color-fg: #16161a;
+  --color-dim: #4a4a55;
+  --color-mute: #5c5c68;
+  --color-acc: #a63307;
+  --color-acc-fg: #ffffff;
+  --color-focus: #b4390a;
+  --color-err-bg: #fdecec;
+  --color-err-line: #d97777;
+  --color-err-fg: #8a1c1c;
+  --cat-input: #4f4f59;
+  --cat-coord: #1d5699;
+  --cat-noise: #8a4b08;
+  --cat-pattern: #8f3424;
+  --cat-math: #563ea3;
+  --cat-color: #7a5800;
+  --cat-filter: #14694e;
+  --cat-output: #a63307;
+  --sock-f: #5c5c68;
+  --sock-c: #b06c08;
+  --sock-v: #2364aa;
 }
 
 html,
@@ -35,7 +85,7 @@ body {
   box-sizing: border-box;
 }
 ::selection {
-  background: #ff7a1a55;
+  background: color-mix(in srgb, var(--color-acc) 33%, transparent);
 }
 
 .lbl {
@@ -84,7 +134,7 @@ button.acc {
 }
 button.acc:hover:not(:disabled) {
   background: var(--color-acc);
-  color: #0a0a0b;
+  color: var(--color-acc-fg);
   border-color: var(--color-acc);
 }
 button.ghost {
@@ -215,7 +265,7 @@ input[type="range"].slim::-moz-range-thumb {
 /* ---------- редактор графа ---------- */
 .ne-bg {
   background-color: var(--color-bg0);
-  background-image: radial-gradient(circle, #2a2a30 1px, transparent 1px);
+  background-image: radial-gradient(circle, var(--color-line2) 1px, transparent 1px);
 }
 .ne-node {
   position: absolute;
@@ -264,7 +314,7 @@ input[type="range"].slim::-moz-range-thumb {
   width: 10px;
   height: 10px;
   padding: 0;
-  border: 1px solid #000;
+  border: 1px solid var(--color-bg0);
   border-radius: 50%;
   top: 50%;
   margin-top: -5px;
@@ -286,12 +336,12 @@ input[type="range"].slim::-moz-range-thumb {
 }
 .ne-port:focus-visible,
 .ne-head-button:focus-visible {
-  outline: 2px solid #ff7a1a;
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
   z-index: 3;
 }
 .ne-port[aria-pressed="true"] {
-  box-shadow: 0 0 0 3px #ff7a1a;
+  box-shadow: 0 0 0 3px var(--color-focus);
 }
 .ne-head-button:focus-visible {
   outline-offset: -2px;

@@ -60,7 +60,9 @@ https://github.com/Ulyanique/parts.lab.proto-3/tree/fe773e61708950be7c36cb20eb14
 две исходные детали с настоящими inheritance/table/materials, без Vite import.meta.glob.
 Оригинальный public engine entry point импортируется с исходным peer tsconfig.
 До import проверяются source hashes и версии jsep 1.6.0, Three 0.187.0, Manifold 3.5.5.
-Геометрия proto-3 и его UI/test suite здесь не запускались.
+На первом CPU шаге геометрия proto-3 и его UI/test suite не запускались;
+последующая browser-проверка ниже отдельно проверяет одну production-конфигурацию,
+но не полный набор тестов соседа.
 
 `observed-proto3.json` содержит фактические параметры, размеры, плотность, native
 writer round-trip и hashes локальных входов. Peer writer сокращает пример до
@@ -106,3 +108,53 @@ consent, apply, material density, Stage identity, hash copy, atomic invalid-grad
 до проверки каталогов и не называть согласованные пять размеров полной CAD parity.
 Вклад LABS-002/014 — пользовательский путь поверх существующих contracts, не новый
 конкурирующий URL-стандарт; UI tokens и полная синхронизация Drive остаются отдельно.
+
+## Два настоящих production-приложения · 2026-12-03
+
+Следующий шаг выполнен на том же pinned `fe773e6`: исходная production-сборка
+proto-3 и production proto-4 открыты в одном Chromium. Использованы реальные UI
+copy, Worker build, поля формы и native Share; source/aliases/config соседа не
+патчились. Полный source inventory для browser build — `browser-source.json`
+(200 файлов src/public/config/index/package/lock/LICENSE); перед build проверяются
+hashes, отсутствие добавленных/пропавших source-файлов и symlinks. Исторический
+report — `observed-browser.json`, связан с local source/harness hashes.
+
+Фактическая цепочка:
+1. Copy hash в proto-4 → открытие proto-3, построение болта, M10/40/8.8/zinc в форме.
+2. Пять displayed dimensions совпадают с profile. Из mass/volume Worker report
+   обеих реализаций получается плотность 7850 кг/м³ (числовой допуск 1e-6).
+3. Реальная кнопка «Ссылка» proto-3 копирует `#iso4017?size=M10&l=40`; после
+   reload у него сохраняются grade=8.8/finish=zinc на этом snapshot.
+4. Этот сокращённый URL в нашем inspector отклоняется без изменения модели.
+   Сообщение теперь объясняет, что grade/finish опущены, и предлагает указать их
+   явно — **не** подставляет их молча.
+5. Явное восстановление двух полей → повторная проверка → consent → применение
+   zinc_clear/M10×40 в proto-4 → успешный local URL reload. Обе страницы без
+   uncaught/shader console errors; screenshots просмотрены.
+
+Runtime observations: proto-3 **31.322531 г / 3990.131357 мм³**, proto-4 draft
+**30.431407 г / 3876.612306 мм³**. Разница около **0.891125 г**, при одинаковой
+плотности. Это разные geometry/tessellation policies (местный draft и исходные
+peer defaults), **не** доказательство равной массы или превосходства одной модели.
+Причина разницы профилей/геометрии здесь не локализована; полный геометрический
+аудит — отдельная задача, не исправлять плотность ради совпадения массы.
+
+```bash
+# После скачивания snapshot командой выше; original peer dependencies, без lifecycle scripts:
+npm ci --prefix out/labs-bolt/proto3 --ignore-scripts
+npm run test:bolt-roundtrip -- --peer-dir out/labs-bolt/proto3
+```
+
+Команда явно исполняет reviewed peer `npm run build`, затем локальный build;
+без --peer-dir отказывает, сеть/install автоматически не запускает. Chromium и
+Playwright — из root npm ci. Все generated builds/logs/screenshots/runtime report —
+в ignored `out/labs-bolt/browser-replay/`. Порты выделяются локально и закрываются;
+приложения обслуживаются как static production output без dev proxy/модификации
+конфига. URL из пользовательского текста не загружается.
+
+`npm run verify` не запускает peer build/browser: он проверяет recorded hashes и
+8 source-guard tests (mutation/inventory/build script/symlink cases) offline.
+Report не является подписью/сертификатом; при source drift нужен новый реальный
+replay, а не ручное обновление hashes. Проверен один desktop-сценарий, не весь peer
+UI/visual/a11y suite и не независимый adoption. Следующий полезный шаг — локализовать
+разницу геометрии и отдельно получить peer replay, прежде чем расширять presets.

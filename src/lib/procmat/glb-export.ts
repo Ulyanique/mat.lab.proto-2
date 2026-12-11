@@ -69,6 +69,38 @@ async function canvasFromBlob(blob: Blob): Promise<HTMLCanvasElement> {
   }
 }
 
+/**
+ * Build the 1 m reference sphere with tiled UVs and Gram-Schmidt orthonormalized tangents
+ * (including degenerate North/South pole vertices) so gltf-validator reports 0 errors and 0 warnings.
+ */
+export function buildReferenceSphereGeometry(tiling: number): THREE.SphereGeometry {
+  const geom = new THREE.SphereGeometry(0.5, 64, 32);
+  const uv = geom.getAttribute("uv");
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * tiling, uv.getY(i) * tiling);
+  geom.computeTangents();
+  const nrm = geom.getAttribute("normal");
+  const tan = geom.getAttribute("tangent");
+  const nVec = new THREE.Vector3();
+  const tVec = new THREE.Vector3();
+  for (let i = 0; i < tan.count; i++) {
+    nVec.fromBufferAttribute(nrm, i);
+    if (nVec.lengthSq() < 1e-12) nVec.set(0, 1, 0);
+    else nVec.normalize();
+    nrm.setXYZ(i, nVec.x, nVec.y, nVec.z);
+
+    tVec.set(tan.getX(i), tan.getY(i), tan.getZ(i));
+    tVec.addScaledVector(nVec, -tVec.dot(nVec));
+    if (tVec.lengthSq() < 1e-8) {
+      if (Math.abs(nVec.y) < 0.9) tVec.set(0, 1, 0).cross(nVec).normalize();
+      else tVec.set(0, 0, 1).cross(nVec).normalize();
+    } else {
+      tVec.normalize();
+    }
+    tan.setXYZW(i, tVec.x, tVec.y, tVec.z, tan.getW(i) < 0 ? -1 : 1);
+  }
+  return geom;
+}
+
 /** Build a self-contained GLB with a UV-mapped reference sphere; bitmaps are baked at t=0. */
 export async function createGlb(
   graph: MaterialGraph,
@@ -106,9 +138,7 @@ export async function createGlb(
     textures.push(t);
     return t;
   };
-  const geom = new THREE.SphereGeometry(0.5, 64, 32);
-  const uv = geom.getAttribute("uv");
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * tiling, uv.getY(i) * tiling);
+  const geom = buildReferenceSphereGeometry(tiling);
   const mat = new THREE.MeshStandardMaterial();
   try {
     mat.name = graph.name;

@@ -7,16 +7,20 @@ import type { MaterialGraph, SocketType } from "@/lib/procmat/types";
 import { useStore } from "@/studio/store";
 
 const CAT_COLOR: Record<string, string> = {
-  Вход: "#8a8a92",
-  Координаты: "#6aa6e0",
-  Шум: "#d49a4a",
-  Паттерн: "#c27a6a",
-  Математика: "#9a8ad6",
-  Цвет: "#e0c050",
-  Фильтр: "#6ac0a0",
-  Выход: "#ff7a1a",
+  Вход: "var(--cat-input)",
+  Координаты: "var(--cat-coord)",
+  Шум: "var(--cat-noise)",
+  Паттерн: "var(--cat-pattern)",
+  Математика: "var(--cat-math)",
+  Цвет: "var(--cat-color)",
+  Фильтр: "var(--cat-filter)",
+  Выход: "var(--cat-output)",
 };
-const TYPE_COLOR: Record<SocketType, string> = { f: "#a8a8b0", c: "#e0a84a", v: "#6aa6e0" };
+const TYPE_COLOR: Record<SocketType, string> = {
+  f: "var(--sock-f)",
+  c: "var(--sock-c)",
+  v: "var(--sock-v)",
+};
 const portY = (i: number) => HEAD_H + PAD + i * ROW_H + ROW_H / 2;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
@@ -400,7 +404,7 @@ export function NodeEditor() {
               key={w.key}
               d={w.d}
               fill="none"
-              stroke={w.hot ? "#f2f2f4" : TYPE_COLOR[w.type]}
+              stroke={w.hot ? "var(--color-fg)" : TYPE_COLOR[w.type]}
               strokeOpacity={w.hot ? 0.95 : 0.6}
               strokeWidth={w.hot ? 2 : 1.5}
             />

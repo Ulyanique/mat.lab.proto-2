@@ -53,7 +53,9 @@ export const SMOKE_MAX = 80;
 export const DEFAULT_SMOKE = { count: 22, life: 3.2, rise: 0.75, size: 150, seed: 7 };
 
 /** Нормализует параметры дыма. null — некорректный ввод. */
-export function normalizeSmoke(raw: unknown): { count: number; life: number; rise: number; size: number; seed: number } | null {
+export function normalizeSmoke(
+  raw: unknown,
+): { count: number; life: number; rise: number; size: number; seed: number } | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Partial<import("./types").FxSmoke>;
   return {
@@ -81,7 +83,7 @@ export function buildSparkAttrs(sparks: FxSparks, radius = 0.5): SparkAttrs {
   const count = Math.max(0, Math.min(SPARKS_MAX, Math.round(sparks.count)));
   const origins = new Float32Array(count * 3);
   const seeds = new Float32Array(count * 4);
-  const rng = mulberry32((sparks.seed >>> 0) || 1);
+  const rng = mulberry32(sparks.seed >>> 0 || 1);
   for (let i = 0; i < count; i++) {
     // равномерная точка на сфере (Марсалья)
     const z = rng() * 2 - 1;

@@ -4,6 +4,7 @@ import { LanguageControl, useDocumentLanguage } from "@/i18n/LanguageControl";
 import { translateDiagnostic } from "@/i18n/diagnostic";
 import { LIBRARY } from "@/lib/procmat/library";
 import { useStore } from "@/studio/store";
+import { ThemeControl } from "@/theme";
 import { ErrorBoundary } from "@/ui/ErrorBoundary";
 import { Inspector } from "@/ui/Inspector";
 import { Library } from "@/ui/Library";
@@ -28,6 +29,7 @@ function Header() {
     <header className="flex h-10 shrink-0 items-center gap-3 overflow-x-auto border-b border-line bg-bg1 px-3">
       <h1 className="mono m-0 text-[11px] font-semibold tracking-[0.28em]">PROCMAT</h1>
       <LanguageControl />
+      <ThemeControl />
       {draftRestored && (
         <button
           className="ghost !h-6 !text-[10px] !text-acc"

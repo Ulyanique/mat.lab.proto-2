@@ -16,9 +16,10 @@ import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, statSync, readFileSync } from "node:fs";
 import JSZip from "jszip";
 import { build } from "esbuild";
+import { validateBytes } from "gltf-validator";
 import { checkKeyboardGraph, checkPointerGraph } from "./keyboard-smoke.mjs";
 import { checkLanguage } from "./i18n-smoke.mjs";
-import { checkAccessibility } from "./axe-smoke.mjs";
+import { checkAccessibility, checkThemeContract } from "./axe-smoke.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import chromium, { inflate } from "@sparticuz/chromium";
@@ -109,6 +110,7 @@ async function main() {
     });
 
     const page = await browser.newPage();
+    await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "dark" }]);
     const errors = [];
     page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
     page.on("console", (m) => {
@@ -429,6 +431,10 @@ async function main() {
         if (bytes.subarray(start, start + 8).toString("hex") !== "89504e470d0a1a0a")
           throw new Error("встроенная карта не PNG");
       }
+      const glbValidation = await validateBytes(new Uint8Array(bytes));
+      if (glbValidation.issues.numErrors > 0 || glbValidation.issues.numWarnings > 0) {
+        throw new Error(`gltf-validator (BLEND): ${JSON.stringify(glbValidation.issues)}`);
+      }
       const bundle = await build({
         entryPoints: [path.join(ROOT, "scripts/glb-loader-smoke.js")],
         bundle: true,
@@ -458,7 +464,13 @@ async function main() {
       const maskJson = JSON.parse(maskBytes.subarray(20, 20 + maskBytes.readUInt32LE(12)).toString("utf8"));
       if (maskJson.materials[0].alphaMode !== "MASK" || maskJson.materials[0].alphaCutoff !== 0)
         throw new Error("GLB: MASK с нулевым cutoff потерян");
-      console.log(`[visual] GLB embedded=${json.images.length}, MASK cutoff=0, GLTFLoader ${JSON.stringify(loaded)}`);
+      const maskValidation = await validateBytes(new Uint8Array(maskBytes));
+      if (maskValidation.issues.numErrors > 0 || maskValidation.issues.numWarnings > 0) {
+        throw new Error(`gltf-validator (MASK): ${JSON.stringify(maskValidation.issues)}`);
+      }
+      console.log(
+        `[visual] GLB embedded=${json.images.length}, MASK cutoff=0, gltf-validator=${glbValidation.validatorVersion} (0 errors, 0 warnings), GLTFLoader ${JSON.stringify(loaded)}`,
+      );
       await cdp.detach();
     } catch (e) {
       failGlb.push(e.message);
@@ -716,7 +728,12 @@ async function main() {
           if (m.type() === "error") errors.push(`axe console.error: ${m.text()}`);
         });
         console.log(
-          `[visual] axe (WCAG 2.1 A/AA + best-practice + LABS-018): ${JSON.stringify(
+          `[visual] theme (DECISIONS D-5): ${JSON.stringify(
+            await checkThemeContract(axePage, new URL("/?freeze=1&t=2", url).toString(), SHOTS),
+          )}`,
+        );
+        console.log(
+          `[visual] axe (WCAG 2.1 A/AA + best-practice + LABS-018 + dark/light): ${JSON.stringify(
             await checkAccessibility(axePage, new URL("/?freeze=1&t=2", url).toString(), {
               stl: path.join(ROOT, "src/part-viewer/fixtures/parts4-iso7089-m8.stl"),
               zip: steelZipPath,
