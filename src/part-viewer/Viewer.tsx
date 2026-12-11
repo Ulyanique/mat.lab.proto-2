@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLanguage, useT, type Language } from "@/i18n";
 import { LanguageControl, useDocumentLanguage } from "@/i18n/LanguageControl";
 import { translateDiagnostic } from "@/i18n/diagnostic";
+import { translateMaterialName } from "@/i18n/presets";
 import { computeMassGrams } from "@/lib/procmat/density";
 import { loadPart } from "./geometry";
 import { readPreviewMaps } from "./maps";
@@ -32,6 +33,7 @@ export default function Viewer() {
     volumeMm3: number | null;
   } | null>(null);
   const [maps, setMaps] = useState<{
+    id: string;
     name: string;
     scaleMm: number;
     density?: number;
@@ -39,10 +41,12 @@ export default function Viewer() {
   } | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
   useEffect(() => {
     const tokenRef = mapToken;
     try {
       scene.current = new PartScene(canvas.current!);
+      setSceneReady(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -66,8 +70,10 @@ export default function Viewer() {
     }
   }
 
+  const viewportState = error ? "error" : busy ? "busy" : sceneReady ? "ready" : "busy";
+
   return (
-    <main className="flex h-full flex-col bg-bg0" data-part-viewer>
+    <div className="flex h-full flex-col bg-bg0" data-part-viewer>
       <header className="flex h-12 shrink-0 items-center gap-4 overflow-x-auto border-b border-line px-4">
         <a className="mono text-acc" href="./index.html">
           PROCMAT
@@ -82,7 +88,10 @@ export default function Viewer() {
         </a>
       </header>
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        <aside className="flex w-full shrink-0 flex-col gap-4 overflow-auto border-r border-line bg-bg1 p-5 md:w-80">
+        <aside
+          aria-label={t("Общий просмотр")}
+          className="flex w-full shrink-0 flex-col gap-4 overflow-auto border-r border-line bg-bg1 p-5 md:w-80"
+        >
           <div>
             <h1 className="mb-1 text-base">{t("Общий просмотр")}</h1>
             <p className="leading-relaxed text-dim">
@@ -127,7 +136,7 @@ export default function Viewer() {
             <span className="lbl">{t("02 · Карты ZIP")}</span>
             <span data-maps-name className="break-words">
               {maps
-                ? `${maps.name} · ${maps.scaleMm} ${language === "en" ? "mm/tile" : "мм/тайл"}${maps.density ? ` · ${maps.density} ${language === "en" ? "kg/m³" : "кг/м³"}` : ""}${maps.ignored.length ? ` · ${language === "en" ? "unused" : "не используются"}: ${maps.ignored.join(", ")}` : ""}`
+                ? `${translateMaterialName(language, maps.id, maps.name)} · ${maps.scaleMm} ${language === "en" ? "mm/tile" : "мм/тайл"}${maps.density ? ` · ${maps.density} ${language === "en" ? "kg/m³" : "кг/м³"}` : ""}${maps.ignored.length ? ` · ${language === "en" ? "unused" : "не используются"}: ${maps.ignored.join(", ")}` : ""}`
                 : t("Материал не загружен")}
             </span>
             <input
@@ -151,6 +160,7 @@ export default function Viewer() {
                   await scene.current.setMaps(pkg);
                   if (token !== mapToken.current) return;
                   setMaps({
+                    id: pkg.appearance.id,
                     name: pkg.appearance.name,
                     scaleMm: pkg.appearance.scaleMm,
                     density: pkg.appearance.density,
@@ -181,13 +191,13 @@ export default function Viewer() {
             </div>
           )}
         </aside>
-        <div className="relative min-h-[300px] min-w-0 flex-1">
+        <main className="relative min-h-[300px] min-w-0 flex-1" data-viewport-state={viewportState}>
           <canvas ref={canvas} className="h-full w-full" aria-label={t("3D просмотр детали")} />
           <div className="pointer-events-none absolute bottom-4 left-4 text-mute">
             {t("ЛКМ · вращать / колесо · масштаб")}
           </div>
-        </div>
+        </main>
       </div>
-    </main>
+    </div>
   );
 }

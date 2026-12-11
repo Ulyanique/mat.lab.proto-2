@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useLanguage, useT } from "@/i18n";
 import { LanguageControl, useDocumentLanguage } from "@/i18n/LanguageControl";
+import { translateDiagnostic } from "@/i18n/diagnostic";
 import { LIBRARY } from "@/lib/procmat/library";
 import { useStore } from "@/studio/store";
 import { ErrorBoundary } from "@/ui/ErrorBoundary";
@@ -25,7 +26,7 @@ function Header() {
   const file = useRef<HTMLInputElement>(null);
   return (
     <header className="flex h-10 shrink-0 items-center gap-3 overflow-x-auto border-b border-line bg-bg1 px-3">
-      <div className="mono text-[11px] font-semibold tracking-[0.28em]">PROCMAT</div>
+      <h1 className="mono m-0 text-[11px] font-semibold tracking-[0.28em]">PROCMAT</h1>
       <LanguageControl />
       {draftRestored && (
         <button
@@ -61,6 +62,7 @@ function Header() {
       </div>
       <input
         type="text"
+        aria-label={t("Название материала")}
         className="w-56 !border-transparent !bg-transparent text-[13px] hover:!border-line2 focus:!border-mute"
         value={name}
         onChange={(e) => rename(e.target.value)}
@@ -89,6 +91,7 @@ function Header() {
       <input
         ref={file}
         type="file"
+        aria-label={t("Импорт .json")}
         accept=".json,application/json"
         className="hidden"
         onChange={async (e) => {
@@ -144,6 +147,7 @@ function GraphDock() {
 }
 
 export default function App() {
+  const language = useLanguage((s) => s.language);
   const notice = useStore((s) => s.notice);
   useDocumentLanguage("PROCMAT — процедурные PBR-материалы", "PROCMAT — procedural PBR materials");
   useEffect(() => {
@@ -183,8 +187,12 @@ export default function App() {
           <Inspector />
         </div>
         {notice && (
-          <div className="mono pointer-events-none fixed bottom-14 left-1/2 -translate-x-1/2 border border-line2 bg-bg1 px-3 py-1.5 text-[11px]">
-            {notice}
+          <div
+            data-notice
+            aria-live="polite"
+            className="mono pointer-events-none fixed bottom-14 left-1/2 -translate-x-1/2 border border-line2 bg-bg1 px-3 py-1.5 text-[11px]"
+          >
+            {translateDiagnostic(language, notice)}
           </div>
         )}
       </div>

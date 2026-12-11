@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLanguage, useT } from "@/i18n";
 import { translateDiagnostic } from "@/i18n/diagnostic";
+import { translateVariantName } from "@/i18n/presets";
 import { EXPORT_MAPS, type ExportMapId } from "@/lib/procmat/baker";
 import { parseLink } from "@/lib/procmat/compiler";
 import { LIBRARY } from "@/lib/procmat/library";
@@ -41,7 +42,7 @@ function NodeParams({ nodeId }: { nodeId: string }) {
                   <button
                     className="ghost"
                     style={{ height: 20 }}
-                    aria-label={`${language === "en" ? "Disconnect" : "Отсоединить"} ${t(s.label)}`}
+                    aria-label={`${t("отсоед.")} ${t(s.label)}`}
                     onClick={() => disconnect(node.id, s.name)}
                   >
                     {t("отсоед.")}
@@ -77,6 +78,7 @@ function NodeParams({ nodeId }: { nodeId: string }) {
 
 function MaterialTab() {
   const t = useT();
+  const language = useLanguage((s) => s.language);
   const graph = useStore((s) => s.graph);
   const rename = useStore((s) => s.rename);
   const setCategory = useStore((s) => s.setCategory);
@@ -88,10 +90,21 @@ function MaterialTab() {
     <>
       <Section title="Материал">
         <Row label="Название">
-          <input type="text" className="w-full" value={graph.name} onChange={(e) => rename(e.target.value)} />
+          <input
+            type="text"
+            aria-label={t("Название")}
+            className="w-full"
+            value={graph.name}
+            onChange={(e) => rename(e.target.value)}
+          />
         </Row>
         <Row label="Категория">
-          <select className="w-full" value={graph.category} onChange={(e) => setCategory(e.target.value)}>
+          <select
+            aria-label={t("Категория")}
+            className="w-full"
+            value={graph.category}
+            onChange={(e) => setCategory(e.target.value)}
+          >
             {!cats.includes(graph.category) && <option>{graph.category}</option>}
             {cats.map((c) => (
               <option key={c} value={c}>
@@ -118,6 +131,7 @@ function MaterialTab() {
         <Row label="Интенсивность">
           <input
             type="range"
+            aria-label={t("Интенсивность")}
             className="slim"
             min={0.05}
             max={1}
@@ -131,7 +145,7 @@ function MaterialTab() {
           <div className="mt-1 flex flex-wrap gap-1">
             {graph.variants.map((v, i) => (
               <button key={v.name} className="ghost !border-line2" onClick={() => applyVariantAt(i)}>
-                {v.name}
+                {translateVariantName(language, graph.id, v.name)}
               </button>
             ))}
           </div>
@@ -258,7 +272,7 @@ function ExportTab() {
     <>
       <Section title="Карты текстур (PNG)">
         <Row label="Разрешение">
-          <select value={res} onChange={(e) => setRes(+e.target.value)}>
+          <select aria-label={t("Разрешение")} value={res} onChange={(e) => setRes(+e.target.value)}>
             {[512, 1024, 2048, 4096].map((r) => (
               <option key={r} value={r}>
                 {r} × {r}
@@ -269,6 +283,7 @@ function ExportTab() {
         <Row label="Размер тайла, мм">
           <input
             data-package-scale
+            aria-label={t("Размер тайла, мм")}
             type="number"
             min="0.001"
             max="1000000"
@@ -384,7 +399,13 @@ function ExportTab() {
             />
           </label>
         </div>
-        <textarea rows={14} spellCheck={false} value={edit ?? json} onChange={(e) => setEdit(e.target.value)} />
+        <textarea
+          aria-label={t("Материал как JSON")}
+          rows={14}
+          spellCheck={false}
+          value={edit ?? json}
+          onChange={(e) => setEdit(e.target.value)}
+        />
         <div className="flex gap-1.5">
           <button
             disabled={edit === null}
@@ -433,11 +454,12 @@ export function Inspector() {
     ["export", "Экспорт"],
   ];
   return (
-    <aside className="flex w-[324px] shrink-0 flex-col border-l border-line bg-bg1">
+    <aside aria-label={t("Инспектор")} className="flex w-[324px] shrink-0 flex-col border-l border-line bg-bg1">
       <div className="flex h-8 shrink-0 border-b border-line">
         {tabs.map(([k, l]) => (
           <button
             key={k}
+            aria-pressed={tab === k}
             onClick={() => setUi({ rightTab: k })}
             className={`!h-full flex-1 !border-0 !border-b ${tab === k ? "!border-fg text-fg" : "!border-transparent text-dim"} lbl !tracking-[0.1em]`}
           >

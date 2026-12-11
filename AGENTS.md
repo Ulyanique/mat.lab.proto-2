@@ -94,7 +94,7 @@ src/
 1. Собирает/берёт `BASE_URL` (можно указать на работающий dev-сервер).
 2. Проверяет: `<canvas>`, контекст WebGL2, `window.__studio`, список библиотеки (`data-library-item`).
 3. Снимает `screenshots/studio.png` + переключает материал и снимает второй кадр.
-4. Падает при console.error / pageerror / отсутствии WebGL2 / подозрительно пустом скриншоте.
+4. Падает при console.error / pageerror / отсутствии WebGL2 / подозрительно пустом скриншоте / любом нарушении `axe-core` (WCAG 2.1 A/AA + `best-practice` на 16 состояниях трёх страниц в RU/EN с негативным контролем мутации, LABS-007; готовность сцен — `data-viewport-state`, LABS-018).
 
 Скриншоты в `.gitignore`. Для «золотых» diff-тестов (сравнение с эталоном) использовать
 puppeteer `page.screenshot({ clip })` по вьюпорту + pixelmatch — при необходимости добавить.

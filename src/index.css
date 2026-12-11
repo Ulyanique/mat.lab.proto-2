@@ -8,9 +8,10 @@
   --color-line: #26262b;
   --color-line2: #34343a;
   --color-fg: #d6d6da;
-  --color-dim: #85858e;
-  --color-mute: #5a5a62;
+  --color-dim: #9a9aa4;
+  --color-mute: #8a8a94;
   --color-acc: #ff7a1a;
+  --color-focus: #ff7a1a;
   --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
@@ -112,6 +113,15 @@ input[type="number"]:focus,
 select:focus,
 textarea:focus {
   border-color: var(--color-mute);
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 select {
   padding-right: 2px;

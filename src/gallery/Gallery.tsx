@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { translate, useLanguage, useT, type Language } from "@/i18n";
 import { LanguageControl, useDocumentLanguage } from "@/i18n/LanguageControl";
+import { translateMaterialName } from "@/i18n/presets";
 import { graphUsesTime } from "@/lib/procmat/compiler";
 import { mergeViewHint } from "@/lib/procmat/view-hint";
 import { CATEGORIES, ENTRIES, filterEntries, origin, parseParams, type GalleryEntry } from "./data";
@@ -265,7 +266,7 @@ export default function Gallery() {
   return (
     <div className="flex h-screen flex-col bg-bg0 text-fg" data-gallery-state={state}>
       <header className="flex h-10 shrink-0 items-center gap-3 overflow-x-auto border-b border-line bg-bg1 px-3">
-        <div className="mono text-[11px] font-semibold tracking-[0.28em]">{t("LABS · ГАЛЕРЕЯ")}</div>
+        <h1 className="mono m-0 text-[11px] font-semibold tracking-[0.28em]">{t("LABS · ГАЛЕРЕЯ")}</h1>
         <div className="text-[11px] text-dim">
           {t(
             "витрина mat.lab.proto-2: материалы procmat/1 и покрытия parts.lab на одной сцене · подсказки показа применяются автоматически",
@@ -277,78 +278,85 @@ export default function Gallery() {
         </a>
       </header>
 
-      <div className="flex shrink-0 flex-wrap items-center gap-1.5 px-4 py-2.5">
-        {["Все", ...CATEGORIES].map((c) => {
-          const n = c === "Все" ? ENTRIES.length : ENTRIES.filter((e) => e.category === c).length;
-          return (
-            <button
-              key={c}
-              aria-pressed={cat === c}
-              onClick={() => setCat(c)}
-              className={
-                "rounded border px-2 py-0.5 text-[11px] " +
-                (cat === c ? "border-acc bg-acc/15 text-acc" : "border-line text-dim hover:text-fg")
-              }
-            >
-              {t(c)} · {n}
-            </button>
-          );
-        })}
-        <div className="mono ml-auto text-[11px] text-dim">
-          {shown.length} / {ENTRIES.length} · {state}
-        </div>
-      </div>
-
-      {error && (
-        <div role="alert" className="mx-4 mb-3 rounded border border-[#5a2a2a] bg-[#301414] px-3 py-2 text-[12px]">
-          {t("Ошибка рендера:")} {error}
-        </div>
-      )}
-
-      <div ref={gridRef} className="flex-1 overflow-y-auto px-4 pb-8">
-        <div className="grid grid-cols-[repeat(auto-fill,176px)] justify-between gap-x-2.5 gap-y-3">
-          {shown.map((e) => {
-            const spec = specOf(e);
-            const hl = hintLabel(spec, language);
-            // высота карточки — inline: глобальный безслойный `button { height: 24px }` (index.css)
-            // перебивает Tailwind-утилиты из @layer utilities
+      <main className="flex min-h-0 flex-1 flex-col" data-viewport-state={state}>
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5 px-4 py-2.5">
+          {["Все", ...CATEGORIES].map((c) => {
+            const n = c === "Все" ? ENTRIES.length : ENTRIES.filter((e) => e.category === c).length;
             return (
               <button
-                key={e.id}
-                data-gallery-item={e.id}
-                onClick={(event) => {
-                  openerRef.current = event.currentTarget;
-                  setSelId(e.id);
-                }}
-                style={{ height: 210 }}
-                className="group flex shrink-0 flex-col overflow-hidden rounded-md border border-line bg-bg1 text-left hover:border-dim"
+                key={c}
+                aria-pressed={cat === c}
+                onClick={() => setCat(c)}
+                className={
+                  "rounded border px-2 py-0.5 text-[11px] " +
+                  (cat === c ? "border-acc bg-acc/15 text-acc" : "border-line text-dim hover:text-fg")
+                }
               >
-                <div className="relative h-[176px] w-full shrink-0 bg-[#131315]">
-                  {thumbs[e.id] ? (
-                    <img src={thumbs[e.id]} alt={e.name} className="absolute inset-0 h-full w-full object-cover" />
-                  ) : (
-                    <div className="mono absolute inset-0 flex items-center justify-center text-[11px] text-mute">
-                      {state === "error" ? "—" : "…"}
-                    </div>
-                  )}
-                  {hl && (
-                    <div className="absolute bottom-1 left-1 rounded bg-black/55 px-1 py-0.5 text-[10px] text-amber-300">
-                      {hl}
-                    </div>
-                  )}
-                </div>
-                <div className="flex flex-col gap-0.5 border-t border-line px-2 py-1.5">
-                  <span className="truncate text-[12px]">{e.name}</span>
-                  <span className="mono truncate text-[10px] text-mute">
-                    {origin(e.id) === "parts.lab" ? "parts.lab · " : ""}
-                    {e.id}
-                  </span>
-                </div>
+                {t(c)} · {n}
               </button>
             );
           })}
+          <div className="mono ml-auto text-[11px] text-dim">
+            {shown.length} / {ENTRIES.length} · {state}
+          </div>
         </div>
-      </div>
+
+        {error && (
+          <div role="alert" className="mx-4 mb-3 rounded border border-[#5a2a2a] bg-[#301414] px-3 py-2 text-[12px]">
+            {t("Ошибка рендера:")} {error}
+          </div>
+        )}
+
+        <div ref={gridRef} className="flex-1 overflow-y-auto px-4 pb-8">
+          <div className="grid grid-cols-[repeat(auto-fill,176px)] justify-between gap-x-2.5 gap-y-3">
+            {shown.map((e) => {
+              const spec = specOf(e);
+              const hl = hintLabel(spec, language);
+              const displayName = translateMaterialName(language, e.id, e.name);
+              // высота карточки — inline: глобальный безслойный `button { height: 24px }` (index.css)
+              // перебивает Tailwind-утилиты из @layer utilities
+              return (
+                <button
+                  key={e.id}
+                  data-gallery-item={e.id}
+                  onClick={(event) => {
+                    openerRef.current = event.currentTarget;
+                    setSelId(e.id);
+                  }}
+                  style={{ height: 210 }}
+                  className="group flex shrink-0 flex-col overflow-hidden rounded-md border border-line bg-bg1 text-left hover:border-dim"
+                >
+                  <div className="relative h-[176px] w-full shrink-0 bg-[#131315]">
+                    {thumbs[e.id] ? (
+                      <img
+                        src={thumbs[e.id]}
+                        alt={displayName}
+                        className="absolute inset-0 h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="mono absolute inset-0 flex items-center justify-center text-[11px] text-mute">
+                        {state === "error" ? "—" : "…"}
+                      </div>
+                    )}
+                    {hl && (
+                      <div className="absolute bottom-1 left-1 rounded bg-black/55 px-1 py-0.5 text-[10px] text-amber-300">
+                        {hl}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-0.5 border-t border-line px-2 py-1.5">
+                    <span className="truncate text-[12px]">{displayName}</span>
+                    <span className="mono truncate text-[10px] text-mute">
+                      {origin(e.id) === "parts.lab" ? "parts.lab · " : ""}
+                      {e.id}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </main>
 
       {selected && (
         <div
@@ -366,7 +374,7 @@ export default function Gallery() {
           >
             <div className="flex items-center gap-2">
               <div id="gallery-viewer-title" className="text-[13px] font-medium">
-                {selected.name}
+                {translateMaterialName(language, selected.id, selected.name)}
               </div>
               <div className="mono text-[11px] text-mute">
                 {t(selected.category)} · {selected.id}

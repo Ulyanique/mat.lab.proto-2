@@ -18,6 +18,7 @@ import JSZip from "jszip";
 import { build } from "esbuild";
 import { checkKeyboardGraph, checkPointerGraph } from "./keyboard-smoke.mjs";
 import { checkLanguage } from "./i18n-smoke.mjs";
+import { checkAccessibility } from "./axe-smoke.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import chromium, { inflate } from "@sparticuz/chromium";
@@ -705,11 +706,37 @@ async function main() {
       failI18n.push(e.message);
     }
 
+    const failAxe = [];
+    try {
+      const context = await browser.createBrowserContext();
+      try {
+        const axePage = await context.newPage();
+        axePage.on("pageerror", (e) => errors.push(`axe pageerror: ${e.message}`));
+        axePage.on("console", (m) => {
+          if (m.type() === "error") errors.push(`axe console.error: ${m.text()}`);
+        });
+        console.log(
+          `[visual] axe (WCAG 2.1 A/AA + best-practice + LABS-018): ${JSON.stringify(
+            await checkAccessibility(axePage, new URL("/?freeze=1&t=2", url).toString(), {
+              stl: path.join(ROOT, "src/part-viewer/fixtures/parts4-iso7089-m8.stl"),
+              zip: steelZipPath,
+              invalidStl: path.join(ROOT, "package.json"),
+            }),
+          )}`,
+        );
+      } finally {
+        await context.close();
+      }
+    } catch (e) {
+      failAxe.push(e.message);
+    }
+
     const fail = [];
     if (!probe.hasCanvas) fail.push("нет <canvas> на странице");
     if (!probe.webgl2) fail.push("WebGL2 контекст не создался (SwiftShader)");
     if (!probe.studio) fail.push("window.__studio не найден — Studio не смонтировалась");
     if (shotSize < 20_000) fail.push(`скриншот подозрительно мал: ${shotSize} байт (вероятно пустой экран)`);
+    if (failAxe.length) fail.push(`доступность (axe): ${failAxe.join("; ")}`);
     if (failI18n.length) fail.push(`локализация: ${failI18n.join("; ")}`);
     if (failKeyboard.length) fail.push(`клавиатура графа: ${failKeyboard.join("; ")}`);
     if (failMicro.length) fail.push(`микрорельеф: ${failMicro.join("; ")}`);

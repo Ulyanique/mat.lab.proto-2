@@ -375,4 +375,14 @@ export const english: Readonly<Record<string, string>> = {
     "The graph changed. Connection canceled; choose a port again.",
   "Tab — узлы и порты · Enter — выбрать / связать · Escape — отмена · Del — удалить / отсоединить · стрелки — переместить (Shift: 50)":
     "Tab — nodes and ports · Enter — select / connect · Escape — cancel · Del — delete / disconnect · arrows — move (Shift: 50)",
+  Инспектор: "Inspector",
+  "Название материала": "Material name",
+  "3D предпросмотр материала": "3D material preview",
+  "Сохранено в «Мои»": "Saved to My materials",
+  "Материал загружен": "Material loaded",
+  "Файл слишком большой (лимит 5 МБ)": "File is too large (limit 5 MB)",
+  "Не найден материал схемы procmat/1": "No procmat/1 material found",
+  "Нет массива nodes": "Missing nodes array",
+  "Узел без id": "Node without id",
+  "В графе нет узла output": "Graph has no output node",
 };

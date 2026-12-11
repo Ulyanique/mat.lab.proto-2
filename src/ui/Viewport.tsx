@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useLanguage, useT } from "@/i18n";
+import { translateDiagnostic } from "@/i18n/diagnostic";
+import { translateMaterialName } from "@/i18n/presets";
 import { Studio, type Channel, type EnvName, type Primitive, type Tone } from "@/studio/Studio";
 import { studioHolder, download, useStore } from "@/studio/store";
 
@@ -39,7 +41,12 @@ function Seg<T extends string>({
   return (
     <div className="flex">
       {items.map(([k, l], i) => (
-        <button key={k} className={`${value === k ? "on" : ""} ${i > 0 ? "!-ml-px" : ""}`} onClick={() => onChange(k)}>
+        <button
+          key={k}
+          aria-pressed={value === k}
+          className={`${value === k ? "on" : ""} ${i > 0 ? "!-ml-px" : ""}`}
+          onClick={() => onChange(k)}
+        >
           {language === "en" && k === "knot" ? "Knot" : t(l)}
         </button>
       ))}
@@ -56,6 +63,7 @@ export function Viewport() {
   const setView = useStore((s) => s.setView);
   const error = useStore((s) => s.error);
   const stats = useStore((s) => s.stats);
+  const graphId = useStore((s) => s.graph.id);
   const name = useStore((s) => s.graph.name);
 
   useEffect(() => {
@@ -129,10 +137,18 @@ export function Viewport() {
         <Seg items={PRIMS} value={view.primitive} onChange={(v) => setView({ primitive: v })} />
         <Seg items={CHANNELS} value={view.channel} onChange={(v) => setView({ channel: v })} />
       </div>
-      <div ref={wrapRef} className="relative min-h-0 flex-1 bg-bg0">
-        <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+      <div
+        ref={wrapRef}
+        data-viewport-state={error ? "error" : stats ? "ready" : "busy"}
+        className="relative min-h-0 flex-1 bg-bg0"
+      >
+        <canvas
+          ref={canvasRef}
+          aria-label={t("3D предпросмотр материала")}
+          className="absolute inset-0 h-full w-full"
+        />
         <div className="pointer-events-none absolute left-3 top-2.5 flex flex-col gap-0.5">
-          <span className="lbl !text-fg/70">{name}</span>
+          <span className="lbl !text-fg/70">{translateMaterialName(language, graphId, name)}</span>
           {stats && (
             <span className="mono text-[10px] text-mute">
               {stats.res}² · {stats.ms.toFixed(1)} {language === "en" ? "ms" : "мс"}
@@ -140,8 +156,11 @@ export function Viewport() {
           )}
         </div>
         {error && (
-          <div className="absolute inset-x-3 bottom-3 border border-acc bg-bg0/90 p-2 text-acc mono text-[10.5px]">
-            {error}
+          <div
+            role="alert"
+            className="absolute inset-x-3 bottom-3 border border-acc bg-bg0/95 p-2 text-acc mono text-[10.5px]"
+          >
+            {translateDiagnostic(language, error)}
           </div>
         )}
       </div>
@@ -166,10 +185,18 @@ export function Viewport() {
             <option value="light">{t("Светлый")}</option>
           </select>
         </label>
-        <button className={view.floor ? "on" : ""} onClick={() => setView({ floor: !view.floor })}>
+        <button
+          aria-pressed={view.floor}
+          className={view.floor ? "on" : ""}
+          onClick={() => setView({ floor: !view.floor })}
+        >
           {t("Подложка")}
         </button>
-        <button className={view.displace ? "on" : ""} onClick={() => setView({ displace: !view.displace })}>
+        <button
+          aria-pressed={view.displace}
+          className={view.displace ? "on" : ""}
+          onClick={() => setView({ displace: !view.displace })}
+        >
           {t("Смещение")}
         </button>
         <button
@@ -185,10 +212,15 @@ export function Viewport() {
         >
           {t("Микрорельеф")}
         </button>
-        <button className={view.autoRotate ? "on" : ""} onClick={() => setView({ autoRotate: !view.autoRotate })}>
+        <button
+          aria-pressed={view.autoRotate}
+          className={view.autoRotate ? "on" : ""}
+          onClick={() => setView({ autoRotate: !view.autoRotate })}
+        >
           {t("Вращение")}
         </button>
         <button
+          aria-pressed={view.bloom}
           className={view.bloom ? "on" : ""}
           onClick={() => setView({ bloom: !view.bloom })}
           title={

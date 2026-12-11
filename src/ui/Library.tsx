@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useT } from "@/i18n";
+import { useLanguage, useT } from "@/i18n";
+import { translateMaterialName } from "@/i18n/presets";
 import { graphSignature } from "@/lib/procmat/compiler";
 import { LIBRARY } from "@/lib/procmat/library";
 import { studioHolder, useStore } from "@/studio/store";
@@ -16,6 +17,7 @@ const hashStr = (s: string) => {
 
 export function Library() {
   const t = useT();
+  const language = useLanguage((s) => s.language);
   const builtInCategories = new Set([...LIBRARY.map((m) => m.category), "Мои", "Все"]);
   const categoryLabel = (category: string) => (builtInCategories.has(category) ? t(category) : category);
   const user = useStore((s) => s.user);
@@ -30,7 +32,10 @@ export function Library() {
   const list = all.filter(
     (m) =>
       (cat === "Все" || m.category === cat) &&
-      (!q || `${m.name} ${m.id} ${(m.tags ?? []).join(" ")}`.toLowerCase().includes(q.toLowerCase())),
+      (!q ||
+        `${m.name} ${translateMaterialName("en", m.id, m.name)} ${m.id} ${(m.tags ?? []).join(" ")}`
+          .toLowerCase()
+          .includes(q.toLowerCase())),
   );
   const scrollRef = useRef<HTMLDivElement>(null);
   /** id элементов, попадающих в viewport (+240px запас) — они получают приоритет миниатюр */
@@ -177,7 +182,7 @@ export function Library() {
   }, [user, thumbs]);
 
   return (
-    <aside className="flex w-[264px] shrink-0 flex-col border-r border-line bg-bg1">
+    <aside aria-label={t("Библиотека")} className="flex w-[264px] shrink-0 flex-col border-r border-line bg-bg1">
       <div className="space-y-2 border-b border-line p-2.5">
         <div className="flex items-center justify-between">
           <span className="lbl">{t("Библиотека")}</span>
@@ -197,6 +202,7 @@ export function Library() {
           {cats.map((c) => (
             <button
               key={c}
+              aria-pressed={cat === c}
               className={`ghost !h-5 !px-0 !border-0 !border-b ${cat === c ? "!border-fg text-fg" : "!border-transparent text-dim"} hover:!bg-transparent`}
               onClick={() => setCat(c)}
             >
@@ -206,36 +212,46 @@ export function Library() {
         </div>
       </div>
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
-        {list.map((m) => (
-          <div
-            key={m.id}
-            data-library-item={m.id}
-            onClick={() => load(m)}
-            className={`group flex cursor-pointer items-center gap-2.5 border-b border-line px-2.5 py-1.5 hover:bg-bg2 ${curId === m.id ? "bg-bg3 shadow-[inset_2px_0_0_var(--color-acc)]" : ""}`}
-          >
-            <div className="h-10 w-10 shrink-0 border border-line bg-bg0">
-              {thumbs[m.id] && (
-                <img src={thumbs[m.id]} alt="" className="h-full w-full object-cover" draggable={false} />
+        {list.map((m) => {
+          const displayName = translateMaterialName(language, m.id, m.name);
+          const selected = curId === m.id;
+          return (
+            <div
+              key={m.id}
+              className={`group flex items-center border-b border-line hover:bg-bg2 ${selected ? "bg-bg3 shadow-[inset_2px_0_0_var(--color-acc)]" : ""}`}
+            >
+              <button
+                type="button"
+                data-library-item={m.id}
+                aria-pressed={selected}
+                onClick={() => load(m)}
+                style={{ height: "auto" }}
+                className="flex min-w-0 flex-1 items-center gap-2.5 !border-0 !bg-transparent !px-2.5 !py-1.5 text-left hover:!bg-transparent"
+              >
+                <div className="h-10 w-10 shrink-0 border border-line bg-bg0">
+                  {thumbs[m.id] && (
+                    <img src={thumbs[m.id]} alt="" className="h-full w-full object-cover" draggable={false} />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-[12px]">{displayName}</div>
+                  <div className="lbl truncate !text-[9px] !text-mute">{categoryLabel(m.category)}</div>
+                </div>
+              </button>
+              {m.id.startsWith("user.") && (
+                <button
+                  type="button"
+                  className="ghost mr-2 !h-5 !w-5 shrink-0 !p-0 opacity-0 focus:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100"
+                  title={t("Удалить")}
+                  aria-label={`${t("Удалить")} ${displayName}`}
+                  onClick={() => del(m.id)}
+                >
+                  ×
+                </button>
               )}
             </div>
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-[12px]">{m.name}</div>
-              <div className="lbl truncate !text-[9px] !text-mute">{categoryLabel(m.category)}</div>
-            </div>
-            {m.id.startsWith("user.") && (
-              <button
-                className="ghost hidden !h-5 !w-5 !p-0 group-hover:block"
-                title={t("Удалить")}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  del(m.id);
-                }}
-              >
-                ×
-              </button>
-            )}
-          </div>
-        ))}
+          );
+        })}
         {list.length === 0 && <div className="p-4 text-mute">{t("Ничего не найдено")}</div>}
       </div>
     </aside>

@@ -15,10 +15,12 @@ export function LanguageControl() {
         onChange={(event) => setLanguage(event.target.value === "en" ? "en" : "ru")}
       >
         <option value="ru">RU</option>
-        <option value="en">EN · partial</option>
+        <option value="en">EN</option>
       </select>
       <span id="language-scope" className="sr-only">
-        English is partial: material names and some diagnostics remain in Russian. Английский перевод пока неполный.
+        Interface, built-in presets and known diagnostics are translated; user text, file names and raw browser/WebGL
+        errors stay unchanged. Переведены интерфейс, встроенные пресеты и известные диагностики; пользовательский текст,
+        имена файлов и сырые ошибки браузера/WebGL не изменяются.
       </span>
     </>
   );

@@ -58,6 +58,47 @@ export async function checkLanguage(page, url, assets = null) {
       (o) => o.value === "__proto__" && o.textContent === "__proto__",
     ),
   );
+  // Check English preset names, English library search, keyboard selection and validation notice
+  const libraryPresetsOk = await page.evaluate(() => {
+    const oak = document.querySelector('[data-library-item="wood.oak"]')?.textContent ?? "";
+    const galv = document.querySelector('[data-library-item="metal.galvanized"]')?.textContent ?? "";
+    return oak.includes("Oak") && galv.includes("Galvanized steel");
+  });
+  if (!libraryPresetsOk) throw new Error("названия пресетов библиотеки не переведены на EN");
+  const searchInput = await page.$('aside[aria-label="Library"] input[aria-label="Search…"]');
+  await searchInput.click({ clickCount: 3 });
+  await searchInput.type("stainless");
+  await page.waitForFunction(() => Boolean(document.querySelector('[data-library-item="metal.steel"]')));
+  await page.focus('[data-library-item="metal.steel"]');
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(
+    () =>
+      window.__store.getState().graph.id === "metal.steel" && document.body.textContent.includes("Brushed titanium"),
+  );
+  await searchInput.click({ clickCount: 3 });
+  await page.keyboard.press("Backspace");
+  await page.evaluate(() => {
+    const store = window.__store.getState();
+    store.importText('{"schema":"procmat/1","id":"bad","name":"x","category":"Мои","nodes":[]}');
+  });
+  await page.waitForFunction(() =>
+    document
+      .querySelector("[data-notice]")
+      ?.textContent?.includes("Import failed: Exactly one output node is required (found 0)"),
+  );
+  await page.evaluate(() => {
+    const store = window.__store.getState();
+    store.loadMaterial({
+      schema: "procmat/1",
+      id: "i18n-test",
+      name: "Название пользователя",
+      category: "__proto__",
+      nodes: [
+        { id: "n1", type: "input.value", pos: [50, 50] },
+        { id: "out", type: "output", pos: [350, 50] },
+      ],
+    });
+  });
   await page.focus('[data-port="out"][data-node="n1"]');
   await page.keyboard.press("Enter");
   for (let i = 0; i < 200; i++) {
@@ -102,6 +143,7 @@ export async function checkLanguage(page, url, assets = null) {
     return (
       text.includes("LABS · GALLERY") &&
       text.includes("Fire and emission ·") &&
+      text.includes("Lava (flowing stream)") &&
       badges.some((b) => b?.includes("ACES · dark background · bloom"))
     );
   });
@@ -171,7 +213,7 @@ export async function checkLanguage(page, url, assets = null) {
     await (await page.$("[data-maps-input]")).uploadFile(assets.zip);
     await page.waitForFunction(
       () =>
-        document.querySelector("[data-maps-name]")?.textContent.includes("25 mm/tile") &&
+        document.querySelector("[data-maps-name]")?.textContent.includes("Galvanized steel · 25 mm/tile") &&
         document.querySelector("[data-part-mass]")?.textContent.includes("1.825 g (0.232 cm³ × 7.85 g/cm³)"),
       { timeout: 60000 },
     );
@@ -180,14 +222,14 @@ export async function checkLanguage(page, url, assets = null) {
       () =>
         document.documentElement.lang === "ru" &&
         document.querySelector("[data-part-name]")?.textContent.includes("16.0 × 16.0 × 1.6 мм") &&
-        document.querySelector("[data-maps-name]")?.textContent.includes("25 мм/тайл") &&
+        document.querySelector("[data-maps-name]")?.textContent.includes("Оцинкованная сталь · 25 мм/тайл") &&
         document.querySelector("[data-part-mass]")?.textContent.includes("1.825 г (0.232 см³ × 7.85 г/см³)"),
     );
     await page.select("[data-language]", "en");
     await page.waitForFunction(
       () =>
         document.documentElement.lang === "en" &&
-        document.querySelector("[data-maps-name]")?.textContent.includes("25 mm/tile") &&
+        document.querySelector("[data-maps-name]")?.textContent.includes("Galvanized steel · 25 mm/tile") &&
         document.querySelector("[data-part-mass]")?.textContent.includes("1.825 g"),
     );
   }
@@ -195,6 +237,8 @@ export async function checkLanguage(page, url, assets = null) {
     en: true,
     ru: true,
     persisted: true,
+    presetsAndVariants: true,
+    validationDiagnostics: true,
     nodeSearch: true,
     englishKeyboard: true,
     exportWarnings: true,

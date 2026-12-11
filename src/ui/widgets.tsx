@@ -198,6 +198,7 @@ export function ParamWidget({
             <button
               style={{ width: 26, padding: 0 }}
               title={language === "en" ? "Random seed" : "Случайный seed"}
+              aria-label={language === "en" ? "Random seed" : "Случайный seed"}
               onClick={() => onChange(Math.floor(Math.random() * 9999))}
             >
               ⚄
