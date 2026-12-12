@@ -1,0 +1,272 @@
+{
+  "schema": "procmat/1",
+  "id": "wood_mahogany",
+  "name": "Красное дерево",
+  "category": "Дерево",
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "warp",
+      "type": "warp.noise",
+      "pos": [
+        30,
+        20
+      ],
+      "params": {
+        "octaves": 3,
+        "amount": 0.05,
+        "seed": 44
+      }
+    },
+    {
+      "id": "lowfreq",
+      "type": "noise.fbm",
+      "pos": [
+        296,
+        20
+      ],
+      "params": {
+        "scaleX": 2,
+        "scaleY": 3,
+        "octaves": 3,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 49
+      }
+    },
+    {
+      "id": "rings",
+      "type": "gradient.linear",
+      "pos": [
+        562,
+        20
+      ],
+      "params": {
+        "axis": "x",
+        "mode": "saw",
+        "freq": 12,
+        "phase": 0
+      }
+    },
+    {
+      "id": "fibers",
+      "type": "noise.fbm",
+      "pos": [
+        296,
+        280
+      ],
+      "params": {
+        "scaleX": 130,
+        "scaleY": 2,
+        "octaves": 4,
+        "gain": 0.6,
+        "type": "fbm",
+        "seed": 53
+      }
+    },
+    {
+      "id": "pores",
+      "type": "noise.fbm",
+      "pos": [
+        296,
+        540
+      ],
+      "params": {
+        "scaleX": 208,
+        "scaleY": 44,
+        "octaves": 2,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 57
+      }
+    },
+    {
+      "id": "poremask",
+      "type": "math.levels",
+      "pos": [
+        562,
+        258
+      ],
+      "params": {
+        "inLow": 0.58,
+        "inHigh": 0.78,
+        "gamma": 1,
+        "outLow": 0,
+        "outHigh": 0.35,
+        "clamp": true
+      },
+      "in": {
+        "in": "pores.value"
+      }
+    },
+    {
+      "id": "tone",
+      "type": "color.mix",
+      "pos": [
+        828,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.18
+      },
+      "in": {
+        "a": "rings.value",
+        "b": "fibers.value"
+      }
+    },
+    {
+      "id": "woodramp",
+      "type": "color.ramp",
+      "pos": [
+        1094,
+        20
+      ],
+      "params": {
+        "interp": "linear",
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#9a4a2c"
+          },
+          {
+            "p": 0.5,
+            "c": "#843a20"
+          },
+          {
+            "p": 0.9,
+            "c": "#5a2412"
+          },
+          {
+            "p": 1,
+            "c": "#43180c"
+          }
+        ]
+      },
+      "in": {
+        "in": "tone.color"
+      }
+    },
+    {
+      "id": "colorpores",
+      "type": "color.mix",
+      "pos": [
+        1360,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "b": "#2a0e06"
+      },
+      "in": {
+        "a": "woodramp.color",
+        "fac": "poremask.value"
+      }
+    },
+    {
+      "id": "rough",
+      "type": "math.levels",
+      "pos": [
+        562,
+        496
+      ],
+      "params": {
+        "inLow": 0.3,
+        "inHigh": 0.7,
+        "gamma": 1,
+        "outLow": 0.3,
+        "outHigh": 0.55,
+        "clamp": true
+      },
+      "in": {
+        "in": "fibers.value"
+      }
+    },
+    {
+      "id": "math1",
+      "type": "math.op",
+      "pos": [
+        1094,
+        210
+      ],
+      "params": {
+        "op": "mul",
+        "b": 0.6
+      },
+      "in": {
+        "a": "tone.color"
+      }
+    },
+    {
+      "id": "height",
+      "type": "color.mix",
+      "pos": [
+        1360,
+        214
+      ],
+      "params": {
+        "mode": "sub",
+        "clamp": true,
+        "fac": 0.6
+      },
+      "in": {
+        "a": "math1.value",
+        "b": "poremask.value"
+      }
+    },
+    {
+      "id": "ao",
+      "type": "math.levels",
+      "pos": [
+        562,
+        734
+      ],
+      "params": {
+        "inLow": 0.5,
+        "inHigh": 0.9,
+        "gamma": 1,
+        "outLow": 1,
+        "outHigh": 0.55,
+        "clamp": true
+      },
+      "in": {
+        "in": "pores.value"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        1626,
+        20
+      ],
+      "params": {
+        "heightScale": 0.025,
+        "ior": 1.5,
+        "specularIntensity": 0.7,
+        "attenuationColor": "#ffffff",
+        "attenuationDistance": 100,
+        "clearcoat": 0.5,
+        "clearcoatRoughness": 0.35,
+        "sheen": 0,
+        "sheenRoughness": 0.5,
+        "sheenColor": "#ffffff",
+        "iridescence": 0,
+        "iridescenceIOR": 1.3,
+        "iridMax": 400,
+        "anisotropy": 0,
+        "anisotropyRotation": 0,
+        "dispersion": 0,
+        "emissionStrength": 1
+      },
+      "in": {
+        "baseColor": "colorpores.color",
+        "roughness": "rough.value",
+        "height": "height.color",
+        "ao": "ao.value"
+      }
+    }
+  ]
+}

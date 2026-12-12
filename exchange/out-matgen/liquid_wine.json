@@ -1,0 +1,72 @@
+{
+  "schema": "procmat/1",
+  "id": "liquid_wine",
+  "name": "Красное вино",
+  "category": "Стекло и жидкости",
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "waves",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        20
+      ],
+      "params": {
+        "octaves": 6,
+        "gain": 0.6,
+        "seed": 5
+      }
+    },
+    {
+      "id": "__autoao",
+      "type": "filter.ao",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "radius": 12,
+        "strength": 1.2
+      },
+      "in": {
+        "in": "waves.value"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        296,
+        20
+      ],
+      "params": {
+        "baseColor": "#ffe8ea",
+        "roughness": 0.02,
+        "heightScale": 0.012,
+        "ior": 1.36,
+        "specularIntensity": 1,
+        "attenuationColor": "#7a0a22",
+        "attenuationDistance": 0.3,
+        "transmission": 1,
+        "thickness": 1.5,
+        "clearcoat": 0,
+        "clearcoatRoughness": 0.1,
+        "sheen": 0,
+        "sheenRoughness": 0.5,
+        "sheenColor": "#ffffff",
+        "iridescence": 0,
+        "iridescenceIOR": 1.3,
+        "iridMax": 400,
+        "anisotropy": 0,
+        "anisotropyRotation": 0,
+        "dispersion": 0,
+        "emissionStrength": 1
+      },
+      "in": {
+        "height": "waves.value",
+        "ao": "__autoao.ao"
+      }
+    }
+  ]
+}

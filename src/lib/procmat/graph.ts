@@ -19,7 +19,12 @@ export class GraphBuilder {
   ) {}
 
   /** Добавляет узел. Входы: id узла ("n3" / "n3.edge"), число или "#hex" (значение несвязанного входа). */
-  add(type: string, params: Record<string, ParamValue | undefined> = {}, inputs: Record<string, In> = {}, id?: string): string {
+  add(
+    type: string,
+    params: Record<string, ParamValue | undefined> = {},
+    inputs: Record<string, In> = {},
+    id?: string,
+  ): string {
     const nid = id ?? `n${++this.c}`;
     const p: Record<string, ParamValue> = {};
     for (const [k, v] of Object.entries(params)) if (v !== undefined) p[k] = v;
@@ -48,17 +53,39 @@ export class GraphBuilder {
   fbm(uv: In, sx: number, sy: number, p: Record<string, ParamValue> = {}) {
     return this.add("noise.fbm", { scaleX: sx, scaleY: sy, ...p }, { uv });
   }
-  mul(a: In, b: In) { return this.op("mul", a, b); }
-  plus(a: In, b: In) { return this.op("add", a, b); }
-  minus(a: In, b: In) { return this.op("sub", a, b); }
-  inv(x: In) { return this.add("math.invert", {}, { in: x }); }
-  thr(x: In, edge: number, soft = 0.02) { return this.add("math.threshold", { edge, soft }, { in: x }); }
-  band(x: In, center: number, width: number, soft = 0.02) { return this.add("math.band", { center, width, soft }, { in: x }); }
-  cell(uv: In, sx: number, sy = sx, p: Record<string, ParamValue> = {}) { return this.add("noise.cellular", { scaleX: sx, scaleY: sy, ...p }, { uv }); }
-  spots(uv: In, sx: number, sy = sx, p: Record<string, ParamValue> = {}) { return this.add("noise.spots", { scaleX: sx, scaleY: sy, ...p }, { uv }); }
-  grain(uv: In, scale: number, p: Record<string, ParamValue> = {}) { return this.add("noise.grain", { scale, ...p }, { uv }); }
-  warp(uv: In, scale: number, amount: number, p: Record<string, ParamValue> = {}) { return this.add("warp.noise", { scale, amount, ...p }, { uv }); }
-  color(hex: string, id?: string) { return this.add("input.color", { color: hex }, {}, id); }
+  mul(a: In, b: In) {
+    return this.op("mul", a, b);
+  }
+  plus(a: In, b: In) {
+    return this.op("add", a, b);
+  }
+  minus(a: In, b: In) {
+    return this.op("sub", a, b);
+  }
+  inv(x: In) {
+    return this.add("math.invert", {}, { in: x });
+  }
+  thr(x: In, edge: number, soft = 0.02) {
+    return this.add("math.threshold", { edge, soft }, { in: x });
+  }
+  band(x: In, center: number, width: number, soft = 0.02) {
+    return this.add("math.band", { center, width, soft }, { in: x });
+  }
+  cell(uv: In, sx: number, sy = sx, p: Record<string, ParamValue> = {}) {
+    return this.add("noise.cellular", { scaleX: sx, scaleY: sy, ...p }, { uv });
+  }
+  spots(uv: In, sx: number, sy = sx, p: Record<string, ParamValue> = {}) {
+    return this.add("noise.spots", { scaleX: sx, scaleY: sy, ...p }, { uv });
+  }
+  grain(uv: In, scale: number, p: Record<string, ParamValue> = {}) {
+    return this.add("noise.grain", { scale, ...p }, { uv });
+  }
+  warp(uv: In, scale: number, amount: number, p: Record<string, ParamValue> = {}) {
+    return this.add("warp.noise", { scale, amount, ...p }, { uv });
+  }
+  color(hex: string, id?: string) {
+    return this.add("input.color", { color: hex }, {}, id);
+  }
   variant(name: string, set: Record<string, ParamValue>) {
     this.variants.push({ name, set });
   }
@@ -176,7 +203,10 @@ export function setParam(g: MaterialGraph, id: string, key: string, value: Param
 
 export function connect(g: MaterialGraph, srcId: string, srcOut: string, dstId: string, dstIn: string): MaterialGraph {
   if (wouldCycle(g, srcId, dstId)) return g;
-  return { ...g, nodes: g.nodes.map((n) => (n.id === dstId ? { ...n, in: { ...n.in, [dstIn]: `${srcId}.${srcOut}` } } : n)) };
+  return {
+    ...g,
+    nodes: g.nodes.map((n) => (n.id === dstId ? { ...n, in: { ...n.in, [dstIn]: `${srcId}.${srcOut}` } } : n)),
+  };
 }
 
 export function disconnect(g: MaterialGraph, dstId: string, dstIn: string): MaterialGraph {

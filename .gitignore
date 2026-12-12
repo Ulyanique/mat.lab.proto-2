@@ -1,0 +1,26 @@
+# deps / build
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# logs / editor / os
+*.log
+npm-debug.log*
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# test / coverage
+coverage/
+.nyc_output/
+
+# misc
+*.tsbuildinfo
+
+# визуальные тесты
+screenshots/
+
+# снимок Drive для labs:sync (канон уже в docs/labs)
+exchange/drive-snapshot/

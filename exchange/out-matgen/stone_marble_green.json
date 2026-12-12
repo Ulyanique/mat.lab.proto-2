@@ -1,0 +1,278 @@
+{
+  "schema": "procmat/1",
+  "id": "stone_marble_green",
+  "name": "Мрамор зелёный",
+  "category": "Камень",
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "warp",
+      "type": "warp.noise",
+      "pos": [
+        30,
+        20
+      ],
+      "params": {
+        "octaves": 5,
+        "amount": 0.12,
+        "seed": 27
+      }
+    },
+    {
+      "id": "lowfreq",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        236
+      ],
+      "params": {
+        "scaleX": 3,
+        "scaleY": 3,
+        "octaves": 6,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 28
+      }
+    },
+    {
+      "id": "veins1",
+      "type": "gradient.linear",
+      "pos": [
+        296,
+        20
+      ],
+      "params": {
+        "axis": "x",
+        "mode": "saw",
+        "freq": 2,
+        "phase": 0
+      }
+    },
+    {
+      "id": "lowfreq2",
+      "type": "noise.fbm",
+      "pos": [
+        296,
+        258
+      ],
+      "params": {
+        "scaleX": 5,
+        "scaleY": 5,
+        "octaves": 5,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 29
+      }
+    },
+    {
+      "id": "veins2",
+      "type": "gradient.linear",
+      "pos": [
+        562,
+        20
+      ],
+      "params": {
+        "axis": "x",
+        "mode": "saw",
+        "freq": 3,
+        "phase": 0
+      }
+    },
+    {
+      "id": "clouds",
+      "type": "noise.fbm",
+      "pos": [
+        296,
+        518
+      ],
+      "params": {
+        "scaleX": 4,
+        "scaleY": 4,
+        "octaves": 6,
+        "gain": 0.55,
+        "type": "fbm",
+        "seed": 30
+      }
+    },
+    {
+      "id": "vein1mask",
+      "type": "math.levels",
+      "pos": [
+        562,
+        258
+      ],
+      "params": {
+        "inLow": 0.25,
+        "inHigh": 1,
+        "gamma": 1.2,
+        "outLow": 0,
+        "outHigh": 0.7,
+        "clamp": true
+      },
+      "in": {
+        "in": "veins1.value"
+      }
+    },
+    {
+      "id": "vein2mask",
+      "type": "math.levels",
+      "pos": [
+        828,
+        20
+      ],
+      "params": {
+        "inLow": 0.55,
+        "inHigh": 1,
+        "gamma": 1,
+        "outLow": 0,
+        "outHigh": 0.315,
+        "clamp": true
+      },
+      "in": {
+        "in": "veins2.value"
+      }
+    },
+    {
+      "id": "cloudramp",
+      "type": "color.ramp",
+      "pos": [
+        562,
+        496
+      ],
+      "params": {
+        "interp": "smooth",
+        "ramp": [
+          {
+            "p": 0.2,
+            "c": "#1f3a2d"
+          },
+          {
+            "p": 0.75,
+            "c": "#4a7a5f"
+          }
+        ]
+      },
+      "in": {
+        "in": "clouds.value"
+      }
+    },
+    {
+      "id": "veincolor1",
+      "type": "color.mix",
+      "pos": [
+        828,
+        258
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "b": "#d9e8d8"
+      },
+      "in": {
+        "a": "cloudramp.color",
+        "fac": "vein1mask.value"
+      }
+    },
+    {
+      "id": "veincolor2",
+      "type": "color.mix",
+      "pos": [
+        1094,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "b": "#d9e8d8"
+      },
+      "in": {
+        "a": "veincolor1.color",
+        "fac": "vein2mask.value"
+      }
+    },
+    {
+      "id": "rough",
+      "type": "math.levels",
+      "pos": [
+        562,
+        686
+      ],
+      "params": {
+        "inLow": 0.3,
+        "inHigh": 0.7,
+        "gamma": 1,
+        "outLow": 0.08,
+        "outHigh": 0.22,
+        "clamp": true
+      },
+      "in": {
+        "in": "clouds.value"
+      }
+    },
+    {
+      "id": "height",
+      "type": "color.mix",
+      "pos": [
+        828,
+        452
+      ],
+      "params": {
+        "mode": "sub",
+        "clamp": true,
+        "fac": 0.2
+      },
+      "in": {
+        "a": "clouds.value",
+        "b": "vein1mask.value"
+      }
+    },
+    {
+      "id": "__autoao",
+      "type": "filter.ao",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "radius": 12,
+        "strength": 1.2
+      },
+      "in": {
+        "in": "height.color"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        1360,
+        20
+      ],
+      "params": {
+        "heightScale": 0.004,
+        "ior": 1.5,
+        "specularIntensity": 0.8,
+        "attenuationColor": "#ffffff",
+        "attenuationDistance": 100,
+        "clearcoat": 0.5,
+        "clearcoatRoughness": 0.05,
+        "sheen": 0,
+        "sheenRoughness": 0.5,
+        "sheenColor": "#ffffff",
+        "iridescence": 0,
+        "iridescenceIOR": 1.3,
+        "iridMax": 400,
+        "anisotropy": 0,
+        "anisotropyRotation": 0,
+        "dispersion": 0,
+        "emissionStrength": 1
+      },
+      "in": {
+        "baseColor": "veincolor2.color",
+        "roughness": "rough.value",
+        "height": "height.color",
+        "ao": "__autoao.ao"
+      }
+    }
+  ]
+}

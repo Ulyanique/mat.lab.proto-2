@@ -1,0 +1,220 @@
+{
+  "schema": "procmat/1",
+  "id": "metal.titanium",
+  "name": "Титан",
+  "category": "Металл",
+  "tags": [
+    "metal"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "metal",
+      "type": "input.color",
+      "params": {
+        "color": "#c1b9b1"
+      },
+      "in": {}
+    },
+    {
+      "id": "n1",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 3,
+        "scaleY": 3,
+        "octaves": 5,
+        "contrast": 1.8,
+        "seed": 7
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 11,
+        "scaleY": 11,
+        "octaves": 4,
+        "contrast": 1.6,
+        "seed": 9
+      },
+      "in": {}
+    },
+    {
+      "id": "n3",
+      "type": "noise.scratches",
+      "params": {
+        "scale": 20,
+        "density": 0.6,
+        "length": 0.8,
+        "width": 0.012,
+        "angle": 35,
+        "spread": 1,
+        "seed": 3
+      },
+      "in": {}
+    },
+    {
+      "id": "n4",
+      "type": "noise.scratches",
+      "params": {
+        "scale": 52,
+        "density": 0.48,
+        "length": 0.5,
+        "width": 0.02,
+        "angle": 105,
+        "spread": 1,
+        "seed": 4
+      },
+      "in": {}
+    },
+    {
+      "id": "n5",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.6
+      },
+      "in": {
+        "a": "n4"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.op",
+      "params": {
+        "op": "max"
+      },
+      "in": {
+        "a": "n3",
+        "b": "n5"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.24,
+        "outHigh": 0.395
+      },
+      "in": {
+        "in": "n1"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.22
+      },
+      "in": {
+        "a": "n6"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n7",
+        "b": "n8"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.18
+      },
+      "in": {
+        "a": "n6"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "math.op",
+      "params": {
+        "op": "sub",
+        "a": 0.55
+      },
+      "in": {
+        "b": "n10"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#d2d2d2"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.8
+      },
+      "in": {
+        "a": "metal",
+        "b": "n12"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.25
+      },
+      "in": {
+        "a": "n6"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "b": "#ffffff"
+      },
+      "in": {
+        "a": "n13",
+        "fac": "n14"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.004,
+        "anisotropy": 0,
+        "ior": 1.5,
+        "metalness": 1,
+        "density": 4500
+      },
+      "in": {
+        "baseColor": "n15",
+        "roughness": "n9",
+        "height": "n11"
+      }
+    }
+  ]
+}

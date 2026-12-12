@@ -1,0 +1,283 @@
+{
+  "schema": "procmat/1",
+  "id": "stone.cobble",
+  "name": "Брусчатка",
+  "category": "Камень и строительные",
+  "tags": [
+    "street",
+    "stone"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "warp.noise",
+      "params": {
+        "scale": 6,
+        "amount": 0.012,
+        "octaves": 3,
+        "seed": 2
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.cellular",
+      "params": {
+        "scaleX": 6,
+        "scaleY": 6,
+        "jitter": 0.75,
+        "seed": 3
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.07,
+        "soft": 0.03
+      },
+      "in": {
+        "in": "n2.border"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "math.levels",
+      "params": {
+        "inHigh": 0.55,
+        "gamma": 0.8
+      },
+      "in": {
+        "in": "n2.border"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 36,
+        "scaleY": 36,
+        "octaves": 5,
+        "contrast": 1.7,
+        "seed": 4
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 9,
+        "scaleY": 9,
+        "octaves": 4,
+        "contrast": 1.6,
+        "seed": 5
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#6c6964"
+          },
+          {
+            "p": 0.35,
+            "c": "#8c8882"
+          },
+          {
+            "p": 0.7,
+            "c": "#686d71"
+          },
+          {
+            "p": 1,
+            "c": "#8c7d6e"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n2.id"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.5
+      },
+      "in": {
+        "a": "n5"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.5
+      },
+      "in": {
+        "a": "n6"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n8",
+        "b": "n9"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#7d7a76"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n10"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.8
+      },
+      "in": {
+        "a": "n7",
+        "b": "n11"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "a": "#2a241d"
+      },
+      "in": {
+        "b": "n12",
+        "fac": "n3"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.15
+      },
+      "in": {
+        "a": "n5"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.8
+      },
+      "in": {
+        "b": "n14"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.8
+      },
+      "in": {
+        "a": "n4"
+      }
+    },
+    {
+      "id": "n17",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.1
+      },
+      "in": {
+        "a": "n5"
+      }
+    },
+    {
+      "id": "n18",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n16",
+        "b": "n17"
+      }
+    },
+    {
+      "id": "n19",
+      "type": "math.op",
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "n18",
+        "b": "n3"
+      }
+    },
+    {
+      "id": "n20",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.15,
+        "outHigh": 1
+      },
+      "in": {
+        "in": "n4"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.05,
+        "density": 2650
+      },
+      "in": {
+        "baseColor": "n13",
+        "roughness": "n15",
+        "height": "n19",
+        "ao": "n20"
+      }
+    }
+  ]
+}

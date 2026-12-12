@@ -1,0 +1,206 @@
+{
+  "schema": "procmat/1",
+  "id": "stone_sand",
+  "name": "Песок",
+  "category": "Камень",
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "dunes",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        20
+      ],
+      "params": {
+        "octaves": 6,
+        "gain": 0.6,
+        "seed": 5
+      }
+    },
+    {
+      "id": "wobble",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        236
+      ],
+      "params": {
+        "scaleX": 6,
+        "scaleY": 6,
+        "octaves": 4,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 3
+      }
+    },
+    {
+      "id": "grain",
+      "type": "noise.grain",
+      "pos": [
+        30,
+        496
+      ],
+      "params": {
+        "scale": 1024,
+        "seed": 1
+      }
+    },
+    {
+      "id": "grain2",
+      "type": "noise.grain",
+      "pos": [
+        30,
+        668
+      ],
+      "params": {
+        "scale": 512,
+        "seed": 2
+      }
+    },
+    {
+      "id": "a",
+      "type": "color.mix",
+      "pos": [
+        296,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.35
+      },
+      "in": {
+        "a": "wobble.value",
+        "b": "grain.value"
+      }
+    },
+    {
+      "id": "tone",
+      "type": "color.mix",
+      "pos": [
+        562,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.2
+      },
+      "in": {
+        "a": "a.color",
+        "b": "grain2.value"
+      }
+    },
+    {
+      "id": "sand",
+      "type": "color.ramp",
+      "pos": [
+        828,
+        20
+      ],
+      "params": {
+        "interp": "smooth",
+        "ramp": [
+          {
+            "p": 0.2,
+            "c": "#b79456"
+          },
+          {
+            "p": 0.5,
+            "c": "#cdaa6d"
+          },
+          {
+            "p": 0.8,
+            "c": "#dfc08a"
+          }
+        ]
+      },
+      "in": {
+        "in": "tone.color"
+      }
+    },
+    {
+      "id": "h1",
+      "type": "color.mix",
+      "pos": [
+        296,
+        214
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.5
+      },
+      "in": {
+        "a": "dunes.value",
+        "b": "wobble.value"
+      }
+    },
+    {
+      "id": "height",
+      "type": "color.mix",
+      "pos": [
+        562,
+        214
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.12
+      },
+      "in": {
+        "a": "h1.color",
+        "b": "grain.value"
+      }
+    },
+    {
+      "id": "__autoao",
+      "type": "filter.ao",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "radius": 12,
+        "strength": 1.44
+      },
+      "in": {
+        "in": "height.color"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        1094,
+        20
+      ],
+      "params": {
+        "roughness": 1,
+        "heightScale": 0.05,
+        "ior": 1.5,
+        "specularIntensity": 1,
+        "attenuationColor": "#ffffff",
+        "attenuationDistance": 100,
+        "clearcoat": 0,
+        "clearcoatRoughness": 0.1,
+        "sheen": 0.2,
+        "sheenRoughness": 0.5,
+        "sheenColor": "#ffe9b8",
+        "iridescence": 0,
+        "iridescenceIOR": 1.3,
+        "iridMax": 400,
+        "anisotropy": 0,
+        "anisotropyRotation": 0,
+        "dispersion": 0,
+        "emissionStrength": 1
+      },
+      "in": {
+        "baseColor": "sand.color",
+        "height": "height.color",
+        "ao": "__autoao.ao"
+      }
+    }
+  ]
+}

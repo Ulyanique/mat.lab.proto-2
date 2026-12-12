@@ -1,0 +1,262 @@
+{
+  "schema": "procmat/1",
+  "id": "fabric.denim",
+  "name": "Джинса",
+  "category": "Ткани, кожа, пластик",
+  "tags": [
+    "fabric",
+    "textile"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "weave",
+      "type": "pattern.weave",
+      "params": {
+        "count": 96,
+        "weave": "twill",
+        "roundness": 0.6,
+        "seed": 3
+      },
+      "in": {}
+    },
+    {
+      "id": "n1",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 3,
+        "scaleY": 200,
+        "octaves": 3,
+        "contrast": 1.8,
+        "seed": 4
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 4,
+        "scaleY": 4,
+        "octaves": 5,
+        "contrast": 1.8,
+        "seed": 5
+      },
+      "in": {}
+    },
+    {
+      "id": "weft",
+      "type": "input.color",
+      "params": {
+        "color": "#6f87b0"
+      },
+      "in": {}
+    },
+    {
+      "id": "warpColor",
+      "type": "input.color",
+      "params": {
+        "color": "#1c3664"
+      },
+      "in": {}
+    },
+    {
+      "id": "n3",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix"
+      },
+      "in": {
+        "a": "weft",
+        "b": "warpColor",
+        "fac": "weave.warp"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#b8bcc6"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "weave.tint"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.8
+      },
+      "in": {
+        "a": "n3",
+        "b": "n4"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#9aa0ac"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n1"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.6
+      },
+      "in": {
+        "a": "n5",
+        "b": "n6"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.55,
+        "soft": 0.3
+      },
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.4
+      },
+      "in": {
+        "a": "n8"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "b": "#a9bad4"
+      },
+      "in": {
+        "a": "n7",
+        "fac": "n9"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.88,
+        "outHigh": 1
+      },
+      "in": {
+        "in": "n1"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.7
+      },
+      "in": {
+        "a": "weave.height"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.08
+      },
+      "in": {
+        "a": "n1"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n12",
+        "b": "n13"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.4,
+        "outHigh": 1
+      },
+      "in": {
+        "in": "weave.height"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.012,
+        "sheen": 0.6,
+        "sheenColor": "#8aa6d6",
+        "sheenRoughness": 0.5,
+        "density": 520
+      },
+      "in": {
+        "baseColor": "n10",
+        "roughness": "n11",
+        "height": "n14",
+        "ao": "n15"
+      }
+    }
+  ],
+  "variants": [
+    {
+      "name": "Чёрная джинса",
+      "set": {
+        "weft.color": "#3a3d44",
+        "warpColor.color": "#0e0f12"
+      }
+    },
+    {
+      "name": "Светлая джинса",
+      "set": {
+        "weft.color": "#a9bddc",
+        "warpColor.color": "#5a7bb0"
+      }
+    }
+  ]
+}

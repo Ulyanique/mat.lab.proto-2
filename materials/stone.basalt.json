@@ -1,0 +1,188 @@
+{
+  "schema": "procmat/1",
+  "id": "stone.basalt",
+  "name": "Базальт",
+  "category": "Камень и строительные",
+  "tags": [
+    "stone",
+    "volcanic"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "warp.noise",
+      "params": {
+        "scale": 3,
+        "amount": 0.04,
+        "octaves": 3,
+        "seed": 2
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 8,
+        "scaleY": 8,
+        "octaves": 6,
+        "contrast": 1.8,
+        "seed": 3
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "noise.spots",
+      "params": {
+        "scaleX": 12,
+        "scaleY": 12,
+        "density": 0.35,
+        "rmin": 0.04,
+        "rmax": 0.16,
+        "soft": 0.25,
+        "seed": 5
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#1b1c1e"
+          },
+          {
+            "p": 1,
+            "c": "#3b3d41"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.9
+      },
+      "in": {
+        "a": "n3.mask"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "b": "#09090a"
+      },
+      "in": {
+        "a": "n4",
+        "fac": "n5"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.62,
+        "outHigh": 0.9
+      },
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.3
+      },
+      "in": {
+        "a": "n2"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.5
+      },
+      "in": {
+        "b": "n8"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.4
+      },
+      "in": {
+        "a": "n3.mask"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "math.op",
+      "params": {
+        "op": "sub"
+      },
+      "in": {
+        "a": "n9",
+        "b": "n10"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.7
+      },
+      "in": {
+        "a": "n3.mask"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.op",
+      "params": {
+        "op": "sub",
+        "a": 1
+      },
+      "in": {
+        "b": "n12"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.03,
+        "density": 2900
+      },
+      "in": {
+        "baseColor": "n6",
+        "roughness": "n7",
+        "height": "n11",
+        "ao": "n13"
+      }
+    }
+  ]
+}

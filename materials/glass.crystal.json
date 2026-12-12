@@ -1,0 +1,65 @@
+{
+  "schema": "procmat/1",
+  "id": "glass.crystal",
+  "name": "Кристалл (алмаз)",
+  "category": "Стекло и жидкости",
+  "tags": [
+    "gem",
+    "crystal"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "noise.cellular",
+      "params": {
+        "scaleX": 4,
+        "scaleY": 4,
+        "jitter": 1,
+        "seed": 4
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.5
+      },
+      "in": {
+        "a": "n1.id"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.5
+      },
+      "in": {
+        "b": "n2"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "ior": 2.42,
+        "dispersion": 1.2,
+        "attenuationColor": "#f3f7ff",
+        "attenuationDistance": 20,
+        "heightScale": 0.03,
+        "baseColor": "#ffffff",
+        "roughness": 0,
+        "transmission": 1,
+        "thickness": 1.4,
+        "density": 3510
+      },
+      "in": {
+        "height": "n3"
+      }
+    }
+  ]
+}

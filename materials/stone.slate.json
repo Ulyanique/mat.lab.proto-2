@@ -1,0 +1,251 @@
+{
+  "schema": "procmat/1",
+  "id": "stone.slate",
+  "name": "Сланец",
+  "category": "Камень и строительные",
+  "tags": [
+    "stone",
+    "layered"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "warp.noise",
+      "params": {
+        "scale": 3,
+        "amount": 0.015,
+        "octaves": 3,
+        "seed": 2
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.cellular",
+      "params": {
+        "scaleX": 3,
+        "scaleY": 8,
+        "jitter": 0.9,
+        "seed": 4
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 22,
+        "scaleY": 22,
+        "octaves": 5,
+        "contrast": 1.8,
+        "seed": 5
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#272c33"
+          },
+          {
+            "p": 0.5,
+            "c": "#3c434b"
+          },
+          {
+            "p": 1,
+            "c": "#58606a"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n2.id"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#8d9096"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.7
+      },
+      "in": {
+        "a": "n4",
+        "b": "n5"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.04,
+        "soft": 0.03
+      },
+      "in": {
+        "in": "n2.border"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.invert",
+      "params": {},
+      "in": {
+        "in": "n7"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.7
+      },
+      "in": {
+        "a": "n8"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "b": "#0e1013"
+      },
+      "in": {
+        "a": "n6",
+        "fac": "n9"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.55,
+        "outHigh": 0.82
+      },
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.4
+      },
+      "in": {
+        "a": "n2.id"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.12
+      },
+      "in": {
+        "a": "n3"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n12",
+        "b": "n13"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.3
+      },
+      "in": {
+        "a": "n8"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.op",
+      "params": {
+        "op": "sub"
+      },
+      "in": {
+        "a": "n14",
+        "b": "n15"
+      }
+    },
+    {
+      "id": "n17",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.5
+      },
+      "in": {
+        "a": "n8"
+      }
+    },
+    {
+      "id": "n18",
+      "type": "math.op",
+      "params": {
+        "op": "sub",
+        "a": 1
+      },
+      "in": {
+        "b": "n17"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.03,
+        "density": 2750
+      },
+      "in": {
+        "baseColor": "n10",
+        "roughness": "n11",
+        "height": "n16",
+        "ao": "n18"
+      }
+    }
+  ]
+}

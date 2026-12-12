@@ -1,0 +1,134 @@
+{
+  "schema": "procmat/1",
+  "id": "glass_soap_bubble",
+  "name": "Мыльный пузырь",
+  "category": "Стекло и жидкости",
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "swirlwarp",
+      "type": "warp.noise",
+      "pos": [
+        30,
+        20
+      ],
+      "params": {
+        "octaves": 4,
+        "amount": 0.25,
+        "seed": 4
+      }
+    },
+    {
+      "id": "flownoise",
+      "type": "noise.fbm",
+      "pos": [
+        296,
+        20
+      ],
+      "params": {
+        "scaleX": 3,
+        "scaleY": 3,
+        "octaves": 4,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 9
+      }
+    },
+    {
+      "id": "flow",
+      "type": "gradient.linear",
+      "pos": [
+        562,
+        20
+      ],
+      "params": {
+        "axis": "x",
+        "mode": "sine",
+        "freq": 1,
+        "phase": 0
+      }
+    },
+    {
+      "id": "pastel",
+      "type": "color.ramp",
+      "pos": [
+        828,
+        20
+      ],
+      "params": {
+        "interp": "smooth",
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#ffe4f2"
+          },
+          {
+            "p": 0.35,
+            "c": "#e4fff6"
+          },
+          {
+            "p": 0.65,
+            "c": "#e6eaff"
+          },
+          {
+            "p": 1,
+            "c": "#fff6dc"
+          }
+        ]
+      },
+      "in": {
+        "in": "flow.value"
+      }
+    },
+    {
+      "id": "__autoao",
+      "type": "filter.ao",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "radius": 12,
+        "strength": 1.2
+      },
+      "in": {
+        "in": "flow.value"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        1094,
+        20
+      ],
+      "params": {
+        "roughness": 0,
+        "heightScale": 0.01,
+        "ior": 1.05,
+        "specularIntensity": 1,
+        "attenuationColor": "#ffffff",
+        "attenuationDistance": 100,
+        "transmission": 1,
+        "thickness": 0.06,
+        "clearcoat": 0,
+        "clearcoatRoughness": 0.1,
+        "sheen": 0,
+        "sheenRoughness": 0.5,
+        "sheenColor": "#ffffff",
+        "iridescence": 1,
+        "iridescenceIOR": 1.35,
+        "iridMax": 900,
+        "anisotropy": 0,
+        "anisotropyRotation": 0,
+        "dispersion": 0,
+        "emissionStrength": 1
+      },
+      "in": {
+        "baseColor": "pastel.color",
+        "height": "flow.value",
+        "ao": "__autoao.ao"
+      }
+    }
+  ]
+}

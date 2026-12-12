@@ -1,0 +1,33 @@
+{
+  "schema": "labs.conformance-source/1",
+  "date": "2026-12-04",
+  "license": "MIT, Ulyanique (proto-4 LICENSE; proto-3 attribution in material-v1/LICENSE.proto3; mat-proto-2 attribution in appearance-v1/LICENSE.mat-proto-2)",
+  "copiedUnchanged": true,
+  "sources": {
+    "material-v1": {
+      "repository": "https://github.com/Ulyanique/parts.lab.proto-4",
+      "branch": "arena/7dce8045-parts-lab-proto-4",
+      "revision": "af9186e6ce6863e580d1421bf9f45a76d29a6dd3"
+    },
+    "appearance-v1": {
+      "repository": "https://github.com/Ulyanique/parts.lab.proto-3",
+      "branch": "arena/cbe7fd77-parts-lab-proto-3",
+      "revision": "79c749b2f045f7d4a626124cc93932e87242da0a"
+    }
+  },
+  "files": {
+    "standards/schemas/lab-material.schema.json": "aab2cadc69281feed7e0547b6dc89214f05a2f356ff884b67ef107009249e731",
+    "standards/conformance/material-v1/LICENSE.proto3": "3790c984056e0a04fb0200b007ff96af74fdd16dbb157d45806ab426eac5d896",
+    "standards/conformance/material-v1/README.md": "999141f3bf8840c10301dca69cf64d5bafeab4f24cb9829e270ce694ab788c1c",
+    "standards/conformance/material-v1/parts3-zinc.json": "265955a3df5b7920ce0efd8b71b5093cd31b013b6c5e39d9b96321d87e3f5f14",
+    "standards/conformance/material-v1/provenance.json": "343ca50e9ca85865f2910d6971661d300f3f7268ae2cf9a7952c4b25880bc9ac",
+    "standards/conformance/material-v1/suite.json": "21da1a649b6c3de12a792a9253f2495a05217f4308592ce0fcf0012063530634",
+    "standards/conformance/appearance-v1/LICENSE.mat-proto-2": "3790c984056e0a04fb0200b007ff96af74fdd16dbb157d45806ab426eac5d896",
+    "standards/conformance/appearance-v1/provenance.json": "29048e106a1e1b92b86574a4a72ef7ec45287207be47df9f92cfd6ae90d82a4d",
+    "standards/conformance/appearance-v1/metal-galvanized.zip": "03fa1fecd5bb414ec9ba188d9e71ca874c13317eb6fc0fd7e064afaa16614396",
+    "standards/conformance/appearance-v1/wood-oak.zip": "b0eae2abe1f0eecf97e9a20f26a0600a88235896bed9facd5a2fb3377e871602",
+    "standards/conformance/appearance-v1/metal-steel-orm.zip": "bf740c4a9f4a5b544f83940bac8d6125776acee6b7f395ca06664a3bd3a1b8c7",
+    "standards/conformance/appearance-v1/fire-methane.zip": "059df503461910112f9e3373126a51ddf5f2083980d0a3a544519d21cef8d74d"
+  },
+  "note": "Byte-identical conformance data only; src/lib/procmat/conformance.test.ts verifies SHA-256 of every file so local edits cannot silently alter shared LABS conformance suites."
+}

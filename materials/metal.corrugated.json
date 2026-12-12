@@ -1,0 +1,221 @@
+{
+  "schema": "procmat/1",
+  "id": "metal.corrugated",
+  "name": "Рифлёное железо",
+  "category": "Металл",
+  "tags": [
+    "metal"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "warp.noise",
+      "params": {
+        "scale": 3,
+        "amount": 0.004,
+        "octaves": 2,
+        "seed": 2
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "gradient.linear",
+      "params": {
+        "axis": "x",
+        "mode": "sine",
+        "freq": 8
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 4,
+        "scaleY": 40,
+        "octaves": 5,
+        "contrast": 2,
+        "seed": 3
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 6,
+        "scaleY": 6,
+        "octaves": 5,
+        "contrast": 2,
+        "seed": 4
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#8d9193"
+          },
+          {
+            "p": 1,
+            "c": "#e4e8e9"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "a": "#c6cbcd",
+        "fac": 0.8
+      },
+      "in": {
+        "b": "n5"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.62,
+        "soft": 0.2
+      },
+      "in": {
+        "in": "n4"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.45
+      },
+      "in": {
+        "a": "n7"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "b": "#4a3a2c"
+      },
+      "in": {
+        "a": "n6",
+        "fac": "n8"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.32,
+        "outHigh": 0.55
+      },
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.15
+      },
+      "in": {
+        "a": "n4"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n10",
+        "b": "n11"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.8
+      },
+      "in": {
+        "a": "n2"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.05
+      },
+      "in": {
+        "a": "n3"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n13",
+        "b": "n14"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.7,
+        "outHigh": 1
+      },
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.06,
+        "metalness": 1,
+        "density": 7850
+      },
+      "in": {
+        "baseColor": "n9",
+        "roughness": "n12",
+        "height": "n15",
+        "ao": "n16"
+      }
+    }
+  ]
+}

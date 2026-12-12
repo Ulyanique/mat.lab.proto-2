@@ -1,0 +1,261 @@
+{
+  "schema": "procmat/1",
+  "id": "stone.concrete",
+  "name": "Бетон",
+  "category": "Камень и строительные",
+  "tags": [
+    "concrete",
+    "construction"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 6,
+        "scaleY": 6,
+        "octaves": 6,
+        "contrast": 1.5,
+        "seed": 3
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.grain",
+      "params": {
+        "scale": 1024,
+        "smooth": true,
+        "seed": 5
+      },
+      "in": {}
+    },
+    {
+      "id": "n3",
+      "type": "noise.spots",
+      "params": {
+        "scaleX": 40,
+        "scaleY": 40,
+        "density": 0.5,
+        "rmin": 0.04,
+        "rmax": 0.2,
+        "soft": 0.3,
+        "seed": 6
+      },
+      "in": {}
+    },
+    {
+      "id": "n4",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 3,
+        "scaleY": 18,
+        "octaves": 5,
+        "contrast": 2,
+        "seed": 8
+      },
+      "in": {}
+    },
+    {
+      "id": "n5",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#8a8a87"
+          },
+          {
+            "p": 1,
+            "c": "#b7b7b3"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n1"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.75
+      },
+      "in": {
+        "a": "n3.mask"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "b": "#3b3b39"
+      },
+      "in": {
+        "a": "n5",
+        "fac": "n6"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#c8c8c6"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.5
+      },
+      "in": {
+        "a": "n7",
+        "b": "n8"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.6,
+        "soft": 0.25
+      },
+      "in": {
+        "in": "n4"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.3
+      },
+      "in": {
+        "a": "n10"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "b": "#4c4b46"
+      },
+      "in": {
+        "a": "n9",
+        "fac": "n11"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.84,
+        "outHigh": 0.97
+      },
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.45
+      },
+      "in": {
+        "a": "n3.mask"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.op",
+      "params": {
+        "op": "sub",
+        "a": 0.5
+      },
+      "in": {
+        "b": "n14"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.15
+      },
+      "in": {
+        "a": "n1"
+      }
+    },
+    {
+      "id": "n17",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n15",
+        "b": "n16"
+      }
+    },
+    {
+      "id": "n18",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.6
+      },
+      "in": {
+        "a": "n3.mask"
+      }
+    },
+    {
+      "id": "n19",
+      "type": "math.op",
+      "params": {
+        "op": "sub",
+        "a": 1
+      },
+      "in": {
+        "b": "n18"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.012,
+        "density": 2400
+      },
+      "in": {
+        "baseColor": "n12",
+        "roughness": "n13",
+        "height": "n17",
+        "ao": "n19"
+      }
+    }
+  ]
+}

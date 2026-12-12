@@ -1,0 +1,447 @@
+{
+  "schema": "procmat/1",
+  "count": 63,
+  "materials": [
+    {
+      "id": "build_bricks",
+      "name": "Кирпичная кладка",
+      "category": "Строительные",
+      "file": "build_bricks.json",
+      "warnings": 7
+    },
+    {
+      "id": "build_ceramic_tiles",
+      "name": "Керамическая плитка",
+      "category": "Строительные",
+      "file": "build_ceramic_tiles.json",
+      "warnings": 7
+    },
+    {
+      "id": "fabric_denim",
+      "name": "Джинса",
+      "category": "Ткани",
+      "file": "fabric_denim.json",
+      "warnings": 4
+    },
+    {
+      "id": "fabric_linen",
+      "name": "Лён",
+      "category": "Ткани",
+      "file": "fabric_linen.json",
+      "warnings": 3
+    },
+    {
+      "id": "fabric_velvet",
+      "name": "Бархат",
+      "category": "Ткани",
+      "file": "fabric_velvet.json",
+      "warnings": 1
+    },
+    {
+      "id": "fire_coal",
+      "name": "Уголь",
+      "category": "Огонь и уголь",
+      "file": "fire_coal.json",
+      "warnings": 8
+    },
+    {
+      "id": "fire_embers",
+      "name": "Тлеющие угли",
+      "category": "Огонь и уголь",
+      "file": "fire_embers.json",
+      "warnings": 11
+    },
+    {
+      "id": "fire_lava",
+      "name": "Лава",
+      "category": "Огонь и уголь",
+      "file": "fire_lava.json",
+      "warnings": 6
+    },
+    {
+      "id": "glass_amber",
+      "name": "Янтарь",
+      "category": "Стекло и жидкости",
+      "file": "glass_amber.json",
+      "warnings": 5
+    },
+    {
+      "id": "glass_bottle_green",
+      "name": "Стекло бутылочное",
+      "category": "Стекло и жидкости",
+      "file": "glass_bottle_green.json",
+      "warnings": 5
+    },
+    {
+      "id": "glass_clear",
+      "name": "Стекло прозрачное",
+      "category": "Стекло и жидкости",
+      "file": "glass_clear.json",
+      "warnings": 3
+    },
+    {
+      "id": "glass_crystal",
+      "name": "Хрусталь",
+      "category": "Стекло и жидкости",
+      "file": "glass_crystal.json",
+      "warnings": 5
+    },
+    {
+      "id": "glass_frosted",
+      "name": "Стекло матовое",
+      "category": "Стекло и жидкости",
+      "file": "glass_frosted.json",
+      "warnings": 3
+    },
+    {
+      "id": "glass_hammered",
+      "name": "Стекло узорчатое",
+      "category": "Стекло и жидкости",
+      "file": "glass_hammered.json",
+      "warnings": 4
+    },
+    {
+      "id": "glass_reeded",
+      "name": "Стекло рифлёное",
+      "category": "Стекло и жидкости",
+      "file": "glass_reeded.json",
+      "warnings": 3
+    },
+    {
+      "id": "glass_soap_bubble",
+      "name": "Мыльный пузырь",
+      "category": "Стекло и жидкости",
+      "file": "glass_soap_bubble.json",
+      "warnings": 3
+    },
+    {
+      "id": "ice_clear",
+      "name": "Лёд с трещинами",
+      "category": "Стекло и жидкости",
+      "file": "ice_clear.json",
+      "warnings": 7
+    },
+    {
+      "id": "liquid_droplets",
+      "name": "Капли на стекле",
+      "category": "Стекло и жидкости",
+      "file": "liquid_droplets.json",
+      "warnings": 7
+    },
+    {
+      "id": "liquid_ocean",
+      "name": "Океан с пеной",
+      "category": "Стекло и жидкости",
+      "file": "liquid_ocean.json",
+      "warnings": 9
+    },
+    {
+      "id": "liquid_oil",
+      "name": "Нефть с радужной плёнкой",
+      "category": "Стекло и жидкости",
+      "file": "liquid_oil.json",
+      "warnings": 1
+    },
+    {
+      "id": "liquid_water",
+      "name": "Вода (рябь)",
+      "category": "Стекло и жидкости",
+      "file": "liquid_water.json",
+      "warnings": 3
+    },
+    {
+      "id": "liquid_wine",
+      "name": "Красное вино",
+      "category": "Стекло и жидкости",
+      "file": "liquid_wine.json",
+      "warnings": 3
+    },
+    {
+      "id": "metal_aluminum",
+      "name": "Алюминий шлифованный",
+      "category": "Металл",
+      "file": "metal_aluminum.json",
+      "warnings": 4
+    },
+    {
+      "id": "metal_brass",
+      "name": "Латунь шлифованная",
+      "category": "Металл",
+      "file": "metal_brass.json",
+      "warnings": 4
+    },
+    {
+      "id": "metal_carbon",
+      "name": "Карбон (саржа)",
+      "category": "Металл",
+      "file": "metal_carbon.json",
+      "warnings": 3
+    },
+    {
+      "id": "metal_cast_iron",
+      "name": "Чугун",
+      "category": "Металл",
+      "file": "metal_cast_iron.json",
+      "warnings": 5
+    },
+    {
+      "id": "metal_chrome",
+      "name": "Хром",
+      "category": "Металл",
+      "file": "metal_chrome.json",
+      "warnings": 3
+    },
+    {
+      "id": "metal_copper",
+      "name": "Медь полированная",
+      "category": "Металл",
+      "file": "metal_copper.json",
+      "warnings": 3
+    },
+    {
+      "id": "metal_gold",
+      "name": "Золото полированное",
+      "category": "Металл",
+      "file": "metal_gold.json",
+      "warnings": 3
+    },
+    {
+      "id": "metal_gold_satin",
+      "name": "Золото сатин",
+      "category": "Металл",
+      "file": "metal_gold_satin.json",
+      "warnings": 4
+    },
+    {
+      "id": "metal_hammered_copper",
+      "name": "Медь чеканная",
+      "category": "Металл",
+      "file": "metal_hammered_copper.json",
+      "warnings": 9
+    },
+    {
+      "id": "metal_rust",
+      "name": "Ржавая сталь",
+      "category": "Металл",
+      "file": "metal_rust.json",
+      "warnings": 5
+    },
+    {
+      "id": "metal_steel_brushed",
+      "name": "Сталь шлифованная",
+      "category": "Металл",
+      "file": "metal_steel_brushed.json",
+      "warnings": 4
+    },
+    {
+      "id": "metal_titanium",
+      "name": "Титан (побежалость)",
+      "category": "Металл",
+      "file": "metal_titanium.json",
+      "warnings": 4
+    },
+    {
+      "id": "organic_bark",
+      "name": "Кора дерева",
+      "category": "Органика",
+      "file": "organic_bark.json",
+      "warnings": 4
+    },
+    {
+      "id": "organic_cork",
+      "name": "Пробка",
+      "category": "Органика",
+      "file": "organic_cork.json",
+      "warnings": 4
+    },
+    {
+      "id": "organic_leather",
+      "name": "Кожа",
+      "category": "Органика",
+      "file": "organic_leather.json",
+      "warnings": 5
+    },
+    {
+      "id": "organic_moss",
+      "name": "Мох",
+      "category": "Органика",
+      "file": "organic_moss.json",
+      "warnings": 2
+    },
+    {
+      "id": "organic_snow",
+      "name": "Снег",
+      "category": "Органика",
+      "file": "organic_snow.json",
+      "warnings": 3
+    },
+    {
+      "id": "organic_soil",
+      "name": "Почва",
+      "category": "Органика",
+      "file": "organic_soil.json",
+      "warnings": 5
+    },
+    {
+      "id": "stone_asphalt",
+      "name": "Асфальт",
+      "category": "Камень",
+      "file": "stone_asphalt.json",
+      "warnings": 4
+    },
+    {
+      "id": "stone_cobble",
+      "name": "Булыжник",
+      "category": "Камень",
+      "file": "stone_cobble.json",
+      "warnings": 5
+    },
+    {
+      "id": "stone_concrete",
+      "name": "Бетон",
+      "category": "Камень",
+      "file": "stone_concrete.json",
+      "warnings": 4
+    },
+    {
+      "id": "stone_dry_earth",
+      "name": "Сухая земля",
+      "category": "Камень",
+      "file": "stone_dry_earth.json",
+      "warnings": 4
+    },
+    {
+      "id": "stone_granite",
+      "name": "Гранит полированный",
+      "category": "Камень",
+      "file": "stone_granite.json",
+      "warnings": 2
+    },
+    {
+      "id": "stone_marble_black",
+      "name": "Мрамор чёрный (Неро)",
+      "category": "Камень",
+      "file": "stone_marble_black.json",
+      "warnings": 11
+    },
+    {
+      "id": "stone_marble_green",
+      "name": "Мрамор зелёный",
+      "category": "Камень",
+      "file": "stone_marble_green.json",
+      "warnings": 11
+    },
+    {
+      "id": "stone_marble_white",
+      "name": "Мрамор белый (Каррара)",
+      "category": "Камень",
+      "file": "stone_marble_white.json",
+      "warnings": 11
+    },
+    {
+      "id": "stone_sand",
+      "name": "Песок",
+      "category": "Камень",
+      "file": "stone_sand.json",
+      "warnings": 2
+    },
+    {
+      "id": "stone_sandstone",
+      "name": "Песчаник",
+      "category": "Камень",
+      "file": "stone_sandstone.json",
+      "warnings": 4
+    },
+    {
+      "id": "stone_slate",
+      "name": "Сланец",
+      "category": "Камень",
+      "file": "stone_slate.json",
+      "warnings": 4
+    },
+    {
+      "id": "synthetic_pearl",
+      "name": "Жемчуг",
+      "category": "Синтетика",
+      "file": "synthetic_pearl.json",
+      "warnings": 2
+    },
+    {
+      "id": "synthetic_plastic_glossy",
+      "name": "Пластик глянцевый",
+      "category": "Синтетика",
+      "file": "synthetic_plastic_glossy.json",
+      "warnings": 3
+    },
+    {
+      "id": "synthetic_plastic_matte",
+      "name": "Пластик матовый",
+      "category": "Синтетика",
+      "file": "synthetic_plastic_matte.json",
+      "warnings": 3
+    },
+    {
+      "id": "synthetic_rubber",
+      "name": "Резина",
+      "category": "Синтетика",
+      "file": "synthetic_rubber.json",
+      "warnings": 3
+    },
+    {
+      "id": "wood_birch",
+      "name": "Берёза",
+      "category": "Дерево",
+      "file": "wood_birch.json",
+      "warnings": 5
+    },
+    {
+      "id": "wood_charred",
+      "name": "Обугленное дерево",
+      "category": "Дерево",
+      "file": "wood_charred.json",
+      "warnings": 8
+    },
+    {
+      "id": "wood_ebony",
+      "name": "Эбен",
+      "category": "Дерево",
+      "file": "wood_ebony.json",
+      "warnings": 5
+    },
+    {
+      "id": "wood_mahogany",
+      "name": "Красное дерево",
+      "category": "Дерево",
+      "file": "wood_mahogany.json",
+      "warnings": 5
+    },
+    {
+      "id": "wood_oak",
+      "name": "Дуб",
+      "category": "Дерево",
+      "file": "wood_oak.json",
+      "warnings": 5
+    },
+    {
+      "id": "wood_pine",
+      "name": "Сосна",
+      "category": "Дерево",
+      "file": "wood_pine.json",
+      "warnings": 5
+    },
+    {
+      "id": "wood_planks",
+      "name": "Дубовый паркет",
+      "category": "Дерево",
+      "file": "wood_planks.json",
+      "warnings": 9
+    },
+    {
+      "id": "wood_walnut",
+      "name": "Орех",
+      "category": "Дерево",
+      "file": "wood_walnut.json",
+      "warnings": 5
+    }
+  ]
+}

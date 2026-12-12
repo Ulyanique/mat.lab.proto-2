@@ -1,0 +1,128 @@
+{
+  "schema": "procmat/1",
+  "id": "synth.porcelain",
+  "name": "Фарфор",
+  "category": "Ткани, кожа, пластик",
+  "tags": [
+    "ceramic"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 40,
+        "scaleY": 40,
+        "octaves": 3,
+        "contrast": 1.5,
+        "seed": 2
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 4,
+        "scaleY": 4,
+        "octaves": 4,
+        "contrast": 1.4,
+        "seed": 3
+      },
+      "in": {}
+    },
+    {
+      "id": "n3",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#e8e6e0"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "a": "#f6f4ef",
+        "fac": 0.7
+      },
+      "in": {
+        "b": "n3"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.04
+      },
+      "in": {
+        "a": "n1"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.06
+      },
+      "in": {
+        "b": "n5"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.3
+      },
+      "in": {
+        "a": "n1"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.5
+      },
+      "in": {
+        "b": "n7"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.0012,
+        "ior": 1.52,
+        "clearcoat": 0.4,
+        "clearcoatRoughness": 0.03,
+        "density": 2400
+      },
+      "in": {
+        "baseColor": "n4",
+        "roughness": "n6",
+        "height": "n8"
+      }
+    }
+  ]
+}

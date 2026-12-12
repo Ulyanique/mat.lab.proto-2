@@ -1,0 +1,331 @@
+{
+  "schema": "procmat/1",
+  "id": "metal.patina",
+  "name": "Медь с патиной",
+  "category": "Металл",
+  "tags": [
+    "metal",
+    "copper",
+    "aged"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "warp.noise",
+      "params": {
+        "scale": 3,
+        "amount": 0.06,
+        "octaves": 4,
+        "seed": 7
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 4,
+        "scaleY": 4,
+        "octaves": 6,
+        "contrast": 1.9,
+        "seed": 8
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 30,
+        "scaleY": 30,
+        "octaves": 4,
+        "contrast": 2,
+        "seed": 9
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 14,
+        "scaleY": 14,
+        "octaves": 5,
+        "contrast": 2,
+        "seed": 10
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.75
+      },
+      "in": {
+        "a": "n2"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.25
+      },
+      "in": {
+        "a": "n3"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n5",
+        "b": "n6"
+      }
+    },
+    {
+      "id": "mask",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.5,
+        "soft": 0.2
+      },
+      "in": {
+        "in": "n7"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#23705e"
+          },
+          {
+            "p": 0.5,
+            "c": "#43a088"
+          },
+          {
+            "p": 1,
+            "c": "#a4dcc4"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n4"
+      }
+    },
+    {
+      "id": "metal",
+      "type": "input.color",
+      "params": {
+        "color": "#e9b09c"
+      },
+      "in": {}
+    },
+    {
+      "id": "n9",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#9a7060"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.7
+      },
+      "in": {
+        "a": "metal",
+        "b": "n9"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix"
+      },
+      "in": {
+        "a": "n10",
+        "b": "n8",
+        "fac": "mask"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.6
+      },
+      "in": {
+        "a": "mask"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.25
+      },
+      "in": {
+        "b": "n12"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.92
+      },
+      "in": {
+        "a": "mask"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.op",
+      "params": {
+        "op": "sub",
+        "a": 1
+      },
+      "in": {
+        "b": "n14"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.25
+      },
+      "in": {
+        "a": "mask"
+      }
+    },
+    {
+      "id": "n17",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.25
+      },
+      "in": {
+        "a": "n4"
+      }
+    },
+    {
+      "id": "n18",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n16",
+        "b": "n17"
+      }
+    },
+    {
+      "id": "n19",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.35
+      },
+      "in": {
+        "b": "n18"
+      }
+    },
+    {
+      "id": "n20",
+      "type": "math.invert",
+      "params": {},
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "n21",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.35
+      },
+      "in": {
+        "a": "n20"
+      }
+    },
+    {
+      "id": "n22",
+      "type": "math.op",
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "mask",
+        "b": "n21"
+      }
+    },
+    {
+      "id": "n23",
+      "type": "math.op",
+      "params": {
+        "op": "sub",
+        "a": 1
+      },
+      "in": {
+        "b": "n22"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.014,
+        "density": 8960
+      },
+      "in": {
+        "baseColor": "n11",
+        "roughness": "n13",
+        "metalness": "n15",
+        "height": "n19",
+        "ao": "n23"
+      }
+    }
+  ]
+}

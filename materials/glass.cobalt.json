@@ -1,0 +1,160 @@
+{
+  "schema": "procmat/1",
+  "id": "glass.cobalt",
+  "name": "Стекло кобальтовое",
+  "category": "Стекло и жидкости",
+  "tags": [
+    "glass",
+    "transparent"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 4,
+        "scaleY": 4,
+        "octaves": 5,
+        "contrast": 1.7,
+        "seed": 2
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 40,
+        "scaleY": 40,
+        "octaves": 3,
+        "contrast": 1.7,
+        "seed": 3
+      },
+      "in": {}
+    },
+    {
+      "id": "n3",
+      "type": "noise.scratches",
+      "params": {
+        "scale": 24,
+        "density": 0.35,
+        "length": 0.7,
+        "width": 0.01,
+        "angle": 20,
+        "spread": 1,
+        "seed": 5
+      },
+      "in": {}
+    },
+    {
+      "id": "n4",
+      "type": "noise.scratches",
+      "params": {
+        "scale": 64,
+        "density": 0.5,
+        "length": 0.4,
+        "width": 0.02,
+        "angle": 100,
+        "spread": 1,
+        "seed": 6
+      },
+      "in": {}
+    },
+    {
+      "id": "n5",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.03,
+        "outHigh": 0.08
+      },
+      "in": {
+        "in": "n1"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.6
+      },
+      "in": {
+        "a": "n4"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.op",
+      "params": {
+        "op": "max"
+      },
+      "in": {
+        "a": "n3",
+        "b": "n6"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.3
+      },
+      "in": {
+        "a": "n7"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n5",
+        "b": "n8"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.05
+      },
+      "in": {
+        "a": "n1"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.5
+      },
+      "in": {
+        "b": "n10"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "ior": 1.52,
+        "attenuationColor": "#1c40c4",
+        "attenuationDistance": 0.25,
+        "heightScale": 0.002,
+        "baseColor": "#ffffff",
+        "transmission": 1,
+        "thickness": 1,
+        "density": 2500
+      },
+      "in": {
+        "roughness": "n9",
+        "height": "n11"
+      }
+    }
+  ]
+}

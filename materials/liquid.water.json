@@ -1,0 +1,115 @@
+{
+  "schema": "procmat/1",
+  "id": "liquid.water",
+  "name": "Вода",
+  "category": "Стекло и жидкости",
+  "tags": [
+    "water",
+    "liquid"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "warp.noise",
+      "params": {
+        "scale": 3,
+        "amount": 0.05,
+        "octaves": 3,
+        "seed": 2
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 4,
+        "scaleY": 4,
+        "octaves": 6,
+        "gain": 0.55,
+        "contrast": 1.5,
+        "seed": 3
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 16,
+        "scaleY": 16,
+        "octaves": 3,
+        "contrast": 1.5,
+        "seed": 4
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.75
+      },
+      "in": {
+        "a": "n2"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.25
+      },
+      "in": {
+        "a": "n3"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n4",
+        "b": "n5"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.01,
+        "outHigh": 0.05
+      },
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "ior": 1.333,
+        "attenuationColor": "#a6d9ea",
+        "attenuationDistance": 3,
+        "heightScale": 0.012,
+        "baseColor": "#ffffff",
+        "transmission": 1,
+        "thickness": 1.4,
+        "density": 1000
+      },
+      "in": {
+        "roughness": "n7",
+        "height": "n6"
+      }
+    }
+  ]
+}
