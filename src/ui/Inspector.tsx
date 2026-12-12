@@ -6,6 +6,7 @@ import { EXPORT_MAPS, type ExportMapId } from "@/lib/procmat/baker";
 import { parseLink } from "@/lib/procmat/compiler";
 import { LIBRARY } from "@/lib/procmat/library";
 import { createGlb, planGlb } from "@/lib/procmat/glb-export";
+import { toLabMaterial } from "@/lib/procmat/lab-material";
 import { createMapPackage, readMapPackage } from "@/lib/procmat/map-package";
 import { defaultValue, NODE_DEFS } from "@/lib/procmat/nodes";
 import type { ParamDef } from "@/lib/procmat/types";
@@ -267,6 +268,30 @@ function ExportTab() {
       "procmat-library.json",
     );
   };
+  const exportLabMaterial = () => {
+    const studio = studioHolder.current;
+    if (!studio || busy) return;
+    try {
+      const g = useStore.getState().currentGraph();
+      const mapMeans = studio.sampleAppearanceMeans(g, 256);
+      const { pkg, losses } = toLabMaterial(g, { mapMeans, project: "mat.lab.proto-2" });
+      download(
+        new Blob([JSON.stringify(pkg, null, 2) + "\n"], { type: "application/json" }),
+        `${slug}.lab.material.json`,
+      );
+      setUi({
+        notice: losses.length
+          ? `${t("Пакет lab.material/1 экспортирован")} (${t("ограничения")}: ${losses.length})`
+          : t("Пакет lab.material/1 экспортирован"),
+      });
+    } catch (e) {
+      setUi({
+        notice: t("Экспорт не удался: ") + translateDiagnostic(language, e instanceof Error ? e.message : String(e)),
+      });
+    } finally {
+      studio.rebuild();
+    }
+  };
 
   return (
     <>
@@ -319,8 +344,8 @@ function ExportTab() {
         </button>
         <div className="text-[10.5px] leading-snug text-mute">
           {language === "en"
-            ? "Package: material.json (appearance/1), graph.json and PNG. Tile size is set manually (default 100 mm). Animation is baked at t=0; sparks, smoke and preview micro detail are not included in the maps."
-            : "Пакет: material.json (appearance/1), graph.json и PNG. Размер тайла задаётся вручную (по умолчанию 100 мм). Анимация запекается при t=0; искры, дым и микрорельеф предпросмотра не входят в карты."}
+            ? "Package: material.json (appearance/1 + mapMeans linear channel averages), graph.json and PNG. Tile size is set manually (default 100 mm). Animation is baked at t=0; sparks, smoke and preview micro detail are not included in the maps."
+            : "Пакет: material.json (appearance/1 + линейные средние каналов mapMeans), graph.json и PNG. Размер тайла задаётся вручную (по умолчанию 100 мм). Анимация запекается при t=0; искры, дым и микрорельеф предпросмотра не входят в карты."}
         </div>
       </Section>
       <Section title="GLB · материал на сфере">
@@ -336,6 +361,16 @@ function ExportTab() {
           {language === "en"
             ? "Maps are embedded, up to 2048. The 1 m sphere is for demonstration; scaleMm is metadata only. Alpha, color, ORM, normals and emission are included; glass, clearcoat, height, graph and effects are omitted. Animation is baked at t=0, HDR emission is clipped, and preview micro detail is not exported."
             : "Карты встроены; разрешение до 2048. Сфера диаметром 1 м — демонстрационная, scaleMm записывается только в метаданные. Альфа, цвет, ORM, нормали и эмиссия передаются; стекло, лак, высота, граф и эффекты не сохраняются. Анимация запекается при t=0, HDR эмиссия обрезается; микрорельеф предпросмотра не экспортируется."}
+        </div>
+      </Section>
+      <Section title="LABS · Обмен материалом">
+        <button className="acc" data-lab-material-export disabled={!!busy} onClick={exportLabMaterial}>
+          {t("Скачать lab.material/1 (.json)")}
+        </button>
+        <div className="text-[10.5px] leading-snug text-mute">
+          {language === "en"
+            ? "Shared LABS envelope (lab.material/1): portable appearance with linear channel averages, SI density (engineering.densityKgM3) for parts.lab, and lossless native procmat/graph archive. Import any lab.material/1 file via Import .json."
+            : "Общий конверт LABS (lab.material/1): переносимый appearance с линейными средними каналов, плотность СИ (engineering.densityKgM3) для parts.lab и полный архив графа procmat/graph. Обратный импорт — через «Импорт» / «Импорт .json»."}
         </div>
       </Section>
       <Section title="Импорт ZIP">

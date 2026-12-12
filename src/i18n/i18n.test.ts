@@ -151,6 +151,16 @@ describe("studio translation catalog", () => {
         "WebGL2 недоступен в этом браузере: context creation failed",
         "WebGL2 is unavailable in this browser: context creation failed",
       ],
+      ["Материал lab.material/1 загружен", "lab.material/1 material loaded"],
+      ["Материал lab.material/1 загружен (потери: 2)", "lab.material/1 material loaded (losses: 2)"],
+      [
+        "Ошибка импорта: lab.material/1: плотность в engineering и native.document различается",
+        "Import failed: lab.material/1: engineering and native.document density differ",
+      ],
+      [
+        "Ошибка импорта: lab.material/1: некорректный граф procmat/1 (Нужен ровно один узел output (найдено 0))",
+        "Import failed: lab.material/1: invalid procmat/1 graph (Exactly one output node is required (found 0))",
+      ],
     ];
     for (const [ru, en] of storeAndViewerSamples) {
       expect(translateDiagnostic("en", ru)).toBe(en);

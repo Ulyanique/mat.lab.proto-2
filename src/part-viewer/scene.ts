@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import type { LabMaterialAppearance } from "@/lib/procmat/lab-material";
 import { applyBoxUv } from "./geometry";
 import type { MapName, MapPackage } from "./maps";
 
@@ -140,6 +141,35 @@ export class PartScene {
       bitmaps.forEach((b) => b.close());
       throw error;
     }
+  }
+  setLabAppearance(appearance: LabMaterialAppearance) {
+    this.generation++;
+    const m = new THREE.MeshPhysicalMaterial({
+      color: appearance.baseColor,
+      roughness: appearance.roughness,
+      metalness: appearance.metalness,
+      clearcoat: appearance.clearcoat ?? 0,
+      clearcoatRoughness: appearance.clearcoatRoughness ?? 0.05,
+      sheen: appearance.sheen ?? 0,
+      iridescence: appearance.iridescence ?? 0,
+      iridescenceIOR: appearance.iridescenceIOR ?? 1.3,
+      ...(appearance.iridescenceThicknessNm
+        ? {
+            iridescenceThicknessMinimum: appearance.iridescenceThicknessNm[0],
+            iridescenceThicknessMaximum: appearance.iridescenceThicknessNm[1],
+          }
+        : {}),
+    });
+    const oldMaterial = this.material,
+      oldTextures = this.textures,
+      oldBitmaps = this.bitmaps;
+    this.material = m;
+    this.textures = [];
+    this.bitmaps = [];
+    if (this.mesh) this.mesh.material = m;
+    oldMaterial.dispose();
+    oldTextures.forEach((t) => t.dispose());
+    oldBitmaps.forEach((b) => b.close());
   }
   dispose() {
     this.disposed = true;

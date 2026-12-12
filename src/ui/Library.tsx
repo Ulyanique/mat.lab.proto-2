@@ -18,7 +18,13 @@ const hashStr = (s: string) => {
 export function Library() {
   const t = useT();
   const language = useLanguage((s) => s.language);
-  const builtInCategories = new Set([...LIBRARY.map((m) => m.category), "Мои", "Все"]);
+  const builtInCategories = new Set([
+    ...LIBRARY.map((m) => m.category),
+    "Мои",
+    "Все",
+    "Обмен (LABS)",
+    "Покрытия (parts)",
+  ]);
   const categoryLabel = (category: string) => (builtInCategories.has(category) ? t(category) : category);
   const user = useStore((s) => s.user);
   const thumbs = useStore((s) => s.thumbs);

@@ -2,7 +2,9 @@ import * as THREE from "three";
 import { compileGraph, graphSignature, type CompiledProgram } from "./compiler";
 import { FRAG_ENCODE, FRAG_POST, VERT_QUAD } from "./glsl";
 import { analyzeOutput, num } from "./graph";
+import type { AppearanceMapMeans } from "./map-package";
 import { RAMP_MAX } from "./nodes";
+import { linearMeanToHex, rgba8ToMean, roundChannel } from "./png-mean";
 import type { BakedMaps, MaterialGraph } from "./types";
 
 interface ProgramEntry {
@@ -328,6 +330,57 @@ export class Baker {
       enc.dispose();
     }
     return result;
+  }
+
+  /** Быстрый расчёт линейных средних значений текстурированных каналов при t=0 без кодирования PNG (для lab.material/1). */
+  sampleAppearanceMeans(graph: MaterialGraph, size = 256): AppearanceMapMeans {
+    if (!Number.isInteger(size) || size < 16 || size > 1024)
+      throw new Error(`Некорректное разрешение выборки: ${size}`);
+    const { connected, params } = analyzeOutput(graph);
+    const hasColor = connected.has("baseColor");
+    const hasRough = connected.has("roughness");
+    const hasMetal = connected.has("metalness");
+    const hasAo = connected.has("ao");
+    const hasCoat = connected.has("clearcoat");
+    if (!hasColor && !hasRough && !hasMetal && !hasAo && !hasCoat) return {};
+    const slot = this.createSlot(size, false);
+    const enc = new THREE.WebGLRenderTarget(size, size, {
+      type: THREE.UnsignedByteType,
+      format: THREE.RGBAFormat,
+      depthBuffer: false,
+      minFilter: THREE.NearestFilter,
+      magFilter: THREE.NearestFilter,
+    });
+    const buf = new Uint8Array(size * size * 4);
+    const means: AppearanceMapMeans = {};
+    try {
+      this.bake(graph, slot, { fullRes: size, origin: [0, 0], wrap: true, time: 0 });
+      const u = this.encode.uniforms;
+      u.tA0.value = slot.rtA.textures[0];
+      u.tA1.value = slot.rtA.textures[1];
+      u.tA2.value = slot.rtA.textures[2];
+      u.tA3.value = slot.rtA.textures[3];
+      u.tN.value = slot.rtB.textures[0];
+      u.u_emit.value = Math.max(1, num(params.emissionStrength, 1));
+      const readMode = (mode: number) => {
+        u.u_mode.value = mode;
+        this.run(this.encode, enc);
+        this.renderer.readRenderTargetPixels(enc, 0, 0, size, size, buf);
+        return rgba8ToMean(buf, size, size);
+      };
+      if (hasColor) means.baseColor = linearMeanToHex(readMode(0).linearMean);
+      if (hasRough || hasMetal || hasAo) {
+        const orm = readMode(7);
+        if (hasAo) means.ao = roundChannel(orm.mean[0]);
+        if (hasRough) means.roughness = roundChannel(orm.mean[1]);
+        if (hasMetal) means.metalness = roundChannel(orm.mean[2]);
+      }
+      if (hasCoat) means.clearcoat = roundChannel(readMode(11).mean[0]);
+    } finally {
+      slot.dispose();
+      enc.dispose();
+    }
+    return means;
   }
 
   dispose() {

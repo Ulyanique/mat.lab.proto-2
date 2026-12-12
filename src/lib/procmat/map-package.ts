@@ -3,7 +3,17 @@ import { EXPORT_MAPS } from "./baker";
 import { validateGraph } from "./compiler";
 import { normalizeDensityKgM3, upgradeGraphDensity } from "./density";
 import { analyzeOutput } from "./graph";
+import { linearMeanToHex, roundChannel, tryPngMean } from "./png-mean";
 import type { MaterialGraph } from "./types";
+
+/** Линейные средние значения текстурированных каналов для получателей без исполнения графа (LABS-017). */
+export interface AppearanceMapMeans {
+  baseColor?: string;
+  roughness?: number;
+  metalness?: number;
+  ao?: number;
+  clearcoat?: number;
+}
 
 /** Experimental mat.proto-2 profile. material.json is also the manifest. */
 export type Appearance = Record<string, unknown> & {
@@ -13,25 +23,63 @@ export type Appearance = Record<string, unknown> & {
   scaleMm: number;
   tiling: number;
   density?: number;
+  mapMeans?: AppearanceMapMeans;
   graph: string;
   maps: Record<string, string>;
 };
 
 type GraphWithAppearance = MaterialGraph & { exchangeAppearance?: Record<string, unknown> };
 const mapNames = new Set<string>(EXPORT_MAPS.map((m) => m.file));
+const mapMeanKeys = new Set(["baseColor", "roughness", "metalness", "ao", "clearcoat"]);
 const object = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+
+/** Считает средние значения подключённых к графу каналов по PNG-картам (цвет — в линейном пространстве, ORM — R/G/B). */
+export function computeMapMeans(
+  graph: MaterialGraph,
+  rawMaps: Record<string, Uint8Array>,
+): AppearanceMapMeans | undefined {
+  const { connected } = analyzeOutput(graph);
+  const means: AppearanceMapMeans = {};
+  const orm = rawMaps.orm ? tryPngMean(rawMaps.orm) : null;
+  if (connected.has("baseColor") && rawMaps.basecolor) {
+    const c = tryPngMean(rawMaps.basecolor);
+    if (c) means.baseColor = linearMeanToHex(c.linearMean);
+  }
+  if (connected.has("roughness")) {
+    const own = rawMaps.roughness ? tryPngMean(rawMaps.roughness) : null;
+    const val = own ? own.mean[0] : orm ? orm.mean[1] : undefined;
+    if (val !== undefined) means.roughness = roundChannel(val);
+  }
+  if (connected.has("metalness")) {
+    const own = rawMaps.metalness ? tryPngMean(rawMaps.metalness) : null;
+    const val = own ? own.mean[0] : orm ? orm.mean[2] : undefined;
+    if (val !== undefined) means.metalness = roundChannel(val);
+  }
+  if (connected.has("ao")) {
+    const own = rawMaps.ao ? tryPngMean(rawMaps.ao) : null;
+    const val = own ? own.mean[0] : orm ? orm.mean[0] : undefined;
+    if (val !== undefined) means.ao = roundChannel(val);
+  }
+  if (connected.has("clearcoat") && rawMaps.clearcoat) {
+    const c = tryPngMean(rawMaps.clearcoat);
+    if (c) means.clearcoat = roundChannel(c.mean[0]);
+  }
+  return Object.keys(means).length ? means : undefined;
+}
 
 export function makeAppearance(
   graph: GraphWithAppearance,
   scaleMm: number,
   tiling: number,
   maps: Record<string, unknown>,
+  mapMeans?: AppearanceMapMeans,
 ): Appearance {
   if (!Number.isFinite(scaleMm) || scaleMm <= 0 || scaleMm > 1_000_000)
     throw new Error("Размер тайла должен быть в диапазоне (0, 1000000] мм");
   if (!Number.isFinite(tiling) || tiling <= 0 || tiling > 1000) throw new Error("Некорректное повторение тайла");
   const { params, connected } = analyzeOutput(graph);
   const material: Record<string, unknown> = { ...(graph.exchangeAppearance ?? {}) };
+  delete material.mapMeans;
   // Connected channels have no single representative value: the maps contain the result.
   for (const [key, source] of Object.entries({
     color: "baseColor",
@@ -62,6 +110,7 @@ export function makeAppearance(
   if (typeof params.density === "number" && params.density > 0)
     material.density = normalizeDensityKgM3(params.density).densityKgM3;
   else delete material.density;
+  if (mapMeans && Object.keys(mapMeans).length) material.mapMeans = mapMeans;
   const paths: Record<string, string> = {};
   for (const name of Object.keys(maps)) {
     if (!mapNames.has(name)) throw new Error(`Неизвестная карта: ${name}`);
@@ -89,19 +138,24 @@ export async function createMapPackage(
   if (errors.length) throw new Error(errors[0]);
   if (!Object.keys(maps).length) throw new Error("Выберите хотя бы одну карту");
   const { graph: normalized } = upgradeGraphDensity(graph);
-  const material = makeAppearance(normalized, scaleMm, tiling, maps);
   const mapBytes = Object.values(maps).reduce(
     (sum, data) => sum + (data instanceof Uint8Array ? data.byteLength : data.size),
     0,
   );
   if (mapBytes > 250_000_000) throw new Error("Карты слишком велики для импорта в студию");
+  const rawMaps: Record<string, Uint8Array> = {};
+  for (const [name, data] of Object.entries(maps)) {
+    rawMaps[name] = data instanceof Uint8Array ? data : new Uint8Array(await data.arrayBuffer());
+  }
+  const mapMeans = computeMapMeans(normalized, rawMaps);
+  const material = makeAppearance(normalized, scaleMm, tiling, rawMaps, mapMeans);
   const zip = new JSZip();
   // Appearance metadata lives in material.json, not duplicated in graph.json.
   const cleanGraph: GraphWithAppearance = { ...normalized };
   delete cleanGraph.exchangeAppearance;
   zip.file("graph.json", JSON.stringify({ ...cleanGraph, tiling }, null, 2));
   zip.file("material.json", JSON.stringify(material, null, 2));
-  for (const [name, data] of Object.entries(maps)) zip.file(`maps/${name}.png`, data);
+  for (const [name, data] of Object.entries(rawMaps)) zip.file(`maps/${name}.png`, data);
   const bytes = await zip.generateAsync({
     type: "uint8array",
     compression: "DEFLATE",
@@ -276,6 +330,17 @@ export async function readMapPackage(bytes: Uint8Array): Promise<{ graph: Materi
       material.iridescenceThickness[0] > material.iridescenceThickness[1])
   )
     throw new Error("Некорректное поле iridescenceThickness");
+  if (material.mapMeans !== undefined) {
+    if (!object(material.mapMeans)) throw new Error("Некорректное поле mapMeans");
+    for (const [key, val] of Object.entries(material.mapMeans)) {
+      if (!mapMeanKeys.has(key)) throw new Error("Некорректное поле mapMeans");
+      if (key === "baseColor") {
+        if (typeof val !== "string" || !/^#[0-9a-fA-F]{6}$/.test(val)) throw new Error("Некорректное поле mapMeans");
+      } else if (typeof val !== "number" || !Number.isFinite(val) || val < 0 || val > 1) {
+        throw new Error("Некорректное поле mapMeans");
+      }
+    }
+  }
   for (const [name, path] of Object.entries(material.maps))
     if (!mapNames.has(name) || path !== `maps/${name}.png` || !zip.file(path))
       throw new Error(`Некорректная карта ${name}`);

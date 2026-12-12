@@ -11,7 +11,13 @@ import { Library } from "@/ui/Library";
 import { NodeEditor } from "@/ui/NodeEditor";
 import { Viewport } from "@/ui/Viewport";
 
-const BUILT_IN_CATEGORIES = new Set([...LIBRARY.map((m) => m.category), "Мои", "Все"]);
+const BUILT_IN_CATEGORIES = new Set([
+  ...LIBRARY.map((m) => m.category),
+  "Мои",
+  "Все",
+  "Обмен (LABS)",
+  "Покрытия (parts)",
+]);
 
 function Header() {
   const t = useT();

@@ -218,3 +218,12 @@ clearcoat и другие слои не получают отдельного м
 3D-сцен на всех трёх страницах публикуют `data-viewport-state="busy|ready|error"`
 и `role="alert"` (LABS-018). Ручное тестирование со скринридерами остаётся за
 пределами текущей автоматической проверки.
+
+## Общий обмен материалами `lab.material/1` и средние каналов `appearance/1` (LABS-003, LABS-011, LABS-017)
+
+- **`mapMeans` в `appearance/1` (`png-mean.ts`, `map-package.ts`):** для каналов, подключённых к графу (`baseColor`, `roughness`, `metalness`, `ao`, `clearcoat`), `createMapPackage` записывает в `material.json` необязательный объект `mapMeans` с линейными средними по запечённым PNG-картам (`baseColor` переводится `sRGB → линейное среднее → sRGB #rrggbb`; `roughness`/`metalness`/`ao` берутся из собственных карт или каналов G/B/R карты `orm` с округлением до `0,001`). Постоянные поля верхнего уровня `color`/`roughness`/`metalness` по-прежнему выставляются только для неподключённых каналов (обратная совместимость с `parts.lab.proto-3@79c749b`).
+- **Оболочка `lab.material/1` (`lab-material.ts`):**
+  - `toLabMaterial(graph, { mapMeans })` упаковывает материал студии в общую схему `standards/schemas/lab-material.schema.json` (`sha256: aab2cadc…`): переносимый `appearance` (с линейными средними `Baker.sampleAppearanceMeans` при `t=0`), `engineering.densityKgM3` в СИ (опускается для газов/пламени с `density = 0` без подстановки выдуманной стали) и полный граф в `native: { dialect: "procmat/graph", version: 1, document }`.
+  - `parseLabMaterialEnvelope` и `importLabMaterial` соблюдают общие бюджеты (`500 000` UTF-8 байт, глубина `48`, `50 000` элементов, запрет `__proto__`/`prototype`/`constructor` и `Infinity`), проверяют согласованность родных документов `parts.lab` с переносимыми секциями (закрыты все 6 `divergence`-случаев общего набора), исполняют без потерь `procmat/graph`, конвертируют `parts-lab.proto-4/material`, `parts-lab.proto-3/material`, `parts-lab/material` (LABS-023) и `matgen/graph` в `procmat/1` с честным списком потерь.
+  - В `src/lib/procmat/conformance.test.ts` прогоняются побайтно зафиксированные наборы `standards/conformance/material-v1` (40 случаев `parts.lab.proto-4`, `archive4` = 40/40) и `standards/conformance/appearance-v1` (4 пакета `parts.lab.proto-3`).
+

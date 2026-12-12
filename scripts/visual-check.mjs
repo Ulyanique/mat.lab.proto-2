@@ -348,10 +348,42 @@ async function main() {
         manifest.schema !== "appearance/1" ||
         manifest.scaleMm !== 25 ||
         !zip.file("graph.json") ||
-        !zip.file("maps/basecolor.png")
+        !zip.file("maps/basecolor.png") ||
+        !/^#[0-9a-f]{6}$/i.test(manifest.mapMeans?.baseColor ?? "")
       )
-        throw new Error("некорректное содержимое ZIP");
+        throw new Error("некорректное содержимое ZIP или отсутствует mapMeans.baseColor");
       const importedId = manifest.id;
+      const labCompleted = new Promise((resolve, reject) => {
+        const finish = (event) => {
+          if (event.state !== "completed" && event.state !== "canceled") return;
+          clearTimeout(timer);
+          cdp.off("Browser.downloadProgress", finish);
+          if (event.state === "completed") resolve(event.guid);
+          else reject(new Error("скачивание lab.material/1 отменено"));
+        };
+        const timer = setTimeout(() => {
+          cdp.off("Browser.downloadProgress", finish);
+          reject(new Error("таймаут скачивания lab.material/1"));
+        }, 30000);
+        cdp.on("Browser.downloadProgress", finish);
+      });
+      await page.click("[data-lab-material-export]");
+      const labGuid = await labCompleted;
+      const labText = readFileSync(path.join(SHOTS, labGuid), "utf8");
+      const labJson = JSON.parse(labText);
+      if (
+        labJson.schema !== "lab.material/1" ||
+        labJson.native?.dialect !== "procmat/graph" ||
+        !/^#[0-9a-f]{6}$/i.test(labJson.appearance?.baseColor ?? "")
+      )
+        throw new Error("некорректный экспорт lab.material/1");
+      await page.evaluate(() => window.__store.getState().rename("temporary-lab"));
+      await page.evaluate((raw) => window.__store.getState().importText(raw), labText);
+      await page.waitForFunction(
+        (id) => window.__store.getState().graph.id === id && window.__store.getState().graph.name !== "temporary-lab",
+        { timeout: 15000 },
+        importedId,
+      );
       await page.evaluate(() => window.__store.getState().rename("temporary"));
       page.once("dialog", (dialog) => dialog.accept());
       const upload = await page.$("[data-package-import]");
@@ -361,7 +393,9 @@ async function main() {
         { timeout: 30000 },
         importedId,
       );
-      console.log(`[visual] ZIP export/import: ${manifest.id}, scaleMm=${manifest.scaleMm}`);
+      console.log(
+        `[visual] ZIP + lab.material/1 export/import: ${manifest.id}, scaleMm=${manifest.scaleMm}, baseColor=${manifest.mapMeans.baseColor}`,
+      );
       await cdp.detach();
     } catch (e) {
       failPackage.push(e.message);
@@ -578,7 +612,18 @@ async function main() {
         { timeout: 30000 },
       );
       await page.screenshot({ path: path.join(SHOTS, "part-viewer.png") });
-      console.log(`[visual] part viewer: ISO 7089 M8 + baked ZIP, changed pixels=${diff}, mass=1.825 g`);
+      await (
+        await page.$("[data-maps-input]")
+      ).uploadFile(path.join(ROOT, "standards/conformance/material-v1/parts3-zinc.json"));
+      await page.waitForFunction(
+        () =>
+          document.querySelector("[data-maps-name]")?.textContent?.includes("lab.material/1 · 7850 кг/м³") &&
+          document.querySelector("[data-part-mass]")?.textContent?.includes("1.825 г (0.232 см³ × 7.85 г/см³)"),
+        { timeout: 30000 },
+      );
+      console.log(
+        `[visual] part viewer: ISO 7089 M8 + baked ZIP + parts3-zinc.json (lab.material/1), changed pixels=${diff}, mass=1.825 g`,
+      );
     } catch (e) {
       failPartViewer.push(e.message);
     }

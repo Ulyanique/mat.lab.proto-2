@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { LIBRARY } from "@/lib/procmat/library";
 import { validateGraph } from "@/lib/procmat/compiler";
 import { upgradeGraphDensity } from "@/lib/procmat/density";
+import { importLabMaterial, LAB_MATERIAL_SCHEMA } from "@/lib/procmat/lab-material";
 import {
   addNode,
   autoLayout,
@@ -275,6 +276,17 @@ export const useStore = create<State>((set, get) => {
       try {
         if (text.length > 5_000_000) throw new Error("Файл слишком большой (лимит 5 МБ)");
         const data = JSON.parse(text);
+        if (data && typeof data === "object" && !Array.isArray(data) && data.schema === LAB_MATERIAL_SCHEMA) {
+          const lab = importLabMaterial(text);
+          if (!lab.ok) throw new Error(lab.error);
+          get().loadMaterial(lab.graph);
+          notify(
+            lab.losses.length
+              ? `Материал lab.material/1 загружен (потери: ${lab.losses.length})`
+              : "Материал lab.material/1 загружен",
+          );
+          return;
+        }
         const list: MaterialGraph[] = Array.isArray(data?.materials) ? data.materials : [data];
         if (list.length > 200) throw new Error(`Слишком много материалов в файле: ${list.length} (лимит 200)`);
         const ok = list.filter((g) => g?.schema === "procmat/1").map((g) => upgradeGraphDensity(g).graph);

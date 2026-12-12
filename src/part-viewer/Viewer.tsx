@@ -4,6 +4,7 @@ import { LanguageControl, useDocumentLanguage } from "@/i18n/LanguageControl";
 import { translateDiagnostic } from "@/i18n/diagnostic";
 import { translateMaterialName } from "@/i18n/presets";
 import { computeMassGrams } from "@/lib/procmat/density";
+import { importLabMaterial } from "@/lib/procmat/lab-material";
 import { ThemeControl } from "@/theme";
 import { loadPart } from "./geometry";
 import { readPreviewMaps } from "./maps";
@@ -36,9 +37,10 @@ export default function Viewer() {
   const [maps, setMaps] = useState<{
     id: string;
     name: string;
-    scaleMm: number;
+    scaleMm: number | null;
     density?: number;
     ignored: string[];
+    lossCount?: number;
   } | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -135,16 +137,16 @@ export default function Viewer() {
             />
           </label>
           <label className="flex cursor-pointer flex-col gap-2 border border-line2 p-3 hover:border-acc">
-            <span className="lbl">{t("02 · Карты ZIP")}</span>
+            <span className="lbl">{t("02 · Карты ZIP / lab.material/1")}</span>
             <span data-maps-name className="break-words">
               {maps
-                ? `${translateMaterialName(language, maps.id, maps.name)} · ${maps.scaleMm} ${language === "en" ? "mm/tile" : "мм/тайл"}${maps.density ? ` · ${maps.density} ${language === "en" ? "kg/m³" : "кг/м³"}` : ""}${maps.ignored.length ? ` · ${language === "en" ? "unused" : "не используются"}: ${maps.ignored.join(", ")}` : ""}`
+                ? `${translateMaterialName(language, maps.id, maps.name)} · ${maps.scaleMm !== null ? `${maps.scaleMm} ${language === "en" ? "mm/tile" : "мм/тайл"}` : "lab.material/1"}${maps.density ? ` · ${maps.density} ${language === "en" ? "kg/m³" : "кг/м³"}` : ""}${maps.ignored.length ? ` · ${language === "en" ? "unused" : "не используются"}: ${maps.ignored.join(", ")}` : ""}${maps.lossCount ? ` · ${language === "en" ? "losses" : "потери"}: ${maps.lossCount}` : ""}`
                 : t("Материал не загружен")}
             </span>
             <input
               data-maps-input
               type="file"
-              accept=".zip,application/zip"
+              accept=".zip,application/zip,.json,application/json"
               className="w-full text-dim"
               disabled={busy}
               onChange={async (e) => {
@@ -156,18 +158,37 @@ export default function Viewer() {
                 setError("");
                 try {
                   if (!scene.current) throw new Error("Просмотрщик недоступен");
-                  if (file.size > 100_000_000) throw new Error("ZIP больше 100 МБ");
-                  const pkg = await readPreviewMaps(new Uint8Array(await file.arrayBuffer()));
-                  if (token !== mapToken.current || !scene.current) return;
-                  await scene.current.setMaps(pkg);
-                  if (token !== mapToken.current) return;
-                  setMaps({
-                    id: pkg.appearance.id,
-                    name: pkg.appearance.name,
-                    scaleMm: pkg.appearance.scaleMm,
-                    density: pkg.appearance.density,
-                    ignored: pkg.ignored,
-                  });
+                  const isJson = file.name.toLowerCase().endsWith(".json") || file.type === "application/json";
+                  if (isJson) {
+                    if (file.size > 500_000) throw new Error("lab.material/1: файл превышает лимит 500 КБ");
+                    const res = importLabMaterial(await file.text());
+                    if (!res.ok) throw new Error(res.error);
+                    if (!res.pkg.appearance)
+                      throw new Error("lab.material/1: отсутствует переносимая секция appearance");
+                    if (token !== mapToken.current || !scene.current) return;
+                    scene.current.setLabAppearance(res.pkg.appearance);
+                    setMaps({
+                      id: res.pkg.id,
+                      name: res.pkg.name,
+                      scaleMm: null,
+                      density: res.pkg.engineering?.densityKgM3,
+                      ignored: [],
+                      lossCount: res.losses.length || undefined,
+                    });
+                  } else {
+                    if (file.size > 100_000_000) throw new Error("ZIP больше 100 МБ");
+                    const pkg = await readPreviewMaps(new Uint8Array(await file.arrayBuffer()));
+                    if (token !== mapToken.current || !scene.current) return;
+                    await scene.current.setMaps(pkg);
+                    if (token !== mapToken.current) return;
+                    setMaps({
+                      id: pkg.appearance.id,
+                      name: pkg.appearance.name,
+                      scaleMm: pkg.appearance.scaleMm,
+                      density: pkg.appearance.density,
+                      ignored: pkg.ignored,
+                    });
+                  }
                 } catch (err) {
                   if (token === mapToken.current) setError(err instanceof Error ? err.message : String(err));
                 } finally {

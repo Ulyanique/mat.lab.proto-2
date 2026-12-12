@@ -585,6 +585,10 @@ export class Studio {
     return this.baker.exportMaps(graph, res, ids, onProgress);
   }
 
+  sampleAppearanceMeans(graph: MaterialGraph, size = 256) {
+    return this.baker.sampleAppearanceMeans(graph, size);
+  }
+
   outputInfo() {
     return this.graph ? analyzeOutput(this.graph) : null;
   }

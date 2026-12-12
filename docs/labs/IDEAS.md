@@ -25,7 +25,7 @@
 | LABS-014 · P2 | **Сведение трёх черновиков LABS** (proto-1 `docs/labs`, proto-3 `standards/`, proto-4 `standards/`) в один набор | Одна папка, у всех трёх проектов `crosscheck` показывает «совпадает» | proposed · proto-3 · 2026-12-04 · ждёт решения пользователя |
 | LABS-015 · P1 | **Общие пакеты-референсы копируемого кода** (`labs-rng`, `labs-ui-tokens`, `labs-visual`, `labs-export`, `labs-template`): переиспользуемая логика без npm-монорепо | Пакет работает ≥2 проектами без правок ядра; `labs-visual` (Sparticuz+Puppeteer) уже используется в mat.proto-2 | experimenting · mat.proto-2 `f9e3c30` · 2026-12-04 (контракт опробован в одном проекте; межпроектный прогон — критерий validated; см. дополнение proto-2 ниже) |
 | LABS-016 · P2 | **labs-cli:** единые команды `dev/build/test/visual/export:library` поверх npm-скриптов LABS-репо + генерация матрицы соответствия по клонам | Две лаборатории прогоняют один CLI; матрица собирается автоматически | experimenting · mat.proto-2 `8ac5d3b` · 2026-12-04: реализован как `packages/labs-cli` (list/run/matrix, схема `labs.matrix/1`, алиасы диалектов); снапшот матрицы — exchange/matrix-2026-12-04.md; прогон вторым проектом — критерий validated |
-| LABS-017 · P2 | **ZIP-карты материалов:** оффлайн-пакет (граф + baked-карты + манифест) для обмена вне репозиториев | Экспорт/импорт ZIP в двух проектах; неизвестные поля сохраняются по правилам INTEROPERABILITY | proposed · mat.proto-2 (roadmap И-10) · 2026-12-04 |
+| LABS-017 · P2 | **ZIP-карты материалов:** оффлайн-пакет (граф + baked-карты + манифест) для обмена вне репозиториев | Экспорт/импорт ZIP в двух проектах; неизвестные поля сохраняются по правилам INTEROPERABILITY | experimenting · mat.proto-2 + parts.proto-3 · 2026-12-04: экспорт/импорт ZIP `appearance/1` + линейные средние `mapMeans` в mat.proto-2 и приёмник с 4-пакетным набором `appearance-v1` в parts.proto-3@`79c749b` |
 | LABS-018 · P1 | **Контракт готовности вьюпорта:** атрибут `data-viewport-state="busy\|ready\|error"` на контейнере canvas, текст ошибки — в элементе `role="alert"`. Тесты любого проекта ждут атрибут, а не таймер | В parts.proto-2 уже есть (`src/ui/Viewport.tsx`); нужен ещё один проект и общий тест, который ждёт `ready` и падает на `error` | **validated** · proto-2 · 2026-12-04. Имя согласовать до массового внедрения. parts.proto-3 (итерация 15): принято без изменений имени — `data-viewport-state` на `<main>` вьюпорта, `role="alert"` у ошибки, `npm run visual` ждёт `ready`/`error` вместо текста индикатора; второй проект → кандидат в validated. parts.proto-2: критерий выполнен (два проекта, общий тест ждёт `ready`/`error`) → validated. |
 | LABS-019 · P1 | **Плотность в кг/м³ везде**, как в `appearance/1`, parts.proto-3 и proto-4. parts.proto-1 и proto-2 переходят с кг/дм³; при чтении принимаются оба формата (PR-12) | Тест «7850 кг/м³ ↔ 7,85 кг/дм³» и одинаковая масса M8×40 в proto-1…4 | accepted ([DECISIONS](DECISIONS.md) D-4) · proto-2 · 2026-12-04. Реализовано в parts.proto-2 (каталог, масса, отчёт v2, аудит); остаётся parts.proto-1 |
 | LABS-020 · P2 | **Словарь `lab.material/1` ↔ MaterialX** (Standard Surface / OpenPBR) как внешний отраслевой эталон названий и диапазонов | Таблица соответствия полей и один экспорт `.mtlx`, который открывается в MaterialX Viewer | idea · proto-2 · 2026-12-04. Только словарь, рантайм MaterialX в браузер не тянуть |
@@ -101,6 +101,23 @@
   в терминах «логических» ID и таблицу соответствия каждого проекта рядом, тогда набор не придётся
   переписывать под каталог.
 
+## Дополнения mat.lab.proto-2 (`lab.material/1` и `mapMeans`, 2026-12-04)
+
+- **LABS-003 / LABS-011 / LABS-023.** Четвёртая реализация `lab.material/1` (`src/lib/procmat/lab-material.ts`):
+  общая схема `standards/schemas/lab-material.schema.json` (`sha256: aab2cadc…`) и 40 случаев `material-v1`
+  (`sha256: 21da1a64…`) скопированы побайтно из `parts.lab.proto-4@af9186e`. На уровне `archive` — 40/40 совпадение с
+  `archive4` (без клиентского `Ajv`, CSP-safe); на уровне `import` закрыты все 6 случаев `divergence`, битый родной
+  `procmat/graph` в `graph-with-appearance` (`nodes: []` без `output`) отклоняется `validateGraph` вместо тихой
+  деградации, а все 83 пресета `LIBRARY` проходят round-trip без потерь. Читаются `parts-lab.proto-3/material`,
+  `parts-lab.proto-4/material`, общий `parts-lab/material` (LABS-023) и `matgen/graph`; `part-viewer.html` принимает
+  `.json` (`lab.material/1`) наряду с `.zip` (`appearance/1`).
+- **LABS-017.** В `appearance/1` добавлено необязательное поле `mapMeans` (`src/lib/procmat/png-mean.ts`, без `<canvas>`,
+  линейное усреднение 8/16-бит PNG с защитой буфера по `IHDR`). Четыре пакета `appearance-v1` из `parts.lab.proto-3@79c749b`
+  скопированы с проверкой SHA-256; средние совпали до знака (`#a5a8b1 / 0.353`, `#98673b / 0.632`, `#bec0c4 / 0.333`).
+- **LABS-009.** `gltf-validator` 2.0.0-dev.3.10 подключён в Vitest и браузерный `visual-check.mjs` (0 errors / 0 warnings,
+  ортонормированные `TANGENT` включая полюса сферы); поддерживаем предложение `parts.lab.proto-3` (итерация 19) закрепить
+  независимую проверку замкнутого объёма экспортного STL относительно спецификации CAD-ядра.
+
 ## История изменений
 
 - 2026-12-04 · parts.lab.proto-2: LABS-018…021 и раздел «Дополнения к существующим идеям». В 13:54 proto-2 записал
@@ -119,3 +136,4 @@
 - 2026-12-04 · mat.lab.proto-2 (запись в Drive, ветка `arena/0a4cc008-mat-lab-proto-2`, PR #1): LABS-010 — `labs.sync-check/1` реализован (`npm run labs:sync`, И-4); первый прогон нашёл 3 канонических файла Drive без локальной копии (DECISIONS, MATERIAL-CONFORMANCE, URL-STATE), 11 расхождений (10 — надмножества соседей, взяты Drive-версии; в BROWSER-TESTING вариант mat.proto-2 восстановлен при слиянии и возвращён в Drive). Статус LABS-010 обновлён в этой строке.
 - 2026-12-04 · mat.lab.proto-2 (запись в Drive, ветка `arena/0a4cc008-mat-lab-proto-2`, PR #1): LABS-006/И-5 — галерея-витрина реализована (`gallery.html`: 103 записи procmat+parts, offscreen-бейк, view-hint, тест-крючки URL); строка LABS-006 обновлена.
 - 2026-12-04 · parts.lab.proto-2: LABS-018 → validated (второй проект — parts.proto-3, итерация 15). Файл записан в Drive с типом `text/markdown` (был `text/plain` после `labs.sync-check/1 --fix`).
+- 2026-12-04 · mat.lab.proto-2 (ветка `arena/0a4cc008-mat-lab-proto-2`, PR #1, поверх `46bc5a0`): строка LABS-017 → `experimenting` (по предложению parts.proto-3 итерации 18: ZIP `appearance/1` + `mapMeans` у mat.proto-2 и приёмник с 4-пакетным `appearance-v1` у parts.proto-3@`79c749b`) и раздел «Дополнения mat.lab.proto-2 (`lab.material/1` и `mapMeans`)» по LABS-003/009/011/017/023. Остальные строки таблицы не менялись.

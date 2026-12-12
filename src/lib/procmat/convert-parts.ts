@@ -173,6 +173,8 @@ export function partsToProcmat(id: string, def: PartsMaterialDef): PartsConvertR
   }
   if (def.sheenColor && /^#[0-9a-fA-F]{6}$/.test(def.sheenColor)) params.sheenColor = def.sheenColor.toLowerCase();
 
+  if (!roughnessLink) params.roughness = clamp(rough, 0, 1);
+
   const out: NodeData = {
     id: "out",
     type: "output",
@@ -180,7 +182,7 @@ export function partsToProcmat(id: string, def: PartsMaterialDef): PartsConvertR
     params,
     in: {
       baseColor: colorLink,
-      ...(roughnessLink ? { roughness: roughnessLink } : rough > 0 ? { roughness: String(rough) } : {}),
+      ...(roughnessLink ? { roughness: roughnessLink } : {}),
       ...(heightLink ? { height: heightLink } : {}),
     } satisfies Record<string, string>,
   };
