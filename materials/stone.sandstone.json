@@ -1,0 +1,161 @@
+{
+  "schema": "procmat/1",
+  "id": "stone.sandstone",
+  "name": "Песчаник",
+  "category": "Камень и строительные",
+  "tags": [
+    "stone",
+    "layered"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "warp.noise",
+      "params": {
+        "scale": 2,
+        "amount": 0.02,
+        "octaves": 3,
+        "seed": 2
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 2,
+        "scaleY": 26,
+        "octaves": 4,
+        "gain": 0.6,
+        "contrast": 2,
+        "seed": 3
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "noise.grain",
+      "params": {
+        "scale": 1536,
+        "seed": 4
+      },
+      "in": {}
+    },
+    {
+      "id": "n4",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#b58859"
+          },
+          {
+            "p": 0.5,
+            "c": "#cfa573"
+          },
+          {
+            "p": 1,
+            "c": "#e3c291"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#b7a190"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.55
+      },
+      "in": {
+        "a": "n4",
+        "b": "n5"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.88,
+        "outHigh": 1
+      },
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.5
+      },
+      "in": {
+        "a": "n2"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.1
+      },
+      "in": {
+        "a": "n3"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n8",
+        "b": "n9"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.02,
+        "density": 2300
+      },
+      "in": {
+        "baseColor": "n6",
+        "roughness": "n7",
+        "height": "n10"
+      }
+    }
+  ]
+}

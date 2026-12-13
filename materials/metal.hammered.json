@@ -1,0 +1,256 @@
+{
+  "schema": "procmat/1",
+  "id": "metal.hammered",
+  "name": "Чеканная медь",
+  "category": "Металл",
+  "tags": [
+    "metal",
+    "copper"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "metal",
+      "type": "input.color",
+      "params": {
+        "color": "#f2c0aa"
+      },
+      "in": {}
+    },
+    {
+      "id": "n1",
+      "type": "warp.noise",
+      "params": {
+        "scale": 5,
+        "amount": 0.012,
+        "octaves": 3,
+        "seed": 2
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.cellular",
+      "params": {
+        "scaleX": 9,
+        "scaleY": 9,
+        "jitter": 0.85,
+        "seed": 2
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 48,
+        "scaleY": 48,
+        "octaves": 3,
+        "contrast": 1.6,
+        "seed": 5
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "math.op",
+      "params": {
+        "op": "sub",
+        "a": 1
+      },
+      "in": {
+        "b": "n2.dist"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "math.levels",
+      "params": {
+        "inLow": 0.2,
+        "inHigh": 1,
+        "gamma": 1.4
+      },
+      "in": {
+        "in": "n4"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#b98a76"
+          },
+          {
+            "p": 1,
+            "c": "#fff0e8"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n2.id"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.55
+      },
+      "in": {
+        "a": "metal",
+        "b": "n6"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.05,
+        "soft": 0.05
+      },
+      "in": {
+        "in": "n2.border"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "math.invert",
+      "params": {},
+      "in": {
+        "in": "n8"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.4
+      },
+      "in": {
+        "a": "n9"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "b": "#3a1e12"
+      },
+      "in": {
+        "a": "n7",
+        "fac": "n10"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.2,
+        "outHigh": 0.38
+      },
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.invert",
+      "params": {},
+      "in": {
+        "in": "n5"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.1
+      },
+      "in": {
+        "a": "n13"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n12",
+        "b": "n14"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.8
+      },
+      "in": {
+        "a": "n5"
+      }
+    },
+    {
+      "id": "n17",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.05
+      },
+      "in": {
+        "a": "n3"
+      }
+    },
+    {
+      "id": "n18",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n16",
+        "b": "n17"
+      }
+    },
+    {
+      "id": "n19",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.55,
+        "outHigh": 1
+      },
+      "in": {
+        "in": "n5"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.022,
+        "metalness": 1,
+        "density": 8960
+      },
+      "in": {
+        "baseColor": "n11",
+        "roughness": "n15",
+        "height": "n18",
+        "ao": "n19"
+      }
+    }
+  ]
+}

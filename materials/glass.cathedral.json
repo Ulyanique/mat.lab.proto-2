@@ -1,0 +1,135 @@
+{
+  "schema": "procmat/1",
+  "id": "glass.cathedral",
+  "name": "Стекло узорчатое",
+  "category": "Стекло и жидкости",
+  "tags": [
+    "glass"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "warp.noise",
+      "params": {
+        "scale": 3,
+        "amount": 0.02,
+        "octaves": 3,
+        "seed": 4
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.cellular",
+      "params": {
+        "scaleX": 8,
+        "scaleY": 8,
+        "jitter": 0.9,
+        "seed": 5
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 30,
+        "scaleY": 30,
+        "octaves": 3,
+        "contrast": 1.6,
+        "seed": 6
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "math.op",
+      "params": {
+        "op": "sub",
+        "a": 1
+      },
+      "in": {
+        "b": "n2.dist"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "math.levels",
+      "params": {
+        "inLow": 0.25,
+        "inHigh": 1,
+        "gamma": 1.2
+      },
+      "in": {
+        "in": "n4"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.04,
+        "outHigh": 0.14
+      },
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.85
+      },
+      "in": {
+        "a": "n5"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.05
+      },
+      "in": {
+        "a": "n3"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n7",
+        "b": "n8"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "ior": 1.52,
+        "attenuationColor": "#dff5ea",
+        "attenuationDistance": 3,
+        "heightScale": 0.05,
+        "baseColor": "#ffffff",
+        "transmission": 1,
+        "thickness": 1,
+        "density": 2500
+      },
+      "in": {
+        "roughness": "n6",
+        "height": "n9"
+      }
+    }
+  ]
+}

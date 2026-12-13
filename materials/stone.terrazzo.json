@@ -1,0 +1,326 @@
+{
+  "schema": "procmat/1",
+  "id": "stone.terrazzo",
+  "name": "Терраццо",
+  "category": "Камень и строительные",
+  "tags": [
+    "stone",
+    "polished"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 8,
+        "scaleY": 8,
+        "octaves": 5,
+        "contrast": 1.5,
+        "seed": 3
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#d6d1c7"
+          },
+          {
+            "p": 1,
+            "c": "#ece8df"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "noise.cellular",
+      "params": {
+        "scaleX": 9,
+        "scaleY": 9,
+        "jitter": 1,
+        "seed": 3
+      },
+      "in": {}
+    },
+    {
+      "id": "n4",
+      "type": "noise.cellular",
+      "params": {
+        "scaleX": 22,
+        "scaleY": 22,
+        "jitter": 1,
+        "seed": 8
+      },
+      "in": {}
+    },
+    {
+      "id": "n5",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.2,
+        "soft": 0.015
+      },
+      "in": {
+        "in": "n3.border"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.38,
+        "soft": 0.001
+      },
+      "in": {
+        "in": "n3.id"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.op",
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "n5",
+        "b": "n6"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.2,
+        "soft": 0.02
+      },
+      "in": {
+        "in": "n4.border"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.3,
+        "soft": 0.001
+      },
+      "in": {
+        "in": "n4.id"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "math.op",
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "n8",
+        "b": "n9"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#ffffff"
+          },
+          {
+            "p": 0.38,
+            "c": "#ffffff"
+          },
+          {
+            "p": 0.45,
+            "c": "#d9a8a0"
+          },
+          {
+            "p": 0.58,
+            "c": "#2a2a2c"
+          },
+          {
+            "p": 0.72,
+            "c": "#8a8f94"
+          },
+          {
+            "p": 0.85,
+            "c": "#b2c2a2"
+          },
+          {
+            "p": 1,
+            "c": "#e6d3b0"
+          }
+        ],
+        "interp": "constant"
+      },
+      "in": {
+        "in": "n3.id"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#ffffff"
+          },
+          {
+            "p": 0.38,
+            "c": "#ffffff"
+          },
+          {
+            "p": 0.45,
+            "c": "#d9a8a0"
+          },
+          {
+            "p": 0.58,
+            "c": "#2a2a2c"
+          },
+          {
+            "p": 0.72,
+            "c": "#8a8f94"
+          },
+          {
+            "p": 0.85,
+            "c": "#b2c2a2"
+          },
+          {
+            "p": 1,
+            "c": "#e6d3b0"
+          }
+        ],
+        "interp": "constant"
+      },
+      "in": {
+        "in": "n4.id"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix"
+      },
+      "in": {
+        "a": "n2",
+        "b": "n12",
+        "fac": "n10"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix"
+      },
+      "in": {
+        "a": "n13",
+        "b": "n11",
+        "fac": "n7"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.op",
+      "params": {
+        "op": "max"
+      },
+      "in": {
+        "a": "n7",
+        "b": "n10"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.invert",
+      "params": {},
+      "in": {
+        "in": "n15"
+      }
+    },
+    {
+      "id": "n17",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.06
+      },
+      "in": {
+        "a": "n16"
+      }
+    },
+    {
+      "id": "n18",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.13
+      },
+      "in": {
+        "b": "n17"
+      }
+    },
+    {
+      "id": "n19",
+      "type": "math.op",
+      "params": {
+        "op": "max"
+      },
+      "in": {
+        "a": "n7",
+        "b": "n10"
+      }
+    },
+    {
+      "id": "n20",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.03
+      },
+      "in": {
+        "a": "n19"
+      }
+    },
+    {
+      "id": "n21",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.5
+      },
+      "in": {
+        "b": "n20"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.002,
+        "clearcoat": 0.2,
+        "clearcoatRoughness": 0.06,
+        "density": 2500
+      },
+      "in": {
+        "baseColor": "n14",
+        "roughness": "n18",
+        "height": "n21"
+      }
+    }
+  ]
+}

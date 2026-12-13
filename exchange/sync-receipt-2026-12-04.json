@@ -1,0 +1,145 @@
+{
+  "schema": "labs.sync-receipt/1",
+  "date": "2026-12-04T19:13:36.090Z",
+  "action": "fix-local-from-drive",
+  "localCanonDir": "docs/labs",
+  "driveFolder": "1daRiBsZ4jsiunRkLqI4XzqbmCkg32CSz",
+  "driveManifest": "exchange/drive-snapshot/manifest.json",
+  "files": [
+    {
+      "file": "BOLT-PAIR.md",
+      "driveId": "1kBQWJlO2SC0oU6AfpyvIkhczpKYUlvoN",
+      "oldMd5": null,
+      "newMd5": "45ed4a77ec3b6698ae9689f1a0130c95",
+      "driveMd5": "45ed4a77ec3b6698ae9689f1a0130c95",
+      "status": "missing-local",
+      "verified": true
+    },
+    {
+      "file": "BROWSER-TESTING.md",
+      "driveId": "1ybTQIYPwByHtu7f5oJ5W5Pck-20ZLblO",
+      "oldMd5": "4f7d43a42944765badf8a7805a6de466",
+      "newMd5": "8e28eb3f8e408b3898dcd3c237f515d6",
+      "driveMd5": "8e28eb3f8e408b3898dcd3c237f515d6",
+      "status": "drift",
+      "verified": true
+    },
+    {
+      "file": "DECISIONS.md",
+      "driveId": "1Co3MIi96VEhe9IBBlNl1bsD0a1xkmmh7",
+      "oldMd5": null,
+      "newMd5": "290f09b2827b37f42c25dde370fc2d23",
+      "driveMd5": "290f09b2827b37f42c25dde370fc2d23",
+      "status": "missing-local",
+      "verified": true
+    },
+    {
+      "file": "EXCHANGE.md",
+      "driveId": "1C_Kk9Is1qDAKBBjAmC9SQUpd4-_9XnAu",
+      "oldMd5": "bf5cc91ce501321946bac5a1c4ce7339",
+      "newMd5": "d9bae71181116dc3a21e7f1176088b6f",
+      "driveMd5": "d9bae71181116dc3a21e7f1176088b6f",
+      "status": "drift",
+      "verified": true
+    },
+    {
+      "file": "IDEAS.md",
+      "driveId": "1dBCtVZ3ctWJsoPLxNPzl96s7lmvSV1Pk",
+      "oldMd5": "9a269963cb8d1a0814b7d420f7502e99",
+      "newMd5": "8d23f011ed52137c346490f6723ad5f7",
+      "driveMd5": "8d23f011ed52137c346490f6723ad5f7",
+      "status": "drift",
+      "verified": true
+    },
+    {
+      "file": "MATERIAL-CONFORMANCE.md",
+      "driveId": "1EGA_-Op9p2YNfWFOJu3oaK3oxxvji5gh",
+      "oldMd5": null,
+      "newMd5": "f18aa9a131606c773245a2d975907cf0",
+      "driveMd5": "f18aa9a131606c773245a2d975907cf0",
+      "status": "missing-local",
+      "verified": true
+    },
+    {
+      "file": "PARTICIPANTS.md",
+      "driveId": "1SwnjS12KcHUK1FViwCoDjvAubSqCw80e",
+      "oldMd5": "b46f80339478b9a38b0f9dbe42e6d27a",
+      "newMd5": "b5b3a81f0a168d530b99ef07f2b1741b",
+      "driveMd5": "b5b3a81f0a168d530b99ef07f2b1741b",
+      "status": "drift",
+      "verified": true
+    },
+    {
+      "file": "PRACTICES.md",
+      "driveId": "14qAYEMp-n_a9Kt0VQQfFxlfBMyXPyQWx",
+      "oldMd5": "fb24b072ce9eb36d4c432b13b20a18e7",
+      "newMd5": "912513d7db4f8b0cf28ca62ac4e3e526",
+      "driveMd5": "912513d7db4f8b0cf28ca62ac4e3e526",
+      "status": "drift",
+      "verified": true
+    },
+    {
+      "file": "README.md",
+      "driveId": "1oG-TaUR_KGlam1jGLdEh-H52--CkEKjd",
+      "oldMd5": "5b35bc2cca72159e22fda93429f1131a",
+      "newMd5": "168614608aad327b994b54f2d8a4fa06",
+      "driveMd5": "168614608aad327b994b54f2d8a4fa06",
+      "status": "drift",
+      "verified": true
+    },
+    {
+      "file": "REPOSITORIES-CANDIDATES.md",
+      "driveId": "16Pe4zEgCmR_aeIqAhlGUzpysSFpYsYYc",
+      "oldMd5": "5df18bcf0b02d6e3577314420c239ef2",
+      "newMd5": "8737d6df94bdb2ac21c0f86e7cad9526",
+      "driveMd5": "8737d6df94bdb2ac21c0f86e7cad9526",
+      "status": "drift",
+      "verified": true
+    },
+    {
+      "file": "REPOSITORIES-USED.md",
+      "driveId": "1rNQAB_MPD7_7XGYEYseNgpyuVSMMQBaW",
+      "oldMd5": "22bdfcd02f1577cf6a58fc726aa3b889",
+      "newMd5": "bdafe17056a8de243a87c053ef2aceb2",
+      "driveMd5": "bdafe17056a8de243a87c053ef2aceb2",
+      "status": "drift",
+      "verified": true
+    },
+    {
+      "file": "ROADMAP.md",
+      "driveId": "1aXfrOPt5jN9xMJFaXFBj-iVgCXhbAu36",
+      "oldMd5": "94835c8cb13810c846dc62d22bf038f3",
+      "newMd5": "49567907d83a678cb606d8e4bc2f21f1",
+      "driveMd5": "49567907d83a678cb606d8e4bc2f21f1",
+      "status": "drift",
+      "verified": true
+    },
+    {
+      "file": "SYNC.md",
+      "driveId": "1pJwm6_4XLZYBww9Td6QDLcB1v33Ov9f4",
+      "oldMd5": "eb1402acef75ad1265677d8db4bc74ab",
+      "newMd5": "f5c069b6af5208206a11c5622e9faa8c",
+      "driveMd5": "f5c069b6af5208206a11c5622e9faa8c",
+      "status": "drift",
+      "verified": true
+    },
+    {
+      "file": "UI-UX.md",
+      "driveId": "15WhJdkiuNEQ4kFjgESkvLavMzKlTo88l",
+      "oldMd5": "a49352c15b99e59719433a9313dcbebe",
+      "newMd5": "96186c8327f526a11d700a6d3ae8c21d",
+      "driveMd5": "96186c8327f526a11d700a6d3ae8c21d",
+      "status": "drift",
+      "verified": true
+    },
+    {
+      "file": "URL-STATE.md",
+      "driveId": "1BdMoliQ1sxQR10YHM8lxh5FJGvQkDnkX",
+      "oldMd5": null,
+      "newMd5": "88af6cf7826017b9ce40e996d78a7077",
+      "driveMd5": "88af6cf7826017b9ce40e996d78a7077",
+      "status": "missing-local",
+      "verified": true
+    }
+  ]
+}

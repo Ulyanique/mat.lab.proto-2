@@ -1,0 +1,118 @@
+{
+  "schema": "procmat/1",
+  "id": "glass_hammered",
+  "name": "Стекло узорчатое",
+  "category": "Стекло и жидкости",
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "warp",
+      "type": "warp.noise",
+      "pos": [
+        30,
+        20
+      ],
+      "params": {
+        "octaves": 4,
+        "amount": 0.01,
+        "seed": 2
+      }
+    },
+    {
+      "id": "cells",
+      "type": "noise.cellular",
+      "pos": [
+        296,
+        20
+      ],
+      "params": {
+        "scaleX": 7,
+        "scaleY": 7,
+        "jitter": 0.85,
+        "metric": "euclid",
+        "seed": 8
+      }
+    },
+    {
+      "id": "dome",
+      "type": "math.op",
+      "pos": [
+        562,
+        20
+      ],
+      "params": {
+        "op": "div",
+        "b": 0.8
+      },
+      "in": {
+        "a": "cells.dist"
+      }
+    },
+    {
+      "id": "height",
+      "type": "color.mix",
+      "pos": [
+        828,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.35
+      },
+      "in": {
+        "a": "dome.value"
+      }
+    },
+    {
+      "id": "__autoao",
+      "type": "filter.ao",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "radius": 12,
+        "strength": 1.2
+      },
+      "in": {
+        "in": "height.color"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        1094,
+        20
+      ],
+      "params": {
+        "baseColor": "#ffffff",
+        "roughness": 0.04,
+        "heightScale": 0.28,
+        "ior": 1.5,
+        "specularIntensity": 1,
+        "attenuationColor": "#e6f2ee",
+        "attenuationDistance": 3,
+        "transmission": 1,
+        "thickness": 1.2,
+        "clearcoat": 0,
+        "clearcoatRoughness": 0.1,
+        "sheen": 0,
+        "sheenRoughness": 0.5,
+        "sheenColor": "#ffffff",
+        "iridescence": 0,
+        "iridescenceIOR": 1.3,
+        "iridMax": 400,
+        "anisotropy": 0,
+        "anisotropyRotation": 0,
+        "dispersion": 0,
+        "emissionStrength": 1
+      },
+      "in": {
+        "height": "height.color",
+        "ao": "__autoao.ao"
+      }
+    }
+  ]
+}

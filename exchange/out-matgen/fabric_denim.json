@@ -1,0 +1,232 @@
+{
+  "schema": "procmat/1",
+  "id": "fabric_denim",
+  "name": "Джинса",
+  "category": "Ткани",
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "twill",
+      "type": "pattern.weave",
+      "pos": [
+        30,
+        20
+      ],
+      "params": {
+        "count": 64,
+        "weave": "twill",
+        "roundness": 0.7,
+        "seed": 8
+      }
+    },
+    {
+      "id": "fibers",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        280
+      ],
+      "params": {
+        "scaleX": 200,
+        "scaleY": 200,
+        "octaves": 3,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 2
+      }
+    },
+    {
+      "id": "wear",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        540
+      ],
+      "params": {
+        "scaleX": 5,
+        "scaleY": 5,
+        "octaves": 5,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 9
+      }
+    },
+    {
+      "id": "weftamount",
+      "type": "math.levels",
+      "pos": [
+        296,
+        20
+      ],
+      "params": {
+        "inLow": 0,
+        "inHigh": 1,
+        "gamma": 1,
+        "outLow": 0,
+        "outHigh": 0.45,
+        "clamp": true
+      },
+      "in": {
+        "in": "twill.warp"
+      }
+    },
+    {
+      "id": "warpweft",
+      "type": "color.mix",
+      "pos": [
+        562,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "a": "#1b3868",
+        "b": "#a3b6d2"
+      },
+      "in": {
+        "fac": "weftamount.value"
+      }
+    },
+    {
+      "id": "threadvar",
+      "type": "math.levels",
+      "pos": [
+        296,
+        258
+      ],
+      "params": {
+        "inLow": 0,
+        "inHigh": 1,
+        "gamma": 1,
+        "outLow": 0.85,
+        "outHigh": 1.12,
+        "clamp": true
+      },
+      "in": {
+        "in": "twill.tint"
+      }
+    },
+    {
+      "id": "multhread",
+      "type": "color.mix",
+      "pos": [
+        828,
+        20
+      ],
+      "params": {
+        "mode": "multiply",
+        "clamp": true,
+        "fac": 1
+      },
+      "in": {
+        "a": "warpweft.color",
+        "b": "threadvar.value"
+      }
+    },
+    {
+      "id": "wearmask",
+      "type": "math.levels",
+      "pos": [
+        296,
+        496
+      ],
+      "params": {
+        "inLow": 0.45,
+        "inHigh": 0.75,
+        "gamma": 1,
+        "outLow": 0,
+        "outHigh": 0.45,
+        "clamp": true
+      },
+      "in": {
+        "in": "wear.value"
+      }
+    },
+    {
+      "id": "faded",
+      "type": "color.mix",
+      "pos": [
+        1094,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "b": "#6f8bb6"
+      },
+      "in": {
+        "a": "multhread.color",
+        "fac": "wearmask.value"
+      }
+    },
+    {
+      "id": "fibermix",
+      "type": "color.mix",
+      "pos": [
+        1360,
+        20
+      ],
+      "params": {
+        "mode": "softlight",
+        "clamp": true,
+        "fac": 0.15
+      },
+      "in": {
+        "a": "faded.color",
+        "b": "fibers.value"
+      }
+    },
+    {
+      "id": "ao",
+      "type": "math.levels",
+      "pos": [
+        296,
+        734
+      ],
+      "params": {
+        "inLow": 0,
+        "inHigh": 1,
+        "gamma": 1,
+        "outLow": 0.5,
+        "outHigh": 1,
+        "clamp": true
+      },
+      "in": {
+        "in": "twill.along"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        1626,
+        20
+      ],
+      "params": {
+        "roughness": 1,
+        "heightScale": 0.18,
+        "ior": 1.5,
+        "specularIntensity": 1,
+        "attenuationColor": "#ffffff",
+        "attenuationDistance": 100,
+        "clearcoat": 0,
+        "clearcoatRoughness": 0.1,
+        "sheen": 0.35,
+        "sheenRoughness": 0.6,
+        "sheenColor": "#8aa0c8",
+        "iridescence": 0,
+        "iridescenceIOR": 1.3,
+        "iridMax": 400,
+        "anisotropy": 0,
+        "anisotropyRotation": 0,
+        "dispersion": 0,
+        "emissionStrength": 1
+      },
+      "in": {
+        "baseColor": "fibermix.color",
+        "height": "twill.height",
+        "ao": "ao.value"
+      }
+    }
+  ]
+}

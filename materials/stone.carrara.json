@@ -1,0 +1,290 @@
+{
+  "schema": "procmat/1",
+  "id": "stone.carrara",
+  "name": "Мрамор Каррара",
+  "category": "Камень и строительные",
+  "tags": [
+    "stone",
+    "marble",
+    "polished"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "warp.noise",
+      "params": {
+        "scale": 2,
+        "amount": 0.2,
+        "octaves": 4,
+        "seed": 3
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 3,
+        "scaleY": 3,
+        "octaves": 5,
+        "contrast": 1.7,
+        "seed": 4
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 7,
+        "scaleY": 7,
+        "octaves": 5,
+        "contrast": 1.7,
+        "seed": 5
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 2,
+        "scaleY": 2,
+        "octaves": 6,
+        "contrast": 1.5,
+        "seed": 6
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "math.band",
+      "params": {
+        "center": 0.5,
+        "width": 0.016,
+        "soft": 0.06
+      },
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.band",
+      "params": {
+        "center": 0.5,
+        "width": 0.008,
+        "soft": 0.04
+      },
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "cloud",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#e4e1dc"
+          },
+          {
+            "p": 1,
+            "c": "#fbfaf8"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n4"
+      }
+    },
+    {
+      "id": "vein",
+      "type": "input.color",
+      "params": {
+        "color": "#80838a"
+      },
+      "in": {}
+    },
+    {
+      "id": "n7",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.8
+      },
+      "in": {
+        "a": "n5"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix"
+      },
+      "in": {
+        "a": "cloud",
+        "b": "vein",
+        "fac": "n7"
+      }
+    },
+    {
+      "id": "vein2",
+      "type": "input.color",
+      "params": {
+        "color": "#a9abb0"
+      },
+      "in": {}
+    },
+    {
+      "id": "n9",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.55
+      },
+      "in": {
+        "a": "n6"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix"
+      },
+      "in": {
+        "a": "n8",
+        "b": "vein2",
+        "fac": "n9"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.07,
+        "outHigh": 0.17
+      },
+      "in": {
+        "in": "n4"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "math.op",
+      "params": {
+        "op": "max"
+      },
+      "in": {
+        "a": "n5",
+        "b": "n6"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.06
+      },
+      "in": {
+        "a": "n12"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n11",
+        "b": "n13"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.04
+      },
+      "in": {
+        "a": "n4"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.5
+      },
+      "in": {
+        "b": "n15"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.002,
+        "clearcoat": 0.15,
+        "clearcoatRoughness": 0.08,
+        "density": 2710
+      },
+      "in": {
+        "baseColor": "n10",
+        "roughness": "n14",
+        "height": "n16"
+      }
+    }
+  ],
+  "variants": [
+    {
+      "name": "Розовый мрамор",
+      "set": {
+        "cloud.ramp": [
+          {
+            "p": 0,
+            "c": "#e8c9c0"
+          },
+          {
+            "p": 1,
+            "c": "#f8e8e2"
+          }
+        ],
+        "vein.color": "#a86a62",
+        "vein2.color": "#c99890"
+      }
+    },
+    {
+      "name": "Серый мрамор",
+      "set": {
+        "cloud.ramp": [
+          {
+            "p": 0,
+            "c": "#a7a9ad"
+          },
+          {
+            "p": 1,
+            "c": "#d3d4d6"
+          }
+        ],
+        "vein.color": "#55585d",
+        "vein2.color": "#7d8085"
+      }
+    }
+  ]
+}

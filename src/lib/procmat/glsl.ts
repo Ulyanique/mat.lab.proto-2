@@ -3,6 +3,7 @@
 export const GLSL_COMMON = /* glsl */ `
 uniform vec2 u_origin;
 uniform float u_res;
+uniform float u_time;   // секунды анимации (фиксируется в freeze-режиме; 0 у неанимированных графов)
 #define PI 3.14159265359
 #define TAU 6.28318530718
 

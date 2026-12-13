@@ -1,0 +1,366 @@
+{
+  "schema": "procmat/1",
+  "id": "earth.coal",
+  "name": "Уголь",
+  "category": "Земля и топливо",
+  "tags": [
+    "coal",
+    "fuel"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "warp.noise",
+      "params": {
+        "scale": 3,
+        "amount": 0.08,
+        "octaves": 4,
+        "seed": 2
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.cellular",
+      "params": {
+        "scaleX": 7,
+        "scaleY": 7,
+        "jitter": 1,
+        "seed": 3
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 14,
+        "scaleY": 14,
+        "type": "ridged",
+        "octaves": 6,
+        "contrast": 1.6,
+        "seed": 4
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 60,
+        "scaleY": 60,
+        "octaves": 4,
+        "contrast": 1.8,
+        "seed": 6
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "math.levels",
+      "params": {
+        "inHigh": 0.5
+      },
+      "in": {
+        "in": "n2.border"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.55
+      },
+      "in": {
+        "a": "n5"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.35
+      },
+      "in": {
+        "a": "n3"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n6",
+        "b": "n7"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.1
+      },
+      "in": {
+        "a": "n4"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n8",
+        "b": "n9"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 5,
+        "scaleY": 5,
+        "octaves": 5,
+        "contrast": 2,
+        "seed": 8
+      },
+      "in": {
+        "uv": "n1"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.62,
+        "soft": 0.15
+      },
+      "in": {
+        "in": "n11"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "noise.grain",
+      "params": {
+        "scale": 1024,
+        "seed": 11
+      },
+      "in": {}
+    },
+    {
+      "id": "n14",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.992,
+        "soft": 0.004
+      },
+      "in": {
+        "in": "n13"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#09090a"
+          },
+          {
+            "p": 1,
+            "c": "#26262a"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n2.id"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#707072"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n4"
+      }
+    },
+    {
+      "id": "n17",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 1
+      },
+      "in": {
+        "a": "n15",
+        "b": "n16"
+      }
+    },
+    {
+      "id": "n18",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.5
+      },
+      "in": {
+        "a": "n12"
+      }
+    },
+    {
+      "id": "n19",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "b": "#4d4d50"
+      },
+      "in": {
+        "a": "n17",
+        "fac": "n18"
+      }
+    },
+    {
+      "id": "n20",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.8
+      },
+      "in": {
+        "a": "n14"
+      }
+    },
+    {
+      "id": "n21",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "b": "#c8c8d0"
+      },
+      "in": {
+        "a": "n19",
+        "fac": "n20"
+      }
+    },
+    {
+      "id": "n22",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.28,
+        "outHigh": 0.7
+      },
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "n23",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.3
+      },
+      "in": {
+        "a": "n12"
+      }
+    },
+    {
+      "id": "n24",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n22",
+        "b": "n23"
+      }
+    },
+    {
+      "id": "n25",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.25
+      },
+      "in": {
+        "a": "n14"
+      }
+    },
+    {
+      "id": "n26",
+      "type": "math.op",
+      "params": {
+        "op": "sub"
+      },
+      "in": {
+        "a": "n24",
+        "b": "n25"
+      }
+    },
+    {
+      "id": "n27",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.7
+      },
+      "in": {
+        "a": "n14"
+      }
+    },
+    {
+      "id": "n28",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.3,
+        "outHigh": 1
+      },
+      "in": {
+        "in": "n5"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.05,
+        "density": 1350
+      },
+      "in": {
+        "baseColor": "n21",
+        "roughness": "n26",
+        "metalness": "n27",
+        "height": "n10",
+        "ao": "n28"
+      }
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "schema": "procmat/1",
+  "id": "metal_carbon",
+  "name": "Карбон (саржа)",
+  "category": "Металл",
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "twill",
+      "type": "pattern.weave",
+      "pos": [
+        30,
+        20
+      ],
+      "params": {
+        "count": 40,
+        "weave": "twill",
+        "roundness": 0.7,
+        "seed": 3
+      }
+    },
+    {
+      "id": "fibers",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        280
+      ],
+      "params": {
+        "scaleX": 200,
+        "scaleY": 40,
+        "octaves": 3,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 5
+      }
+    },
+    {
+      "id": "t1",
+      "type": "color.mix",
+      "pos": [
+        296,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.6
+      },
+      "in": {
+        "a": "twill.tint",
+        "b": "twill.along"
+      }
+    },
+    {
+      "id": "tone",
+      "type": "color.mix",
+      "pos": [
+        562,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.25
+      },
+      "in": {
+        "a": "t1.color",
+        "b": "fibers.value"
+      }
+    },
+    {
+      "id": "carbon",
+      "type": "color.ramp",
+      "pos": [
+        828,
+        20
+      ],
+      "params": {
+        "interp": "smooth",
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#040405"
+          },
+          {
+            "p": 0.55,
+            "c": "#101012"
+          },
+          {
+            "p": 1,
+            "c": "#35353b"
+          }
+        ]
+      },
+      "in": {
+        "in": "tone.color"
+      }
+    },
+    {
+      "id": "toplight",
+      "type": "math.levels",
+      "pos": [
+        296,
+        214
+      ],
+      "params": {
+        "inLow": 0,
+        "inHigh": 1,
+        "gamma": 1,
+        "outLow": 0.7,
+        "outHigh": 1.25,
+        "clamp": true
+      },
+      "in": {
+        "in": "twill.warp"
+      }
+    },
+    {
+      "id": "lit",
+      "type": "color.mix",
+      "pos": [
+        1094,
+        20
+      ],
+      "params": {
+        "mode": "multiply",
+        "clamp": true,
+        "fac": 1
+      },
+      "in": {
+        "a": "carbon.color",
+        "b": "toplight.value"
+      }
+    },
+    {
+      "id": "ao",
+      "type": "math.levels",
+      "pos": [
+        296,
+        452
+      ],
+      "params": {
+        "inLow": 0,
+        "inHigh": 1,
+        "gamma": 1,
+        "outLow": 0.4,
+        "outHigh": 1,
+        "clamp": true
+      },
+      "in": {
+        "in": "twill.along"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        1360,
+        20
+      ],
+      "params": {
+        "roughness": 0.32,
+        "metalness": 0,
+        "heightScale": 0.02,
+        "ior": 1.5,
+        "specularIntensity": 1,
+        "attenuationColor": "#ffffff",
+        "attenuationDistance": 100,
+        "clearcoat": 0.6,
+        "clearcoatRoughness": 0.05,
+        "sheen": 0,
+        "sheenRoughness": 0.5,
+        "sheenColor": "#ffffff",
+        "iridescence": 0,
+        "iridescenceIOR": 1.3,
+        "iridMax": 400,
+        "anisotropy": 0,
+        "anisotropyRotation": 0,
+        "dispersion": 0,
+        "emissionStrength": 1
+      },
+      "in": {
+        "baseColor": "lit.color",
+        "height": "twill.height",
+        "ao": "ao.value"
+      }
+    }
+  ]
+}

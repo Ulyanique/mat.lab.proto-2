@@ -1,0 +1,238 @@
+{
+  "schema": "procmat/1",
+  "id": "metal.galvanized",
+  "name": "Оцинкованная сталь",
+  "category": "Металл",
+  "tags": [
+    "metal"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "noise.cellular",
+      "params": {
+        "scaleX": 7,
+        "scaleY": 7,
+        "jitter": 0.95,
+        "seed": 4
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 40,
+        "scaleY": 40,
+        "octaves": 3,
+        "contrast": 1.6,
+        "seed": 6
+      },
+      "in": {}
+    },
+    {
+      "id": "n3",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#9ea4a6"
+          },
+          {
+            "p": 0.5,
+            "c": "#c5cbcc"
+          },
+          {
+            "p": 1,
+            "c": "#e9eeee"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n1.id"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#cfcfcf"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.7
+      },
+      "in": {
+        "a": "n3",
+        "b": "n4"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.04,
+        "soft": 0.03
+      },
+      "in": {
+        "in": "n1.border"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.invert",
+      "params": {},
+      "in": {
+        "in": "n6"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.28,
+        "outHigh": 0.5
+      },
+      "in": {
+        "in": "n1.id"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.2
+      },
+      "in": {
+        "a": "n7"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n8",
+        "b": "n9"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "noise.scratches",
+      "params": {
+        "scale": 24,
+        "density": 0.5,
+        "length": 0.7,
+        "width": 0.015,
+        "angle": 20,
+        "spread": 1,
+        "seed": 8
+      },
+      "in": {}
+    },
+    {
+      "id": "n12",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.2
+      },
+      "in": {
+        "a": "n11"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "b": "#ffffff"
+      },
+      "in": {
+        "a": "n5",
+        "fac": "n12"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.15
+      },
+      "in": {
+        "a": "n11"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n10",
+        "b": "n14"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.08
+      },
+      "in": {
+        "a": "n1.id"
+      }
+    },
+    {
+      "id": "n17",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.5
+      },
+      "in": {
+        "b": "n16"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.006,
+        "metalness": 1,
+        "density": 7850
+      },
+      "in": {
+        "baseColor": "n13",
+        "roughness": "n15",
+        "height": "n17"
+      }
+    }
+  ]
+}

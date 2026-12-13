@@ -1,0 +1,344 @@
+{
+  "schema": "procmat/1",
+  "id": "wood_charred",
+  "name": "Обугленное дерево",
+  "category": "Дерево",
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "warp",
+      "type": "warp.noise",
+      "pos": [
+        30,
+        20
+      ],
+      "params": {
+        "octaves": 4,
+        "amount": 0.03,
+        "seed": 1
+      }
+    },
+    {
+      "id": "blocks",
+      "type": "noise.cellular",
+      "pos": [
+        296,
+        20
+      ],
+      "params": {
+        "scaleX": 9,
+        "scaleY": 22,
+        "jitter": 0.85,
+        "metric": "euclid",
+        "seed": 5
+      }
+    },
+    {
+      "id": "grainy",
+      "type": "noise.fbm",
+      "pos": [
+        296,
+        346
+      ],
+      "params": {
+        "scaleX": 40,
+        "scaleY": 90,
+        "octaves": 5,
+        "gain": 0.5,
+        "type": "ridged",
+        "seed": 9
+      }
+    },
+    {
+      "id": "cracks",
+      "type": "math.levels",
+      "pos": [
+        562,
+        20
+      ],
+      "params": {
+        "inLow": 0.16,
+        "inHigh": 0,
+        "gamma": 1,
+        "outLow": 0,
+        "outHigh": 1,
+        "clamp": true
+      },
+      "in": {
+        "in": "blocks.edge"
+      }
+    },
+    {
+      "id": "glownoise",
+      "type": "noise.fbm",
+      "pos": [
+        296,
+        606
+      ],
+      "params": {
+        "scaleX": 5,
+        "scaleY": 8,
+        "octaves": 4,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 3
+      }
+    },
+    {
+      "id": "glowshape",
+      "type": "math.levels",
+      "pos": [
+        562,
+        258
+      ],
+      "params": {
+        "inLow": 0.35,
+        "inHigh": 0.7,
+        "gamma": 1,
+        "outLow": 0,
+        "outHigh": 1,
+        "clamp": true
+      },
+      "in": {
+        "in": "glownoise.value"
+      }
+    },
+    {
+      "id": "glowmask",
+      "type": "math.op",
+      "pos": [
+        828,
+        20
+      ],
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "cracks.value",
+        "b": "glowshape.value"
+      }
+    },
+    {
+      "id": "ember",
+      "type": "color.ramp",
+      "pos": [
+        1094,
+        20
+      ],
+      "params": {
+        "interp": "linear",
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#000000"
+          },
+          {
+            "p": 0.15,
+            "c": "#3a0600"
+          },
+          {
+            "p": 0.5,
+            "c": "#d33a00"
+          },
+          {
+            "p": 0.85,
+            "c": "#ff9a1a"
+          },
+          {
+            "p": 1,
+            "c": "#ffe08a"
+          }
+        ]
+      },
+      "in": {
+        "in": "glowmask.value"
+      }
+    },
+    {
+      "id": "facetlight",
+      "type": "math.levels",
+      "pos": [
+        562,
+        496
+      ],
+      "params": {
+        "inLow": 0.2,
+        "inHigh": 0.8,
+        "gamma": 1,
+        "outLow": 0,
+        "outHigh": 1,
+        "clamp": true
+      }
+    },
+    {
+      "id": "tone",
+      "type": "color.mix",
+      "pos": [
+        828,
+        192
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.4
+      },
+      "in": {
+        "a": "grainy.value",
+        "b": "facetlight.value"
+      }
+    },
+    {
+      "id": "charcolor",
+      "type": "color.ramp",
+      "pos": [
+        1094,
+        210
+      ],
+      "params": {
+        "interp": "linear",
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#050505"
+          },
+          {
+            "p": 0.5,
+            "c": "#0f0d0c"
+          },
+          {
+            "p": 0.85,
+            "c": "#27231f"
+          },
+          {
+            "p": 1,
+            "c": "#4a4540"
+          }
+        ]
+      },
+      "in": {
+        "in": "tone.color"
+      }
+    },
+    {
+      "id": "crackdark",
+      "type": "color.mix",
+      "pos": [
+        1360,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "b": "#000000"
+      },
+      "in": {
+        "a": "charcolor.color",
+        "fac": "cracks.value"
+      }
+    },
+    {
+      "id": "rough",
+      "type": "math.levels",
+      "pos": [
+        562,
+        734
+      ],
+      "params": {
+        "inLow": 0.2,
+        "inHigh": 0.8,
+        "gamma": 1,
+        "outLow": 0.55,
+        "outHigh": 0.95,
+        "clamp": true
+      },
+      "in": {
+        "in": "grainy.value"
+      }
+    },
+    {
+      "id": "blockh",
+      "type": "math.levels",
+      "pos": [
+        562,
+        972
+      ],
+      "params": {
+        "inLow": 0,
+        "inHigh": 0.5,
+        "gamma": 0.7,
+        "outLow": 0,
+        "outHigh": 1,
+        "clamp": true
+      },
+      "in": {
+        "in": "blocks.edge"
+      }
+    },
+    {
+      "id": "hmix",
+      "type": "color.mix",
+      "pos": [
+        828,
+        386
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.25
+      },
+      "in": {
+        "a": "blockh.value",
+        "b": "grainy.value"
+      }
+    },
+    {
+      "id": "__autoao",
+      "type": "filter.ao",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "radius": 12,
+        "strength": 3.84
+      },
+      "in": {
+        "in": "hmix.color"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        1626,
+        20
+      ],
+      "params": {
+        "heightScale": 0.16,
+        "ior": 1.5,
+        "specularIntensity": 1,
+        "attenuationColor": "#ffffff",
+        "attenuationDistance": 100,
+        "clearcoat": 0,
+        "clearcoatRoughness": 0.1,
+        "sheen": 0,
+        "sheenRoughness": 0.5,
+        "sheenColor": "#ffffff",
+        "iridescence": 0,
+        "iridescenceIOR": 1.3,
+        "iridMax": 400,
+        "anisotropy": 0,
+        "anisotropyRotation": 0,
+        "dispersion": 0,
+        "emissionStrength": 2.2
+      },
+      "in": {
+        "baseColor": "crackdark.color",
+        "roughness": "rough.value",
+        "height": "hmix.color",
+        "emission": "ember.color",
+        "ao": "__autoao.ao"
+      }
+    }
+  ]
+}

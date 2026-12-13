@@ -1,0 +1,70 @@
+{
+  "schema": "procmat/1",
+  "id": "glass_crystal",
+  "name": "Хрусталь",
+  "category": "Стекло и жидкости",
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "facets",
+      "type": "noise.cellular",
+      "pos": [
+        30,
+        20
+      ],
+      "params": {
+        "scaleX": 4,
+        "scaleY": 4,
+        "jitter": 0.85,
+        "metric": "euclid",
+        "seed": 5
+      }
+    },
+    {
+      "id": "__autoao",
+      "type": "filter.ao",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "radius": 12,
+        "strength": 1.2
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        296,
+        20
+      ],
+      "params": {
+        "baseColor": "#ffffff",
+        "roughness": 0,
+        "heightScale": 0.3,
+        "ior": 2,
+        "specularIntensity": 1,
+        "attenuationColor": "#ffffff",
+        "attenuationDistance": 100,
+        "transmission": 1,
+        "thickness": 1.6,
+        "clearcoat": 0,
+        "clearcoatRoughness": 0.1,
+        "sheen": 0,
+        "sheenRoughness": 0.5,
+        "sheenColor": "#ffffff",
+        "iridescence": 0,
+        "iridescenceIOR": 1.3,
+        "iridMax": 400,
+        "anisotropy": 0,
+        "anisotropyRotation": 0,
+        "dispersion": 5,
+        "emissionStrength": 1
+      },
+      "in": {
+        "ao": "__autoao.ao"
+      }
+    }
+  ]
+}

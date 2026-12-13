@@ -1,0 +1,344 @@
+{
+  "schema": "procmat/1",
+  "id": "stone.granite",
+  "name": "Гранит",
+  "category": "Камень и строительные",
+  "tags": [
+    "stone",
+    "polished"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "noise.cellular",
+      "params": {
+        "scaleX": 130,
+        "scaleY": 130,
+        "jitter": 1,
+        "seed": 4
+      },
+      "in": {}
+    },
+    {
+      "id": "minerals",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#1d1c1e"
+          },
+          {
+            "p": 0.28,
+            "c": "#cfcac6"
+          },
+          {
+            "p": 0.48,
+            "c": "#b9b2ad"
+          },
+          {
+            "p": 0.62,
+            "c": "#e0c8bd"
+          },
+          {
+            "p": 0.8,
+            "c": "#6f6b69"
+          }
+        ],
+        "interp": "constant"
+      },
+      "in": {
+        "in": "n1.id"
+      }
+    },
+    {
+      "id": "n2",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 6,
+        "scaleY": 6,
+        "octaves": 4,
+        "contrast": 1.6,
+        "seed": 8
+      },
+      "in": {}
+    },
+    {
+      "id": "n3",
+      "type": "noise.grain",
+      "params": {
+        "scale": 1024,
+        "seed": 11
+      },
+      "in": {}
+    },
+    {
+      "id": "n4",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.988,
+        "soft": 0.004
+      },
+      "in": {
+        "in": "n3"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#cfcfcf"
+          },
+          {
+            "p": 1,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 0.6
+      },
+      "in": {
+        "a": "minerals",
+        "b": "n5"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.7
+      },
+      "in": {
+        "a": "n4"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "b": "#ffffff"
+      },
+      "in": {
+        "a": "n6",
+        "fac": "n7"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.05,
+        "soft": 0.04
+      },
+      "in": {
+        "in": "n1.border"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "math.invert",
+      "params": {},
+      "in": {
+        "in": "n9"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.1,
+        "outHigh": 0.26
+      },
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.25
+      },
+      "in": {
+        "a": "n10"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n11",
+        "b": "n12"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.3
+      },
+      "in": {
+        "a": "n4"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.invert",
+      "params": {},
+      "in": {
+        "in": "n10"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.05
+      },
+      "in": {
+        "a": "n15"
+      }
+    },
+    {
+      "id": "n17",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.5
+      },
+      "in": {
+        "b": "n16"
+      }
+    },
+    {
+      "id": "n18",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.2
+      },
+      "in": {
+        "a": "n10"
+      }
+    },
+    {
+      "id": "n19",
+      "type": "math.op",
+      "params": {
+        "op": "sub",
+        "a": 1
+      },
+      "in": {
+        "b": "n18"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.003,
+        "density": 2650
+      },
+      "in": {
+        "baseColor": "n8",
+        "roughness": "n13",
+        "metalness": "n14",
+        "height": "n17",
+        "ao": "n19"
+      }
+    }
+  ],
+  "variants": [
+    {
+      "name": "Серый гранит",
+      "set": {
+        "minerals.ramp": [
+          {
+            "p": 0,
+            "c": "#222426"
+          },
+          {
+            "p": 0.3,
+            "c": "#a9acae"
+          },
+          {
+            "p": 0.55,
+            "c": "#c9ccce"
+          },
+          {
+            "p": 0.8,
+            "c": "#5f6366"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Красный гранит",
+      "set": {
+        "minerals.ramp": [
+          {
+            "p": 0,
+            "c": "#1c1a1b"
+          },
+          {
+            "p": 0.3,
+            "c": "#c98d7e"
+          },
+          {
+            "p": 0.55,
+            "c": "#a8574a"
+          },
+          {
+            "p": 0.8,
+            "c": "#6b4a44"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Чёрный гранит",
+      "set": {
+        "minerals.ramp": [
+          {
+            "p": 0,
+            "c": "#0a0a0b"
+          },
+          {
+            "p": 0.3,
+            "c": "#2a2b2e"
+          },
+          {
+            "p": 0.55,
+            "c": "#3a3b3f"
+          },
+          {
+            "p": 0.8,
+            "c": "#151516"
+          }
+        ]
+      }
+    }
+  ]
+}

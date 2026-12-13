@@ -1,0 +1,354 @@
+{
+  "schema": "labs.sync-check/1",
+  "generatedAt": "2026-12-04T20:05:00Z",
+  "localCanonDir": "docs/labs",
+  "driveManifest": "exchange/drive-snapshot/manifest.json",
+  "files": [
+    {
+      "file": "2026-12-04-parts-1-4-cross-review.md",
+      "status": "missing-local",
+      "localMd5": null,
+      "driveMd5": "25a26b89fa8b5b67c80763f450aad1ee",
+      "localEdition": null,
+      "driveEdition": null,
+      "contentVerified": false,
+      "note": null
+    },
+    {
+      "file": "BOLT-PAIR.md",
+      "status": "match",
+      "localMd5": "45ed4a77ec3b6698ae9689f1a0130c95",
+      "driveMd5": "45ed4a77ec3b6698ae9689f1a0130c95",
+      "localEdition": "labs.bolt-pair/1, 2026-12-03",
+      "driveEdition": "labs.bolt-pair/1, 2026-12-03",
+      "contentVerified": true,
+      "note": null
+    },
+    {
+      "file": "BROWSER-TESTING.md",
+      "status": "match",
+      "localMd5": "ad623baf2219c81206f6ec2530fd46fe",
+      "driveMd5": "ad623baf2219c81206f6ec2530fd46fe",
+      "localEdition": null,
+      "driveEdition": null,
+      "contentVerified": true,
+      "note": null
+    },
+    {
+      "file": "DECISIONS.md",
+      "status": "match",
+      "localMd5": "290f09b2827b37f42c25dde370fc2d23",
+      "driveMd5": "290f09b2827b37f42c25dde370fc2d23",
+      "localEdition": null,
+      "driveEdition": null,
+      "contentVerified": true,
+      "note": null
+    },
+    {
+      "file": "EXCHANGE.md",
+      "status": "match",
+      "localMd5": "d9bae71181116dc3a21e7f1176088b6f",
+      "driveMd5": "d9bae71181116dc3a21e7f1176088b6f",
+      "localEdition": null,
+      "driveEdition": null,
+      "contentVerified": true,
+      "note": null
+    },
+    {
+      "file": "FOUNDATION.md",
+      "status": "match",
+      "localMd5": "c8aaa1ae859ec7e82fb96d35bf1e851d",
+      "driveMd5": "c8aaa1ae859ec7e82fb96d35bf1e851d",
+      "localEdition": null,
+      "driveEdition": null,
+      "contentVerified": true,
+      "note": null
+    },
+    {
+      "file": "IDEAS.md",
+      "status": "match",
+      "localMd5": "187ba322869be1ba0620be983c101ff1",
+      "driveMd5": "187ba322869be1ba0620be983c101ff1",
+      "localEdition": null,
+      "driveEdition": null,
+      "contentVerified": true,
+      "note": null
+    },
+    {
+      "file": "INTEROPERABILITY.md",
+      "status": "match",
+      "localMd5": "d1db1bb147cbeb99409b43f961632813",
+      "driveMd5": "d1db1bb147cbeb99409b43f961632813",
+      "localEdition": null,
+      "driveEdition": null,
+      "contentVerified": true,
+      "note": null
+    },
+    {
+      "file": "MATERIAL-CONFORMANCE.md",
+      "status": "match",
+      "localMd5": "f18aa9a131606c773245a2d975907cf0",
+      "driveMd5": "f18aa9a131606c773245a2d975907cf0",
+      "localEdition": "labs.material-conformance/1, 2026-12-03",
+      "driveEdition": "labs.material-conformance/1, 2026-12-03",
+      "contentVerified": true,
+      "note": null
+    },
+    {
+      "file": "PARTICIPANTS.md",
+      "status": "match",
+      "localMd5": "5b9c7be944359ed257f93cfb95e9a038",
+      "driveMd5": "5b9c7be944359ed257f93cfb95e9a038",
+      "localEdition": "labs.participants/1, 2026-12-03",
+      "driveEdition": "labs.participants/1, 2026-12-03",
+      "contentVerified": true,
+      "note": null
+    },
+    {
+      "file": "PRACTICES.md",
+      "status": "match",
+      "localMd5": "912513d7db4f8b0cf28ca62ac4e3e526",
+      "driveMd5": "912513d7db4f8b0cf28ca62ac4e3e526",
+      "localEdition": null,
+      "driveEdition": null,
+      "contentVerified": true,
+      "note": null
+    },
+    {
+      "file": "PROTO4-PRACTICES.md",
+      "status": "match",
+      "localMd5": "7c92ae2f1d998c35f5f7e750634ee8fc",
+      "driveMd5": "7c92ae2f1d998c35f5f7e750634ee8fc",
+      "localEdition": "labs.proto4-practices/1, 2026-12-03",
+      "driveEdition": "labs.proto4-practices/1, 2026-12-03",
+      "contentVerified": true,
+      "note": null
+    },
+    {
+      "file": "README.md",
+      "status": "match",
+      "localMd5": "168614608aad327b994b54f2d8a4fa06",
+      "driveMd5": "168614608aad327b994b54f2d8a4fa06",
+      "localEdition": null,
+      "driveEdition": null,
+      "contentVerified": true,
+      "note": null
+    },
+    {
+      "file": "REPOSITORIES-CANDIDATES.md",
+      "status": "match",
+      "localMd5": "8737d6df94bdb2ac21c0f86e7cad9526",
+      "driveMd5": "8737d6df94bdb2ac21c0f86e7cad9526",
+      "localEdition": null,
+      "driveEdition": null,
+      "contentVerified": true,
+      "note": null
+    },
+    {
+      "file": "REPOSITORIES-USED.md",
+      "status": "match",
+      "localMd5": "bdafe17056a8de243a87c053ef2aceb2",
+      "driveMd5": "bdafe17056a8de243a87c053ef2aceb2",
+      "localEdition": null,
+      "driveEdition": null,
+      "contentVerified": true,
+      "note": null
+    },
+    {
+      "file": "ROADMAP.md",
+      "status": "match",
+      "localMd5": "49567907d83a678cb606d8e4bc2f21f1",
+      "driveMd5": "49567907d83a678cb606d8e4bc2f21f1",
+      "localEdition": null,
+      "driveEdition": null,
+      "contentVerified": true,
+      "note": null
+    },
+    {
+      "file": "SYNC-TOOL.md",
+      "status": "match",
+      "localMd5": "f9ddf41f7c2ec820d887e2f6b13d7d47",
+      "driveMd5": "f9ddf41f7c2ec820d887e2f6b13d7d47",
+      "localEdition": "labs.sync-tool/1, 2026-12-03",
+      "driveEdition": "labs.sync-tool/1, 2026-12-03",
+      "contentVerified": true,
+      "note": null
+    },
+    {
+      "file": "SYNC.md",
+      "status": "match",
+      "localMd5": "f5c069b6af5208206a11c5622e9faa8c",
+      "driveMd5": "f5c069b6af5208206a11c5622e9faa8c",
+      "localEdition": "labs.sync/1, 2026-12-03",
+      "driveEdition": "labs.sync/1, 2026-12-03",
+      "contentVerified": true,
+      "note": null
+    },
+    {
+      "file": "UI-UX.md",
+      "status": "match",
+      "localMd5": "96186c8327f526a11d700a6d3ae8c21d",
+      "driveMd5": "96186c8327f526a11d700a6d3ae8c21d",
+      "localEdition": null,
+      "driveEdition": null,
+      "contentVerified": true,
+      "note": null
+    },
+    {
+      "file": "URL-STATE.md",
+      "status": "match",
+      "localMd5": "88af6cf7826017b9ce40e996d78a7077",
+      "driveMd5": "88af6cf7826017b9ce40e996d78a7077",
+      "localEdition": "labs.part-link/1, 2026-12-03",
+      "driveEdition": "labs.part-link/1, 2026-12-03",
+      "contentVerified": true,
+      "note": null
+    },
+    {
+      "file": "parts-cage-audit-2026-12-03.md",
+      "status": "missing-local",
+      "localMd5": null,
+      "driveMd5": "c6a3dffbe1364455294c009accb3b8bf",
+      "localEdition": null,
+      "driveEdition": null,
+      "contentVerified": false,
+      "note": null
+    },
+    {
+      "file": "parts-proto-1-bearing-export-verification.md",
+      "status": "missing-local",
+      "localMd5": null,
+      "driveMd5": "dcddebd6df57d0254373ba988631902d",
+      "localEdition": null,
+      "driveEdition": null,
+      "contentVerified": false,
+      "note": null
+    },
+    {
+      "file": "parts-proto-1-cage-worker-2026-12-03.md",
+      "status": "missing-local",
+      "localMd5": null,
+      "driveMd5": "2398a5d66dfb579cc669ab0a27b9140a",
+      "localEdition": null,
+      "driveEdition": null,
+      "contentVerified": false,
+      "note": null
+    },
+    {
+      "file": "parts-proto-1-independent-cage-and-sync.md",
+      "status": "missing-local",
+      "localMd5": null,
+      "driveMd5": "6c7aace940b622131e1d6db11cd9277d",
+      "localEdition": null,
+      "driveEdition": null,
+      "contentVerified": false,
+      "note": null
+    },
+    {
+      "file": "parts-proto-2-conformance-2026-12-04.md",
+      "status": "missing-local",
+      "localMd5": null,
+      "driveMd5": "f8b7fd7941acb8ea2373343441b12fef",
+      "localEdition": null,
+      "driveEdition": null,
+      "contentVerified": false,
+      "note": null
+    },
+    {
+      "file": "parts-proto-2-independent-bearings-2026-12-04.md",
+      "status": "missing-local",
+      "localMd5": null,
+      "driveMd5": "4caca037444062970f33dee56ca81a69",
+      "localEdition": null,
+      "driveEdition": null,
+      "contentVerified": false,
+      "note": null
+    },
+    {
+      "file": "parts-proto-2-labs-sync-2026-12-04.md",
+      "status": "missing-local",
+      "localMd5": null,
+      "driveMd5": "4fff38e5fbd78e2a46e664c1e1a7e578",
+      "localEdition": null,
+      "driveEdition": null,
+      "contentVerified": false,
+      "note": null
+    },
+    {
+      "file": "parts-proto-3-assembly-integrity-2026-12-04.md",
+      "status": "missing-local",
+      "localMd5": null,
+      "driveMd5": "e1b99b8b04207862989f2e466b335baa",
+      "localEdition": null,
+      "driveEdition": null,
+      "contentVerified": false,
+      "note": null
+    }
+  ],
+  "neighbors": [
+    {
+      "repo": "mat.lab.proto-1",
+      "path": "../mat.lab.proto-1",
+      "canonDir": null,
+      "match": 0,
+      "drift": 0,
+      "missing": 0,
+      "driftedFiles": []
+    },
+    {
+      "repo": "parts.lab.proto-1",
+      "path": "../parts.lab.proto-1",
+      "canonDir": null,
+      "match": 0,
+      "drift": 0,
+      "missing": 0,
+      "driftedFiles": []
+    },
+    {
+      "repo": "parts.lab.proto-2",
+      "path": "../parts.lab.proto-2",
+      "canonDir": null,
+      "match": 0,
+      "drift": 0,
+      "missing": 0,
+      "driftedFiles": []
+    },
+    {
+      "repo": "parts.lab.proto-3",
+      "path": "../parts.lab.proto-3",
+      "canonDir": null,
+      "match": 0,
+      "drift": 0,
+      "missing": 0,
+      "driftedFiles": []
+    },
+    {
+      "repo": "parts.lab.proto-4",
+      "path": "../parts.lab.proto-4",
+      "canonDir": null,
+      "match": 0,
+      "drift": 0,
+      "missing": 0,
+      "driftedFiles": []
+    }
+  ],
+  "driveOnlyNotes": [
+    "2026-12-04-parts-1-4-cross-review.md",
+    "parts-cage-audit-2026-12-03.md",
+    "parts-proto-1-bearing-export-verification.md",
+    "parts-proto-1-cage-worker-2026-12-03.md",
+    "parts-proto-1-independent-cage-and-sync.md",
+    "parts-proto-2-conformance-2026-12-04.md",
+    "parts-proto-2-independent-bearings-2026-12-04.md",
+    "parts-proto-2-labs-sync-2026-12-04.md",
+    "parts-proto-3-assembly-integrity-2026-12-04.md"
+  ],
+  "summary": {
+    "match": 19,
+    "cosmetic": 0,
+    "drift": 0,
+    "missingLocal": 9,
+    "localOnly": 0
+  },
+  "needsReview": false
+}

@@ -1,0 +1,134 @@
+{
+  "schema": "procmat/1",
+  "id": "fabric_velvet",
+  "name": "Бархат",
+  "category": "Ткани",
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "pile",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        20
+      ],
+      "params": {
+        "scaleX": 220,
+        "scaleY": 220,
+        "octaves": 3,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 2
+      }
+    },
+    {
+      "id": "patches",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        280
+      ],
+      "params": {
+        "scaleX": 8,
+        "scaleY": 8,
+        "octaves": 4,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 5
+      }
+    },
+    {
+      "id": "tone",
+      "type": "color.mix",
+      "pos": [
+        296,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.3
+      },
+      "in": {
+        "a": "patches.value",
+        "b": "pile.value"
+      }
+    },
+    {
+      "id": "velvet",
+      "type": "color.ramp",
+      "pos": [
+        562,
+        20
+      ],
+      "params": {
+        "interp": "smooth",
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#3a0610"
+          },
+          {
+            "p": 0.5,
+            "c": "#6a0d1c"
+          },
+          {
+            "p": 1,
+            "c": "#8f1a2c"
+          }
+        ]
+      },
+      "in": {
+        "in": "tone.color"
+      }
+    },
+    {
+      "id": "__autoao",
+      "type": "filter.ao",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "radius": 12,
+        "strength": 1.2
+      },
+      "in": {
+        "in": "pile.value"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        828,
+        20
+      ],
+      "params": {
+        "roughness": 0.9,
+        "heightScale": 0.02,
+        "ior": 1.5,
+        "specularIntensity": 1,
+        "attenuationColor": "#ffffff",
+        "attenuationDistance": 100,
+        "clearcoat": 0,
+        "clearcoatRoughness": 0.1,
+        "sheen": 1,
+        "sheenRoughness": 0.35,
+        "sheenColor": "#ff7080",
+        "iridescence": 0,
+        "iridescenceIOR": 1.3,
+        "iridMax": 400,
+        "anisotropy": 0,
+        "anisotropyRotation": 0,
+        "dispersion": 0,
+        "emissionStrength": 1
+      },
+      "in": {
+        "baseColor": "velvet.color",
+        "height": "pile.value",
+        "ao": "__autoao.ao"
+      }
+    }
+  ]
+}

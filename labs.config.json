@@ -1,0 +1,9 @@
+{
+  "clones": [
+    "../mat.lab.proto-1",
+    "../parts.lab.proto-1",
+    "../parts.lab.proto-2",
+    "../parts.lab.proto-3",
+    "../parts.lab.proto-4"
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "schema": "procmat/1",
+  "id": "metal_chrome",
+  "name": "Хром",
+  "category": "Металл",
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "micro",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        20
+      ],
+      "params": {
+        "scaleX": 220,
+        "scaleY": 220,
+        "octaves": 3,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 3
+      }
+    },
+    {
+      "id": "smudge",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        280
+      ],
+      "params": {
+        "scaleX": 4,
+        "scaleY": 4,
+        "octaves": 5,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 8
+      }
+    },
+    {
+      "id": "tint",
+      "type": "math.levels",
+      "pos": [
+        296,
+        20
+      ],
+      "params": {
+        "inLow": 0.3,
+        "inHigh": 0.7,
+        "gamma": 1,
+        "outLow": 0.94,
+        "outHigh": 1.03,
+        "clamp": true
+      },
+      "in": {
+        "in": "smudge.value"
+      }
+    },
+    {
+      "id": "r0",
+      "type": "math.levels",
+      "pos": [
+        296,
+        258
+      ],
+      "params": {
+        "inLow": 0.3,
+        "inHigh": 0.7,
+        "gamma": 1,
+        "outLow": 0.03,
+        "outHigh": 0.1,
+        "clamp": true
+      },
+      "in": {
+        "in": "smudge.value"
+      }
+    },
+    {
+      "id": "rough",
+      "type": "color.mix",
+      "pos": [
+        562,
+        20
+      ],
+      "params": {
+        "mode": "add",
+        "clamp": true,
+        "fac": 0.1
+      },
+      "in": {
+        "a": "r0.value",
+        "b": "micro.value"
+      }
+    },
+    {
+      "id": "height",
+      "type": "color.mix",
+      "pos": [
+        296,
+        496
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.3
+      },
+      "in": {
+        "a": "smudge.value",
+        "b": "micro.value"
+      }
+    },
+    {
+      "id": "tonemul",
+      "type": "color.mix",
+      "pos": [
+        562,
+        214
+      ],
+      "params": {
+        "mode": "multiply",
+        "clamp": true,
+        "a": "#f1f1f4",
+        "fac": 1
+      },
+      "in": {
+        "b": "tint.value"
+      }
+    },
+    {
+      "id": "__autoao",
+      "type": "filter.ao",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "radius": 12,
+        "strength": 1.2
+      },
+      "in": {
+        "in": "height.color"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        828,
+        20
+      ],
+      "params": {
+        "metalness": 1,
+        "heightScale": 0.0007,
+        "ior": 1.5,
+        "specularIntensity": 1,
+        "attenuationColor": "#ffffff",
+        "attenuationDistance": 100,
+        "clearcoat": 0,
+        "clearcoatRoughness": 0.1,
+        "sheen": 0,
+        "sheenRoughness": 0.5,
+        "sheenColor": "#ffffff",
+        "iridescence": 0,
+        "iridescenceIOR": 2,
+        "iridMax": 650,
+        "anisotropy": 0,
+        "anisotropyRotation": 0,
+        "dispersion": 0,
+        "emissionStrength": 1
+      },
+      "in": {
+        "baseColor": "tonemul.color",
+        "roughness": "rough.color",
+        "height": "height.color",
+        "ao": "__autoao.ao"
+      }
+    }
+  ]
+}

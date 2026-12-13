@@ -1,0 +1,195 @@
+{
+  "schema": "procmat/1",
+  "id": "synthetic_rubber",
+  "name": "Резина",
+  "category": "Синтетика",
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "grain",
+      "type": "noise.grain",
+      "pos": [
+        30,
+        20
+      ],
+      "params": {
+        "scale": 1024,
+        "seed": 3
+      }
+    },
+    {
+      "id": "noise",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        192
+      ],
+      "params": {
+        "scaleX": 40,
+        "scaleY": 40,
+        "octaves": 5,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 4
+      }
+    },
+    {
+      "id": "scuffs",
+      "type": "noise.scratches",
+      "pos": [
+        30,
+        452
+      ],
+      "params": {
+        "scale": 10,
+        "length": 0.6,
+        "width": 0.004,
+        "angle": 0,
+        "spread": 1,
+        "seed": 3
+      }
+    },
+    {
+      "id": "tone",
+      "type": "color.mix",
+      "pos": [
+        296,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.3
+      },
+      "in": {
+        "a": "noise.value",
+        "b": "grain.value"
+      }
+    },
+    {
+      "id": "rubber",
+      "type": "color.ramp",
+      "pos": [
+        562,
+        20
+      ],
+      "params": {
+        "interp": "smooth",
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#0b0b0c"
+          },
+          {
+            "p": 1,
+            "c": "#222224"
+          }
+        ]
+      },
+      "in": {
+        "in": "tone.color"
+      }
+    },
+    {
+      "id": "r0",
+      "type": "math.levels",
+      "pos": [
+        296,
+        214
+      ],
+      "params": {
+        "inLow": 0.3,
+        "inHigh": 0.7,
+        "gamma": 1,
+        "outLow": 0.72,
+        "outHigh": 0.92,
+        "clamp": true
+      },
+      "in": {
+        "in": "noise.value"
+      }
+    },
+    {
+      "id": "rough",
+      "type": "color.mix",
+      "pos": [
+        562,
+        210
+      ],
+      "params": {
+        "mode": "sub",
+        "clamp": true,
+        "fac": 0.2
+      },
+      "in": {
+        "a": "r0.value",
+        "b": "scuffs.value"
+      }
+    },
+    {
+      "id": "height",
+      "type": "color.mix",
+      "pos": [
+        296,
+        452
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.3
+      },
+      "in": {
+        "a": "noise.value",
+        "b": "grain.value"
+      }
+    },
+    {
+      "id": "__autoao",
+      "type": "filter.ao",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "radius": 12,
+        "strength": 1.92
+      },
+      "in": {
+        "in": "height.color"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        828,
+        20
+      ],
+      "params": {
+        "heightScale": 0.05,
+        "ior": 1.5,
+        "specularIntensity": 1,
+        "attenuationColor": "#ffffff",
+        "attenuationDistance": 100,
+        "clearcoat": 0,
+        "clearcoatRoughness": 0.1,
+        "sheen": 0,
+        "sheenRoughness": 0.5,
+        "sheenColor": "#ffffff",
+        "iridescence": 0,
+        "iridescenceIOR": 1.3,
+        "iridMax": 400,
+        "anisotropy": 0,
+        "anisotropyRotation": 0,
+        "dispersion": 0,
+        "emissionStrength": 1
+      },
+      "in": {
+        "baseColor": "rubber.color",
+        "roughness": "rough.color",
+        "height": "height.color",
+        "ao": "__autoao.ao"
+      }
+    }
+  ]
+}

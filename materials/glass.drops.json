@@ -1,0 +1,228 @@
+{
+  "schema": "procmat/1",
+  "id": "glass.drops",
+  "name": "Капли на стекле",
+  "category": "Стекло и жидкости",
+  "tags": [
+    "water",
+    "glass"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "noise.spots",
+      "params": {
+        "scaleX": 6,
+        "scaleY": 6,
+        "density": 0.75,
+        "rmin": 0.08,
+        "rmax": 0.4,
+        "soft": 0.12,
+        "seed": 2
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.spots",
+      "params": {
+        "scaleX": 16,
+        "scaleY": 16,
+        "density": 0.8,
+        "rmin": 0.08,
+        "rmax": 0.42,
+        "soft": 0.12,
+        "seed": 3
+      },
+      "in": {}
+    },
+    {
+      "id": "n3",
+      "type": "noise.spots",
+      "params": {
+        "scaleX": 44,
+        "scaleY": 44,
+        "density": 0.85,
+        "rmin": 0.08,
+        "rmax": 0.4,
+        "soft": 0.1,
+        "seed": 4
+      },
+      "in": {}
+    },
+    {
+      "id": "n4",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.7
+      },
+      "in": {
+        "a": "n2.dome"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.45
+      },
+      "in": {
+        "a": "n3.dome"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "math.op",
+      "params": {
+        "op": "max"
+      },
+      "in": {
+        "a": "n4",
+        "b": "n5"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.op",
+      "params": {
+        "op": "max"
+      },
+      "in": {
+        "a": "n1.dome",
+        "b": "n6"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.op",
+      "params": {
+        "op": "max"
+      },
+      "in": {
+        "a": "n2.mask",
+        "b": "n3.mask"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "math.op",
+      "params": {
+        "op": "max"
+      },
+      "in": {
+        "a": "n1.mask",
+        "b": "n8"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 5,
+        "scaleY": 5,
+        "octaves": 5,
+        "contrast": 1.7,
+        "seed": 8
+      },
+      "in": {}
+    },
+    {
+      "id": "n11",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.06,
+        "outHigh": 0.22
+      },
+      "in": {
+        "in": "n10"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": -0.18
+      },
+      "in": {
+        "a": "n9"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n11",
+        "b": "n12"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.8
+      },
+      "in": {
+        "a": "n7"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.2
+      },
+      "in": {
+        "b": "n14"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.7
+      },
+      "in": {
+        "a": "n7"
+      }
+    },
+    {
+      "id": "n17",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.15
+      },
+      "in": {
+        "b": "n16"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "ior": 1.4,
+        "attenuationColor": "#eefaff",
+        "attenuationDistance": 5,
+        "heightScale": 0.09,
+        "baseColor": "#ffffff",
+        "transmission": 1,
+        "density": 2500
+      },
+      "in": {
+        "roughness": "n13",
+        "thickness": "n15",
+        "height": "n17"
+      }
+    }
+  ]
+}

@@ -1,0 +1,340 @@
+{
+  "schema": "procmat/1",
+  "id": "stone_concrete",
+  "name": "Бетон",
+  "category": "Камень",
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "stains",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        20
+      ],
+      "params": {
+        "scaleX": 3,
+        "scaleY": 3,
+        "octaves": 5,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 1
+      }
+    },
+    {
+      "id": "mid",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        280
+      ],
+      "params": {
+        "scaleX": 24,
+        "scaleY": 24,
+        "octaves": 5,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 2
+      }
+    },
+    {
+      "id": "fine",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        540
+      ],
+      "params": {
+        "scaleX": 160,
+        "scaleY": 160,
+        "octaves": 3,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 3
+      }
+    },
+    {
+      "id": "pitcells",
+      "type": "noise.cellular",
+      "pos": [
+        30,
+        800
+      ],
+      "params": {
+        "scaleX": 46,
+        "scaleY": 46,
+        "jitter": 1,
+        "metric": "euclid",
+        "seed": 5
+      }
+    },
+    {
+      "id": "pitshape",
+      "type": "math.levels",
+      "pos": [
+        296,
+        20
+      ],
+      "params": {
+        "inLow": 0.2,
+        "inHigh": 0.07,
+        "gamma": 1,
+        "outLow": 0,
+        "outHigh": 1,
+        "clamp": true
+      },
+      "in": {
+        "in": "pitcells.dist"
+      }
+    },
+    {
+      "id": "pitnoise",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        1126
+      ],
+      "params": {
+        "scaleX": 10,
+        "scaleY": 10,
+        "octaves": 3,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 6
+      }
+    },
+    {
+      "id": "pitselect",
+      "type": "math.levels",
+      "pos": [
+        296,
+        258
+      ],
+      "params": {
+        "inLow": 0.5,
+        "inHigh": 0.58,
+        "gamma": 1,
+        "outLow": 0,
+        "outHigh": 1,
+        "clamp": true
+      },
+      "in": {
+        "in": "pitnoise.value"
+      }
+    },
+    {
+      "id": "pits",
+      "type": "math.op",
+      "pos": [
+        562,
+        20
+      ],
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "pitshape.value",
+        "b": "pitselect.value"
+      }
+    },
+    {
+      "id": "mf",
+      "type": "color.mix",
+      "pos": [
+        296,
+        496
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.3
+      },
+      "in": {
+        "a": "mid.value",
+        "b": "fine.value"
+      }
+    },
+    {
+      "id": "tone",
+      "type": "color.mix",
+      "pos": [
+        562,
+        192
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.35
+      },
+      "in": {
+        "a": "mf.color",
+        "b": "stains.value"
+      }
+    },
+    {
+      "id": "gray",
+      "type": "color.ramp",
+      "pos": [
+        828,
+        20
+      ],
+      "params": {
+        "interp": "smooth",
+        "ramp": [
+          {
+            "p": 0.25,
+            "c": "#6f6e6b"
+          },
+          {
+            "p": 0.5,
+            "c": "#8a8984"
+          },
+          {
+            "p": 0.75,
+            "c": "#a29f98"
+          }
+        ]
+      },
+      "in": {
+        "in": "tone.color"
+      }
+    },
+    {
+      "id": "math1",
+      "type": "math.op",
+      "pos": [
+        828,
+        210
+      ],
+      "params": {
+        "op": "mul",
+        "b": 0.8
+      },
+      "in": {
+        "a": "pits.value"
+      }
+    },
+    {
+      "id": "pitdark",
+      "type": "color.mix",
+      "pos": [
+        1094,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "b": "#2a2927"
+      },
+      "in": {
+        "a": "gray.color",
+        "fac": "math1.value"
+      }
+    },
+    {
+      "id": "hh",
+      "type": "color.mix",
+      "pos": [
+        296,
+        690
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.4
+      },
+      "in": {
+        "a": "mid.value",
+        "b": "fine.value"
+      }
+    },
+    {
+      "id": "height",
+      "type": "color.mix",
+      "pos": [
+        828,
+        382
+      ],
+      "params": {
+        "mode": "sub",
+        "clamp": true,
+        "fac": 0.6
+      },
+      "in": {
+        "a": "hh.color",
+        "b": "pits.value"
+      }
+    },
+    {
+      "id": "rough",
+      "type": "math.levels",
+      "pos": [
+        296,
+        884
+      ],
+      "params": {
+        "inLow": 0.3,
+        "inHigh": 0.7,
+        "gamma": 1,
+        "outLow": 0.78,
+        "outHigh": 0.95,
+        "clamp": true
+      },
+      "in": {
+        "in": "fine.value"
+      }
+    },
+    {
+      "id": "ao",
+      "type": "math.levels",
+      "pos": [
+        828,
+        576
+      ],
+      "params": {
+        "inLow": 0,
+        "inHigh": 1,
+        "gamma": 1,
+        "outLow": 1,
+        "outHigh": 0.3,
+        "clamp": true
+      },
+      "in": {
+        "in": "pits.value"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        1360,
+        20
+      ],
+      "params": {
+        "heightScale": 0.05,
+        "ior": 1.5,
+        "specularIntensity": 1,
+        "attenuationColor": "#ffffff",
+        "attenuationDistance": 100,
+        "clearcoat": 0,
+        "clearcoatRoughness": 0.1,
+        "sheen": 0,
+        "sheenRoughness": 0.5,
+        "sheenColor": "#ffffff",
+        "iridescence": 0,
+        "iridescenceIOR": 1.3,
+        "iridMax": 400,
+        "anisotropy": 0,
+        "anisotropyRotation": 0,
+        "dispersion": 0,
+        "emissionStrength": 1
+      },
+      "in": {
+        "baseColor": "pitdark.color",
+        "roughness": "rough.value",
+        "height": "height.color",
+        "ao": "ao.value"
+      }
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "schema": "procmat/1",
+  "id": "metal.carbon",
+  "name": "Углеродное волокно",
+  "category": "Металл",
+  "tags": [
+    "carbon",
+    "composite"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "pattern.weave",
+      "params": {
+        "count": 24,
+        "weave": "twill",
+        "roundness": 0.55,
+        "seed": 3
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.grain",
+      "params": {
+        "scale": 1024,
+        "smooth": true,
+        "seed": 5
+      },
+      "in": {}
+    },
+    {
+      "id": "n3",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#070708"
+          },
+          {
+            "p": 1,
+            "c": "#1d1d21"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n1.tint"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "color.ramp",
+      "params": {
+        "ramp": [
+          {
+            "p": 0,
+            "c": "#000000"
+          },
+          {
+            "p": 0.35,
+            "c": "#6f6f72"
+          },
+          {
+            "p": 0.8,
+            "c": "#ffffff"
+          }
+        ],
+        "interp": "linear"
+      },
+      "in": {
+        "in": "n1.height"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.3
+      },
+      "in": {
+        "a": "n1.along"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "color.mix",
+      "params": {
+        "mode": "multiply",
+        "fac": 1
+      },
+      "in": {
+        "a": "n3",
+        "b": "n4"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "b": 0
+      },
+      "in": {
+        "a": "n2"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.op",
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "n5",
+        "b": "n7"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "b": "#3a3a42"
+      },
+      "in": {
+        "a": "n6",
+        "fac": "n8"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.34,
+        "outHigh": 0.5
+      },
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "math.levels",
+      "params": {
+        "outLow": 0.25,
+        "outHigh": 1
+      },
+      "in": {
+        "in": "n1.height"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.008,
+        "sheen": 0.4,
+        "sheenColor": "#8890a8",
+        "sheenRoughness": 0.4,
+        "anisotropy": 0.5,
+        "anisotropyRotation": 45,
+        "metalness": 0.15,
+        "clearcoat": 1,
+        "clearcoatRoughness": 0.03,
+        "density": 1600
+      },
+      "in": {
+        "baseColor": "n9",
+        "roughness": "n10",
+        "height": "n1.height",
+        "ao": "n11"
+      }
+    }
+  ]
+}

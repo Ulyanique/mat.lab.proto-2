@@ -1,0 +1,204 @@
+{
+  "schema": "procmat/1",
+  "id": "synth.carpaint",
+  "name": "Автоэмаль металлик",
+  "category": "Ткани, кожа, пластик",
+  "tags": [
+    "paint",
+    "automotive"
+  ],
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "noise.grain",
+      "params": {
+        "scale": 900,
+        "seed": 3
+      },
+      "in": {}
+    },
+    {
+      "id": "n2",
+      "type": "noise.grain",
+      "params": {
+        "scale": 900,
+        "seed": 4
+      },
+      "in": {}
+    },
+    {
+      "id": "n3",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.75,
+        "soft": 0.1
+      },
+      "in": {
+        "in": "n2"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "noise.fbm",
+      "params": {
+        "scaleX": 60,
+        "scaleY": 60,
+        "octaves": 2,
+        "contrast": 1.5,
+        "seed": 5
+      },
+      "in": {}
+    },
+    {
+      "id": "n5",
+      "type": "math.threshold",
+      "params": {
+        "edge": 0.55,
+        "soft": 0.3
+      },
+      "in": {
+        "in": "n1"
+      }
+    },
+    {
+      "id": "paint",
+      "type": "input.color",
+      "params": {
+        "color": "#0f3590"
+      },
+      "in": {}
+    },
+    {
+      "id": "n6",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.18
+      },
+      "in": {
+        "a": "n5"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "color.mix",
+      "params": {
+        "mode": "mix",
+        "b": "#8fa6e8"
+      },
+      "in": {
+        "a": "paint",
+        "fac": "n6"
+      }
+    },
+    {
+      "id": "n8",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.08
+      },
+      "in": {
+        "a": "n4"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "math.op",
+      "params": {
+        "op": "add",
+        "a": 0.4
+      },
+      "in": {
+        "b": "n8"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.8
+      },
+      "in": {
+        "a": "n3"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.5
+      },
+      "in": {
+        "a": "n1"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "math.op",
+      "params": {
+        "op": "mul",
+        "b": 0.1
+      },
+      "in": {
+        "a": "n4"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "math.op",
+      "params": {
+        "op": "add"
+      },
+      "in": {
+        "a": "n11",
+        "b": "n12"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "params": {
+        "heightScale": 0.0035,
+        "ior": 1.5,
+        "clearcoat": 1,
+        "clearcoatRoughness": 0.03
+      },
+      "in": {
+        "baseColor": "n7",
+        "roughness": "n9",
+        "metalness": "n10",
+        "height": "n13"
+      }
+    }
+  ],
+  "variants": [
+    {
+      "name": "Красный металлик",
+      "set": {
+        "paint.color": "#9a0f14"
+      }
+    },
+    {
+      "name": "Серебристый металлик",
+      "set": {
+        "paint.color": "#9ea3ab"
+      }
+    },
+    {
+      "name": "Зелёный металлик",
+      "set": {
+        "paint.color": "#0f4a2a"
+      }
+    },
+    {
+      "name": "Чёрный металлик",
+      "set": {
+        "paint.color": "#0a0a0c"
+      }
+    }
+  ]
+}

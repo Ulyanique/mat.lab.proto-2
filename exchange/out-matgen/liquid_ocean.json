@@ -1,0 +1,227 @@
+{
+  "schema": "procmat/1",
+  "id": "liquid_ocean",
+  "name": "Океан с пеной",
+  "category": "Стекло и жидкости",
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "swell",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        20
+      ],
+      "params": {
+        "octaves": 10,
+        "gain": 0.8,
+        "seed": 2
+      }
+    },
+    {
+      "id": "chop",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        236
+      ],
+      "params": {
+        "octaves": 8,
+        "gain": 0.7,
+        "seed": 9
+      }
+    },
+    {
+      "id": "foamnoise",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        452
+      ],
+      "params": {
+        "scaleX": 40,
+        "scaleY": 40,
+        "octaves": 5,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 4
+      }
+    },
+    {
+      "id": "hsum",
+      "type": "color.mix",
+      "pos": [
+        296,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.32
+      },
+      "in": {
+        "a": "swell.value",
+        "b": "chop.value"
+      }
+    },
+    {
+      "id": "crest",
+      "type": "math.levels",
+      "pos": [
+        296,
+        214
+      ],
+      "params": {
+        "inLow": 0.72,
+        "inHigh": 0.95,
+        "gamma": 1.2,
+        "outLow": 0,
+        "outHigh": 1,
+        "clamp": true
+      },
+      "in": {
+        "in": "swell.value"
+      }
+    },
+    {
+      "id": "foamsel",
+      "type": "math.levels",
+      "pos": [
+        296,
+        452
+      ],
+      "params": {
+        "inLow": 0.4,
+        "inHigh": 0.62,
+        "gamma": 1,
+        "outLow": 0,
+        "outHigh": 1,
+        "clamp": true
+      },
+      "in": {
+        "in": "foamnoise.value"
+      }
+    },
+    {
+      "id": "foam",
+      "type": "math.op",
+      "pos": [
+        562,
+        20
+      ],
+      "params": {
+        "op": "mul"
+      },
+      "in": {
+        "a": "crest.value",
+        "b": "foamsel.value"
+      }
+    },
+    {
+      "id": "foamcolor",
+      "type": "color.mix",
+      "pos": [
+        828,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "a": "#c4e8f0",
+        "b": "#ffffff"
+      },
+      "in": {
+        "fac": "foam.value"
+      }
+    },
+    {
+      "id": "transmission",
+      "type": "math.levels",
+      "pos": [
+        828,
+        214
+      ],
+      "params": {
+        "inLow": 0,
+        "inHigh": 1,
+        "gamma": 1,
+        "outLow": 1,
+        "outHigh": 0.05,
+        "clamp": true
+      },
+      "in": {
+        "in": "foam.value"
+      }
+    },
+    {
+      "id": "rough",
+      "type": "math.levels",
+      "pos": [
+        828,
+        452
+      ],
+      "params": {
+        "inLow": 0,
+        "inHigh": 1,
+        "gamma": 1,
+        "outLow": 0.03,
+        "outHigh": 0.85,
+        "clamp": true
+      },
+      "in": {
+        "in": "foam.value"
+      }
+    },
+    {
+      "id": "__autoao",
+      "type": "filter.ao",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "radius": 12,
+        "strength": 1.2
+      },
+      "in": {
+        "in": "hsum.color"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        1094,
+        20
+      ],
+      "params": {
+        "heightScale": 0.03,
+        "ior": 1.333,
+        "specularIntensity": 1,
+        "attenuationColor": "#0a6a82",
+        "attenuationDistance": 0.4,
+        "transmission": 1,
+        "thickness": 1.8,
+        "clearcoat": 0,
+        "clearcoatRoughness": 0.1,
+        "sheen": 0,
+        "sheenRoughness": 0.5,
+        "sheenColor": "#ffffff",
+        "iridescence": 0,
+        "iridescenceIOR": 1.3,
+        "iridMax": 400,
+        "anisotropy": 0,
+        "anisotropyRotation": 0,
+        "dispersion": 0,
+        "emissionStrength": 1
+      },
+      "in": {
+        "baseColor": "foamcolor.color",
+        "roughness": "rough.value",
+        "height": "hsum.color",
+        "transmission": "transmission.value",
+        "ao": "__autoao.ao"
+      }
+    }
+  ]
+}

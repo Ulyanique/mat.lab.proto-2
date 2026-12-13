@@ -1,0 +1,206 @@
+{
+  "schema": "procmat/1",
+  "id": "organic_moss",
+  "name": "Мох",
+  "category": "Органика",
+  "tiling": 1,
+  "nodes": [
+    {
+      "id": "tufts",
+      "type": "noise.cellular",
+      "pos": [
+        30,
+        20
+      ],
+      "params": {
+        "scaleX": 40,
+        "scaleY": 40,
+        "jitter": 1,
+        "metric": "euclid",
+        "seed": 6
+      }
+    },
+    {
+      "id": "clumps",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        346
+      ],
+      "params": {
+        "scaleX": 24,
+        "scaleY": 24,
+        "octaves": 5,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 3
+      }
+    },
+    {
+      "id": "fine",
+      "type": "noise.fbm",
+      "pos": [
+        30,
+        606
+      ],
+      "params": {
+        "scaleX": 250,
+        "scaleY": 250,
+        "octaves": 3,
+        "gain": 0.5,
+        "type": "fbm",
+        "seed": 4
+      }
+    },
+    {
+      "id": "tuft",
+      "type": "math.levels",
+      "pos": [
+        296,
+        20
+      ],
+      "params": {
+        "inLow": 0.7,
+        "inHigh": 0.1,
+        "gamma": 1,
+        "outLow": 0,
+        "outHigh": 1,
+        "clamp": true
+      },
+      "in": {
+        "in": "tufts.dist"
+      }
+    },
+    {
+      "id": "t1",
+      "type": "color.mix",
+      "pos": [
+        562,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.5
+      },
+      "in": {
+        "a": "clumps.value",
+        "b": "tuft.value"
+      }
+    },
+    {
+      "id": "tone",
+      "type": "color.mix",
+      "pos": [
+        828,
+        20
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.2
+      },
+      "in": {
+        "a": "t1.color",
+        "b": "fine.value"
+      }
+    },
+    {
+      "id": "moss",
+      "type": "color.ramp",
+      "pos": [
+        1094,
+        20
+      ],
+      "params": {
+        "interp": "smooth",
+        "ramp": [
+          {
+            "p": 0.1,
+            "c": "#142b0c"
+          },
+          {
+            "p": 0.4,
+            "c": "#2c5518"
+          },
+          {
+            "p": 0.7,
+            "c": "#4c8626"
+          },
+          {
+            "p": 1,
+            "c": "#8db646"
+          }
+        ]
+      },
+      "in": {
+        "in": "tone.color"
+      }
+    },
+    {
+      "id": "height",
+      "type": "color.mix",
+      "pos": [
+        1094,
+        210
+      ],
+      "params": {
+        "mode": "mix",
+        "clamp": true,
+        "fac": 0.2
+      },
+      "in": {
+        "a": "tone.color",
+        "b": "fine.value"
+      }
+    },
+    {
+      "id": "__autoao",
+      "type": "filter.ao",
+      "pos": [
+        0,
+        0
+      ],
+      "params": {
+        "radius": 12,
+        "strength": 4.8
+      },
+      "in": {
+        "in": "height.color"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "pos": [
+        1360,
+        20
+      ],
+      "params": {
+        "roughness": 1,
+        "heightScale": 0.2,
+        "ior": 1.5,
+        "specularIntensity": 1,
+        "attenuationColor": "#ffffff",
+        "attenuationDistance": 100,
+        "clearcoat": 0,
+        "clearcoatRoughness": 0.1,
+        "sheen": 1,
+        "sheenRoughness": 0.55,
+        "sheenColor": "#9fcf6a",
+        "iridescence": 0,
+        "iridescenceIOR": 1.3,
+        "iridMax": 400,
+        "anisotropy": 0,
+        "anisotropyRotation": 0,
+        "dispersion": 0,
+        "emissionStrength": 1
+      },
+      "in": {
+        "baseColor": "moss.color",
+        "height": "height.color",
+        "ao": "__autoao.ao"
+      }
+    }
+  ]
+}
