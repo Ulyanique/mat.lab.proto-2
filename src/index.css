@@ -18,6 +18,9 @@
   --color-err-fg: #fecaca;
   --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --size-control: 24px;
+  --size-field: 24px;
+  --size-touch: 44px;
 }
 
 :root,
@@ -346,3 +349,50 @@ input[type="range"].slim::-moz-range-thumb {
 .ne-head-button:focus-visible {
   outline-offset: -2px;
 }
+
+/* ---------- адаптация касания и движения (DECISIONS D-2, UI-31, UI-61) ---------- */
+@media (pointer: coarse) {
+  header {
+    height: auto !important;
+    min-height: 48px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  button:not(.ne-port):not(.ne-head-button),
+  header a,
+  select,
+  input[type="text"],
+  input[type="number"],
+  input[type="color"],
+  input[type="range"] {
+    min-height: var(--size-touch);
+  }
+  button:not(.ne-port):not(.ne-head-button),
+  header a {
+    min-width: var(--size-touch);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  input[type="text"],
+  input[type="number"],
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  .ne-port::after {
+    inset: -14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+

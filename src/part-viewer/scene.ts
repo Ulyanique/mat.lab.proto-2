@@ -23,6 +23,8 @@ export class PartScene {
   private observer: ResizeObserver;
   private disposed = false;
   private generation = 0;
+  private wireframe = false;
+  private autoRotate = false;
   constructor(private canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -108,12 +110,14 @@ export class PartScene {
           ? 0xffffff
           : typeof pkg.appearance.color === "string"
             ? pkg.appearance.color
-            : "#808080",
+            : typeof pkg.appearance.mapMeans?.baseColor === "string"
+              ? pkg.appearance.mapMeans.baseColor
+              : "#808080",
         map: byName.basecolor ?? null,
         normalMap: byName.normal ?? null,
-        roughness: byName.roughness ? 1 : number(pkg.appearance.roughness, 0.5),
+        roughness: byName.roughness ? 1 : number(pkg.appearance.roughness ?? pkg.appearance.mapMeans?.roughness, 0.5),
         roughnessMap: byName.roughness ?? null,
-        metalness: byName.metalness ? 1 : number(pkg.appearance.metalness, 0),
+        metalness: byName.metalness ? 1 : number(pkg.appearance.metalness ?? pkg.appearance.mapMeans?.metalness, 0),
         metalnessMap: byName.metalness ?? null,
         aoMap: byName.ao ?? null,
         emissive: byName.emissive ? 0xffffff : 0x000000,
@@ -122,12 +126,13 @@ export class PartScene {
         transparent: !!byName.opacity,
         ior: number(pkg.appearance.ior, 1.5),
         sheen: number(pkg.appearance.sheen, 0),
-        clearcoat: number(pkg.appearance.clearcoat, 0),
+        clearcoat: number(pkg.appearance.clearcoat ?? pkg.appearance.mapMeans?.clearcoat, 0),
         clearcoatRoughness: number(pkg.appearance.clearcoatRoughness, 0.05),
       });
       const oldMaterial = this.material,
         oldTextures = this.textures,
         oldBitmaps = this.bitmaps;
+      m.wireframe = this.wireframe;
       this.material = m;
       this.textures = textures;
       this.bitmaps = bitmaps;
@@ -163,6 +168,7 @@ export class PartScene {
     const oldMaterial = this.material,
       oldTextures = this.textures,
       oldBitmaps = this.bitmaps;
+    m.wireframe = this.wireframe;
     this.material = m;
     this.textures = [];
     this.bitmaps = [];
@@ -170,6 +176,53 @@ export class PartScene {
     oldMaterial.dispose();
     oldTextures.forEach((t) => t.dispose());
     oldBitmaps.forEach((b) => b.close());
+  }
+  setAppearanceJson(appearance: MapPackage["appearance"]) {
+    this.generation++;
+    if (this.mesh) applyBoxUv(this.mesh.geometry, appearance.scaleMm);
+    const m = new THREE.MeshPhysicalMaterial({
+      color:
+        typeof appearance.color === "string"
+          ? appearance.color
+          : typeof appearance.mapMeans?.baseColor === "string"
+            ? appearance.mapMeans.baseColor
+            : "#808080",
+      roughness: number(appearance.roughness ?? appearance.mapMeans?.roughness, 0.5),
+      metalness: number(appearance.metalness ?? appearance.mapMeans?.metalness, 0),
+      ior: number(appearance.ior, 1.5),
+      sheen: number(appearance.sheen, 0),
+      clearcoat: number(appearance.clearcoat ?? appearance.mapMeans?.clearcoat, 0),
+      clearcoatRoughness: number(appearance.clearcoatRoughness, 0.05),
+    });
+    const oldMaterial = this.material,
+      oldTextures = this.textures,
+      oldBitmaps = this.bitmaps;
+    m.wireframe = this.wireframe;
+    this.material = m;
+    this.textures = [];
+    this.bitmaps = [];
+    this.scaleMm = appearance.scaleMm;
+    if (this.mesh) this.mesh.material = m;
+    oldMaterial.dispose();
+    oldTextures.forEach((t) => t.dispose());
+    oldBitmaps.forEach((b) => b.close());
+  }
+  resetCamera() {
+    this.controls.target.set(0, 0, 0);
+    if (this.mesh) this.camera.position.set(1.6, 1.2, 2.8);
+    else this.camera.position.set(1.3, 0.9, 2.4);
+    this.controls.update();
+  }
+  toggleWireframe(): boolean {
+    this.wireframe = !this.wireframe;
+    this.material.wireframe = this.wireframe;
+    this.material.needsUpdate = true;
+    return this.wireframe;
+  }
+  toggleAutoRotate(): boolean {
+    this.autoRotate = !this.autoRotate;
+    this.controls.autoRotate = this.autoRotate;
+    return this.autoRotate;
   }
   dispose() {
     this.disposed = true;

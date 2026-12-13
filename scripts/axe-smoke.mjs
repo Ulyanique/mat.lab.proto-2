@@ -232,6 +232,13 @@ export async function checkAccessibility(page, studioUrl, assets) {
       await runAxe(page, `studio:${theme}:${lang}:export-tab`);
       scanned++;
 
+      await page.click("[data-keymap-help]");
+      await page.waitForSelector("[data-keymap-dialog]");
+      await runAxe(page, `studio:${theme}:${lang}:keymap-dialog`);
+      scanned++;
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(() => !document.querySelector("[data-keymap-dialog]"), { timeout: 10000 });
+
       const galleryUrl = new URL("gallery.html?limit=2&freeze=1&t=2", studioUrl).toString();
       await page.goto(galleryUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
       await page.waitForFunction(

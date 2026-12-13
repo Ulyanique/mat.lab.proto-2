@@ -690,6 +690,12 @@ async function main() {
       if (!viewer.ok) failGallery.push("просмотр без canvas");
       else if (viewer.contrast < 30) failGallery.push(`кадр просмотрщика подозрительно однотонный: ${viewer.contrast}`);
       if (!viewer.text?.includes("ACES")) failGallery.push("в просмотре нет строки показа ACES");
+      const studioHref = await page.$eval(
+        "[data-gallery-viewer] [data-open-in-studio]",
+        (el) => el.getAttribute("href") ?? "",
+      );
+      if (!studioHref.startsWith("./index.html#"))
+        failGallery.push(`нет ссылки В студию в модалке галереи: ${studioHref}`);
       await page.screenshot({ path: path.join(SHOTS, "gallery-lava-viewer.png") });
       console.log("[visual] gallery screenshot: gallery-lava-viewer.png");
 
@@ -793,12 +799,142 @@ async function main() {
       failAxe.push(e.message);
     }
 
+    const failUrlKeymap = [];
+    try {
+      const context = await browser.createBrowserContext();
+      try {
+        const uPage = await context.newPage();
+        uPage.on("pageerror", (e) => errors.push(`url-keymap pageerror: ${e.message}`));
+        uPage.on("console", (m) => {
+          if (m.type() === "error") errors.push(`url-keymap console.error: ${m.text()}`);
+        });
+
+        // 1. Записываем черновик в localStorage, затем в новой вкладке открываем валидную hash-ссылку (ST-04: холодный старт со ссылкой побеждает черновик, не затирая его)
+        const seedPage = await context.newPage();
+        await seedPage.goto(new URL("/?freeze=1&t=2", url).toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
+        await seedPage.waitForFunction(() => Boolean(window.__store), { timeout: 60000 });
+        await seedPage.evaluate(() => {
+          const oak = window.__store.getState().graph;
+          localStorage.setItem(
+            "procmat.draft.v1",
+            JSON.stringify({
+              graph: { ...oak, name: "Черновик пользователя" },
+              view: window.__store.getState().view,
+              at: Date.now(),
+            }),
+          );
+        });
+        await seedPage.close();
+
+        const deepUrl = new URL("/?freeze=1&t=2#metal.steel?tiling=2.5&out.density=8050", url).toString();
+        await uPage.goto(deepUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
+        await uPage.waitForFunction(
+          () =>
+            window.__store &&
+            document.querySelector("[data-viewport-state]")?.getAttribute("data-viewport-state") === "ready",
+          { timeout: 60000 },
+        );
+        const linkState = await uPage.evaluate(() => {
+          const s = window.__store.getState();
+          const out = s.graph.nodes.find((n) => n.id === "out");
+          const draftRaw = JSON.parse(localStorage.getItem("procmat.draft.v1") || "null");
+          return {
+            id: s.graph.id,
+            tiling: s.view.tiling,
+            density: out?.params?.density,
+            draftPreserved: draftRaw?.graph?.name === "Черновик пользователя",
+          };
+        });
+        if (
+          linkState.id !== "metal.steel" ||
+          linkState.tiling !== 2.5 ||
+          linkState.density !== 8050 ||
+          !linkState.draftPreserved
+        ) {
+          throw new Error(`ST-01/ST-04 нарушение при открытии ссылки: ${JSON.stringify(linkState)}`);
+        }
+
+        // 2. Кнопка «Ссылка» (ST-07) + переход на покрытие parts.lab + реальный Back/Forward (ST-03)
+        await uPage.click("[data-share-link]");
+        await uPage.waitForSelector("[data-notice]", { timeout: 10000 });
+        await uPage.evaluate(() => {
+          window.location.hash = "#parts.black_oxide";
+        });
+        await uPage.waitForFunction(() => window.__store.getState().graph.id === "parts.black_oxide", {
+          timeout: 15000,
+        });
+        await uPage.goBack();
+        await uPage.waitForFunction(
+          () =>
+            window.__store.getState().graph.id === "metal.steel" &&
+            window.__store.getState().view.tiling === 2.5,
+          { timeout: 15000 },
+        );
+
+        // 3. Раскладка ЙЦУКЕН (D-9 / LABS-013): Shift+Digit7 ('?'), KeyW ('ц'), KeyG ('п')
+        await uPage.evaluate(() => {
+          (document.activeElement instanceof HTMLElement ? document.activeElement : document.body).blur();
+          window.dispatchEvent(
+            new KeyboardEvent("keydown", { key: "?", code: "Digit7", shiftKey: true, bubbles: true, cancelable: true }),
+          );
+        });
+        await uPage.waitForSelector("[data-keymap-dialog]", { timeout: 10000 });
+        const keymapRows = await uPage.$$eval("[data-keymap-row]", (els) => els.length);
+        if (keymapRows !== 11) throw new Error(`ожидалось 11 строк раскладки студии, получено ${keymapRows}`);
+        await uPage.keyboard.press("Escape");
+        await uPage.waitForFunction(() => !document.querySelector("[data-keymap-dialog]"), { timeout: 10000 });
+
+        const cyrillicToggles = await uPage.evaluate(() => {
+          window.dispatchEvent(new KeyboardEvent("keydown", { key: "ц", code: "KeyW", bubbles: true, cancelable: true }));
+          const wireOn = window.__store.getState().view.wireframe;
+          window.dispatchEvent(new KeyboardEvent("keydown", { key: "ц", code: "KeyW", bubbles: true, cancelable: true }));
+          const wireOff = window.__store.getState().view.wireframe;
+          const gBefore = window.__store.getState().graphOpen;
+          window.dispatchEvent(new KeyboardEvent("keydown", { key: "п", code: "KeyG", bubbles: true, cancelable: true }));
+          const gAfter = window.__store.getState().graphOpen;
+          window.dispatchEvent(new KeyboardEvent("keydown", { key: "п", code: "KeyG", bubbles: true, cancelable: true }));
+          const touchVar = getComputedStyle(document.documentElement).getPropertyValue("--size-touch").trim();
+          return { wireOn, wireOff, gToggled: gBefore !== gAfter, touchVar };
+        });
+        if (!cyrillicToggles.wireOn || cyrillicToggles.wireOff || !cyrillicToggles.gToggled || cyrillicToggles.touchVar !== "44px") {
+          throw new Error(`нарушение раскладки ЙЦУКЕН или токена D-2: ${JSON.stringify(cyrillicToggles)}`);
+        }
+
+        // 4. Реальный холодный старт при невалидном hash без падения и без перезаписи URL (ST-05)
+        const badPage = await context.newPage();
+        badPage.on("pageerror", (e) => errors.push(`url-bad pageerror: ${e.message}`));
+        badPage.on("console", (m) => {
+          if (m.type() === "error") errors.push(`url-bad console.error: ${m.text()}`);
+        });
+        const badUrl = new URL("/?freeze=1&t=2#unknown.material", url).toString();
+        await badPage.goto(badUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
+        await badPage.waitForFunction(() => Boolean(window.__store), { timeout: 30000 });
+        const afterBad = await badPage.evaluate(() => ({
+          hash: window.location.hash,
+          graphName: window.__store.getState().graph.name,
+        }));
+        await badPage.close();
+        if (afterBad.hash !== "#unknown.material" || afterBad.graphName !== "Черновик пользователя") {
+          throw new Error(`неверное восстановление при битой ссылке: ${JSON.stringify(afterBad)}`);
+        }
+
+        console.log(
+          `[visual] url-state & keymap (ST-01..08, D-9, D-2): rows=${keymapRows}, link=${linkState.id}@${linkState.tiling}x, backForward=true, cyrillic=true, touch=${cyrillicToggles.touchVar}`,
+        );
+      } finally {
+        await context.close();
+      }
+    } catch (e) {
+      failUrlKeymap.push(e.message);
+    }
+
     const fail = [];
     if (!probe.hasCanvas) fail.push("нет <canvas> на странице");
     if (!probe.webgl2) fail.push("WebGL2 контекст не создался (SwiftShader)");
     if (!probe.studio) fail.push("window.__studio не найден — Studio не смонтировалась");
     if (shotSize < 20_000) fail.push(`скриншот подозрительно мал: ${shotSize} байт (вероятно пустой экран)`);
     if (failAxe.length) fail.push(`доступность (axe): ${failAxe.join("; ")}`);
+    if (failUrlKeymap.length) fail.push(`URL-state / раскладка: ${failUrlKeymap.join("; ")}`);
     if (failI18n.length) fail.push(`локализация: ${failI18n.join("; ")}`);
     if (failKeyboard.length) fail.push(`клавиатура графа: ${failKeyboard.join("; ")}`);
     if (failMicro.length) fail.push(`микрорельеф: ${failMicro.join("; ")}`);

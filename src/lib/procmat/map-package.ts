@@ -374,3 +374,128 @@ export async function readMapPackage(bytes: Uint8Array): Promise<{ graph: Materi
     material: normalizedMaterial as Appearance,
   };
 }
+
+/**
+ * ML-05 (LABS-017): чтение и валидация автономного `material.json` (`appearance/1`) без ZIP-архива,
+ * включая перенос через `mapMeans` при отсутствии PNG-карт.
+ */
+export function parseAppearanceJson(text: string): Appearance {
+  if (text.length > 5_000_000) throw new Error("JSON больше 5 МБ");
+  const material: unknown = JSON.parse(text);
+  if (!object(material) || material.schema !== "appearance/1") throw new Error("Нужна схема appearance/1");
+  if (material.critical !== undefined) throw new Error("Обязательные расширения пакета не поддерживаются");
+  if (
+    typeof material.id !== "string" ||
+    !material.id ||
+    typeof material.name !== "string" ||
+    !material.name ||
+    typeof material.scaleMm !== "number" ||
+    !Number.isFinite(material.scaleMm) ||
+    material.scaleMm <= 0 ||
+    material.scaleMm > 1_000_000 ||
+    typeof material.tiling !== "number" ||
+    !Number.isFinite(material.tiling) ||
+    material.tiling <= 0 ||
+    material.tiling > 1000
+  )
+    throw new Error("Некорректные id, name, scaleMm или tiling");
+  if (
+    material.density !== undefined &&
+    (typeof material.density !== "number" ||
+      !Number.isFinite(material.density) ||
+      material.density <= 0 ||
+      material.density > 25000)
+  )
+    throw new Error("Некорректная плотность (кг/м³)");
+  for (const key of [
+    "metalness",
+    "roughness",
+    "transmission",
+    "clearcoat",
+    "clearcoatRoughness",
+    "sheen",
+    "sheenRoughness",
+    "iridescence",
+    "specularIntensity",
+  ]) {
+    const value = material[key];
+    if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 1))
+      throw new Error(`Некорректное поле ${key}`);
+  }
+  for (const key of ["color", "sheenColor", "attenuationColor"]) {
+    const value = material[key];
+    if (value !== undefined && (typeof value !== "string" || !/^#[0-9a-fA-F]{6}$/.test(value)))
+      throw new Error(`Некорректное поле ${key}`);
+  }
+  for (const key of ["ior", "iridescenceIOR", "attenuationDistance"]) {
+    const value = material[key];
+    if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value) || value <= 0))
+      throw new Error(`Некорректное поле ${key}`);
+  }
+  if (material.mapMeans !== undefined) {
+    if (!object(material.mapMeans)) throw new Error("Некорректное поле mapMeans");
+    for (const [key, val] of Object.entries(material.mapMeans)) {
+      if (!mapMeanKeys.has(key)) throw new Error("Некорректное поле mapMeans");
+      if (key === "baseColor") {
+        if (typeof val !== "string" || !/^#[0-9a-fA-F]{6}$/.test(val)) throw new Error("Некорректное поле mapMeans");
+      } else if (typeof val !== "number" || !Number.isFinite(val) || val < 0 || val > 1) {
+        throw new Error("Некорректное поле mapMeans");
+      }
+    }
+  }
+  const normalized =
+    typeof material.density === "number"
+      ? { ...material, density: normalizeDensityKgM3(material.density).densityKgM3 }
+      : material;
+  return {
+    graph: typeof normalized.graph === "string" ? normalized.graph : "",
+    maps: object(normalized.maps) ? (normalized.maps as Record<string, string>) : {},
+    ...normalized,
+  } as Appearance;
+}
+
+function hexBytes(hex: string): [number, number, number] {
+  return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+}
+
+/**
+ * ML-05 (LABS-017): сверка `mapMeans` с фактическим средним PNG-карт пакета.
+ * Возвращает список расхождений (> 1/255 на канал цвета или > 0.002 для скаляров), не подменяя данные автора.
+ */
+export function checkMapMeansDivergence(
+  appearance: Pick<Appearance, "mapMeans">,
+  rawMaps: Partial<Record<string, Uint8Array>>,
+): string[] {
+  const mm = appearance.mapMeans;
+  if (!mm) return [];
+  const warnings: string[] = [];
+  const orm = rawMaps.orm ? tryPngMean(rawMaps.orm) : null;
+
+  if (mm.baseColor && rawMaps.basecolor) {
+    const actual = tryPngMean(rawMaps.basecolor);
+    if (actual) {
+      const actualHex = linearMeanToHex(actual.linearMean);
+      const [r1, g1, b1] = hexBytes(mm.baseColor);
+      const [r2, g2, b2] = hexBytes(actualHex);
+      if (Math.max(Math.abs(r1 - r2), Math.abs(g1 - g2), Math.abs(b1 - b2)) > 1) {
+        warnings.push("baseColor");
+      }
+    }
+  }
+  const scalarPairs: [keyof AppearanceMapMeans, Uint8Array | undefined, number | undefined][] = [
+    ["roughness", rawMaps.roughness, orm?.mean[1]],
+    ["metalness", rawMaps.metalness, orm?.mean[2]],
+    ["ao", rawMaps.ao, orm?.mean[0]],
+    ["clearcoat", rawMaps.clearcoat, undefined],
+  ];
+  for (const [key, mapBytes, ormFallback] of scalarPairs) {
+    const expected = mm[key];
+    if (typeof expected !== "number") continue;
+    const own = mapBytes ? tryPngMean(mapBytes) : null;
+    const actual = own ? own.mean[0] : ormFallback;
+    if (actual !== undefined && Math.abs(actual - expected) > 0.002 + 1e-9) {
+      warnings.push(key);
+    }
+  }
+  return warnings;
+}

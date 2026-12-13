@@ -34,6 +34,7 @@ export interface ViewSettings extends MicroSettings {
   displace: boolean;
   res: number;
   autoRotate: boolean;
+  wireframe: boolean;
   exposure: number;
   tone: Tone;
   /** bloom-постпроцесс (свечение эмиссии) */
@@ -51,6 +52,7 @@ export const DEFAULT_VIEW: ViewSettings = {
   displace: false,
   res: 1024,
   autoRotate: false,
+  wireframe: false,
   exposure: 1,
   tone: "neutral",
   bloom: false,
@@ -361,6 +363,7 @@ export class Studio {
     }[v.tone];
     this.renderer.toneMappingExposure = v.exposure;
     this.controls.autoRotate = v.autoRotate && isRender;
+    this.material.wireframe = Boolean(v.wireframe) && isRender;
 
     if (force || this.builtPrimitive !== v.primitive) {
       if (this.builtPrimitive !== v.primitive) {
@@ -483,6 +486,7 @@ export class Studio {
       this.baker.bake(g, slot, { time: this.time });
       this.lastBaked = slot;
       buildMaterial(this.graph, slot.maps, this.material);
+      this.material.wireframe = Boolean(this.view.wireframe) && this.view.channel === "render";
       this.applyMaterialExtras(slot);
       this.updateFx();
       if (slot === this.slot) this.onStats?.(this.baker.lastBakeMs, slot.size);
@@ -525,6 +529,18 @@ export class Studio {
   }
 
   invalidate() {
+    this.dirty = true;
+  }
+
+  /** Вписать модель в кадр (DECISIONS D-9: F / Home) */
+  resetCamera() {
+    if (this.view.channel === "render") {
+      this.camera.position.set(0, 0.28, 2.15);
+    } else {
+      this.camera.position.set(0, 0, 2.3);
+    }
+    this.controls.target.set(0, 0, 0);
+    this.controls.update();
     this.dirty = true;
   }
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import JSZip from "jszip";
 import { LIBRARY } from "@/lib/procmat/library";
-import { createMapPackage } from "@/lib/procmat/map-package";
+import { checkMapMeansDivergence, createMapPackage, parseAppearanceJson } from "@/lib/procmat/map-package";
 import { readPreviewMaps } from "./maps";
 
 const png = new Uint8Array(
@@ -32,5 +32,31 @@ describe("preview map package", () => {
     const zip = await JSZip.loadAsync(bytes);
     zip.file("danger.txt", "x");
     await expect(readPreviewMaps(await zip.generateAsync({ type: "uint8array" }))).rejects.toThrow();
+  });
+  it("supports ML-05 standalone appearance/1 material.json with mapMeans and detects mapMeans divergence without mutating package", async () => {
+    const standalone = parseAppearanceJson(
+      JSON.stringify({
+        schema: "appearance/1",
+        id: "metal.steel",
+        name: "Steel",
+        scaleMm: 100,
+        tiling: 1,
+        density: 7850,
+        mapMeans: { baseColor: "#a5a8b1", roughness: 0.353, clearcoat: 0.25 },
+      }),
+    );
+    expect(standalone.mapMeans).toEqual({ baseColor: "#a5a8b1", roughness: 0.353, clearcoat: 0.25 });
+    expect(standalone.density).toBe(7850);
+
+    // 1x1 white PNG (#ffffff, mean 1.0) diverges from #a5a8b1 and roughness 0.353 -> reported as warnings without throwing
+    expect(
+      checkMapMeansDivergence(
+        { mapMeans: { baseColor: "#a5a8b1", roughness: 0.353 } },
+        { basecolor: png, roughness: png },
+      ),
+    ).toEqual(["baseColor", "roughness"]);
+    expect(
+      checkMapMeansDivergence({ mapMeans: { baseColor: "#ffffff", roughness: 1 } }, { basecolor: png, roughness: png }),
+    ).toEqual([]);
   });
 });

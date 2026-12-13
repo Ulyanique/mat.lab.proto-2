@@ -10,7 +10,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { translate, useLanguage, useT, type Language } from "@/i18n";
 import { LanguageControl, useDocumentLanguage } from "@/i18n/LanguageControl";
 import { translateMaterialName } from "@/i18n/presets";
+import { KeymapDialog, KeymapHelpButton, useLabKeymap, type KeymapHandlers } from "@/keymap";
 import { graphUsesTime } from "@/lib/procmat/compiler";
+import { encodeLabId } from "@/lib/procmat/url-state";
 import { mergeViewHint } from "@/lib/procmat/view-hint";
 import { ThemeControl } from "@/theme";
 import { CATEGORIES, ENTRIES, filterEntries, origin, parseParams, type GalleryEntry } from "./data";
@@ -47,10 +49,17 @@ export default function Gallery() {
   useDocumentLanguage("LABS — Галерея материалов", "LABS — Material gallery");
   const params = useMemo(() => parseParams(window.location.search), []);
   const [cat, setCat] = useState("Все");
+  const [query, setQuery] = useState("");
+  const [helpOpen, setHelpOpen] = useState(false);
   const shown = useMemo(() => {
     const base = filterEntries(params);
-    return cat === "Все" ? base : base.filter((e) => e.category === cat);
-  }, [cat, params]);
+    const byCat = cat === "Все" ? base : base.filter((e) => e.category === cat);
+    const q = query.trim().toLowerCase();
+    if (!q) return byCat;
+    return byCat.filter((e) =>
+      `${e.name} ${translateMaterialName("en", e.id, e.name)} ${e.id} ${e.tags.join(" ")}`.toLowerCase().includes(q),
+    );
+  }, [cat, params, query]);
 
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
   const [state, setState] = useState<"busy" | "ready" | "error">("busy");
@@ -264,6 +273,20 @@ export default function Gallery() {
     [],
   );
 
+  const keymapHandlers: KeymapHandlers = {
+    "app.search": () => {
+      const input = document.querySelector<HTMLInputElement>("[data-gallery-search]");
+      input?.focus();
+      input?.select();
+    },
+    "app.help": () => setHelpOpen(true),
+    "app.close": () => {
+      if (helpOpen) setHelpOpen(false);
+      else if (selected) setSelId(null);
+    },
+  };
+  useLabKeymap(keymapHandlers, { modalOpen: helpOpen || Boolean(selected) });
+
   return (
     <div className="flex h-screen flex-col bg-bg0 text-fg" data-gallery-state={state}>
       <header className="flex h-10 shrink-0 items-center gap-3 overflow-x-auto border-b border-line bg-bg1 px-3">
@@ -275,6 +298,7 @@ export default function Gallery() {
         </div>
         <LanguageControl />
         <ThemeControl />
+        <KeymapHelpButton onOpen={() => setHelpOpen(true)} />
         <a className="ml-auto text-[11px] text-acc underline-offset-2 hover:underline" href="./index.html">
           {t("Студия →")}
         </a>
@@ -282,6 +306,15 @@ export default function Gallery() {
 
       <main className="flex min-h-0 flex-1 flex-col" data-viewport-state={state}>
         <div className="flex shrink-0 flex-wrap items-center gap-1.5 px-4 py-2.5">
+          <input
+            type="text"
+            data-gallery-search
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t("Поиск…")}
+            aria-label={t("Поиск…")}
+            className="w-44"
+          />
           {["Все", ...CATEGORIES].map((c) => {
             const n = c === "Все" ? ENTRIES.length : ENTRIES.filter((e) => e.category === c).length;
             return (
@@ -398,6 +431,14 @@ export default function Gallery() {
                     {t(s.label)}
                   </button>
                 ))}
+                <a
+                  data-open-in-studio
+                  href={`./index.html#${encodeLabId(selected.id)}${tiling !== (selected.graph.tiling ?? 1) ? `?tiling=${tiling}` : ""}`}
+                  title={t("Открыть материал в студии")}
+                  className="inline-flex h-6 items-center rounded border border-acc px-2 text-[11px] text-acc no-underline hover:bg-acc hover:text-acc-fg"
+                >
+                  {t("В студию")} →
+                </a>
                 <button
                   ref={closeRef}
                   onClick={() => setSelId(null)}
@@ -442,6 +483,7 @@ export default function Gallery() {
           </div>
         </div>
       )}
+      <KeymapDialog open={helpOpen} onClose={() => setHelpOpen(false)} handlers={keymapHandlers} />
     </div>
   );
 }

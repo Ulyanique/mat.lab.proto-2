@@ -198,6 +198,7 @@ export function Library() {
         </div>
         <input
           type="text"
+          data-lib-search
           className="w-full"
           placeholder={t("Поиск…")}
           aria-label={t("Поиск…")}

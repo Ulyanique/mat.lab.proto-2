@@ -1,9 +1,14 @@
 import JSZip from "jszip";
-import { readMapPackage, readZipEntry, type Appearance } from "@/lib/procmat/map-package";
+import { checkMapMeansDivergence, readMapPackage, readZipEntry, type Appearance } from "@/lib/procmat/map-package";
 
 export const SUPPORTED = ["basecolor", "normal", "roughness", "metalness", "ao", "emissive", "opacity"] as const;
 export type MapName = (typeof SUPPORTED)[number];
-export type MapPackage = { appearance: Appearance; maps: Partial<Record<MapName, Uint8Array>>; ignored: string[] };
+export type MapPackage = {
+  appearance: Appearance;
+  maps: Partial<Record<MapName, Uint8Array>>;
+  ignored: string[];
+  meanWarnings: string[];
+};
 
 /** Bound decompression before image decoding, including malicious ZIP headers. */
 export async function readPreviewMaps(bytes: Uint8Array): Promise<MapPackage> {
@@ -38,5 +43,6 @@ export async function readPreviewMaps(bytes: Uint8Array): Promise<MapPackage> {
     appearance: material,
     maps,
     ignored: Object.keys(material.maps).filter((n) => !SUPPORTED.includes(n as MapName)),
+    meanWarnings: checkMapMeansDivergence(material, maps),
   };
 }

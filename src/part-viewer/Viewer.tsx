@@ -3,8 +3,10 @@ import { useLanguage, useT, type Language } from "@/i18n";
 import { LanguageControl, useDocumentLanguage } from "@/i18n/LanguageControl";
 import { translateDiagnostic } from "@/i18n/diagnostic";
 import { translateMaterialName } from "@/i18n/presets";
+import { KeymapDialog, KeymapHelpButton, useLabKeymap, type KeymapHandlers } from "@/keymap";
 import { computeMassGrams } from "@/lib/procmat/density";
 import { importLabMaterial } from "@/lib/procmat/lab-material";
+import { parseAppearanceJson } from "@/lib/procmat/map-package";
 import { ThemeControl } from "@/theme";
 import { loadPart } from "./geometry";
 import { readPreviewMaps } from "./maps";
@@ -45,6 +47,21 @@ export default function Viewer() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+
+  const keymapHandlers: KeymapHandlers = {
+    "view.fit": () => scene.current?.resetCamera(),
+    "view.wire": () => {
+      scene.current?.toggleWireframe();
+    },
+    "view.rotate": () => {
+      scene.current?.toggleAutoRotate();
+    },
+    "app.help": () => setHelpOpen(true),
+    "app.close": () => setHelpOpen(false),
+  };
+  useLabKeymap(keymapHandlers, { modalOpen: helpOpen });
+
   useEffect(() => {
     const tokenRef = mapToken;
     try {
@@ -86,6 +103,7 @@ export default function Viewer() {
         <span className="text-mute">{t("эксперимент · И-12")}</span>
         <LanguageControl />
         <ThemeControl />
+        <KeymapHelpButton onOpen={() => setHelpOpen(true)} />
         <div className="flex-1" />
         <a href="./gallery.html" className="text-dim hover:text-fg">
           {t("Галерея")}
@@ -161,20 +179,40 @@ export default function Viewer() {
                   const isJson = file.name.toLowerCase().endsWith(".json") || file.type === "application/json";
                   if (isJson) {
                     if (file.size > 500_000) throw new Error("lab.material/1: файл превышает лимит 500 КБ");
-                    const res = importLabMaterial(await file.text());
-                    if (!res.ok) throw new Error(res.error);
-                    if (!res.pkg.appearance)
-                      throw new Error("lab.material/1: отсутствует переносимая секция appearance");
-                    if (token !== mapToken.current || !scene.current) return;
-                    scene.current.setLabAppearance(res.pkg.appearance);
-                    setMaps({
-                      id: res.pkg.id,
-                      name: res.pkg.name,
-                      scaleMm: null,
-                      density: res.pkg.engineering?.densityKgM3,
-                      ignored: [],
-                      lossCount: res.losses.length || undefined,
-                    });
+                    const text = await file.text();
+                    let rawSchema: unknown;
+                    try {
+                      rawSchema = (JSON.parse(text) as Record<string, unknown>)?.schema;
+                    } catch {
+                      rawSchema = undefined;
+                    }
+                    if (rawSchema === "appearance/1") {
+                      const app = parseAppearanceJson(text);
+                      if (token !== mapToken.current || !scene.current) return;
+                      scene.current.setAppearanceJson(app);
+                      setMaps({
+                        id: app.id,
+                        name: app.name,
+                        scaleMm: app.scaleMm,
+                        density: app.density,
+                        ignored: app.mapMeans?.ao !== undefined ? ["mapMeans.ao"] : [],
+                      });
+                    } else {
+                      const res = importLabMaterial(text);
+                      if (!res.ok) throw new Error(res.error);
+                      if (!res.pkg.appearance)
+                        throw new Error("lab.material/1: отсутствует переносимая секция appearance");
+                      if (token !== mapToken.current || !scene.current) return;
+                      scene.current.setLabAppearance(res.pkg.appearance);
+                      setMaps({
+                        id: res.pkg.id,
+                        name: res.pkg.name,
+                        scaleMm: null,
+                        density: res.pkg.engineering?.densityKgM3,
+                        ignored: [],
+                        lossCount: res.losses.length || undefined,
+                      });
+                    }
                   } else {
                     if (file.size > 100_000_000) throw new Error("ZIP больше 100 МБ");
                     const pkg = await readPreviewMaps(new Uint8Array(await file.arrayBuffer()));
@@ -186,7 +224,7 @@ export default function Viewer() {
                       name: pkg.appearance.name,
                       scaleMm: pkg.appearance.scaleMm,
                       density: pkg.appearance.density,
-                      ignored: pkg.ignored,
+                      ignored: [...pkg.ignored, ...pkg.meanWarnings.map((k) => `mapMeans≠${k}`)],
                     });
                   }
                 } catch (err) {
@@ -221,6 +259,7 @@ export default function Viewer() {
           </div>
         </main>
       </div>
+      <KeymapDialog open={helpOpen} onClose={() => setHelpOpen(false)} handlers={keymapHandlers} />
     </div>
   );
 }

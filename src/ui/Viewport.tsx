@@ -213,11 +213,25 @@ export function Viewport() {
           {t("Микрорельеф")}
         </button>
         <button
+          data-rotate-toggle
           aria-pressed={view.autoRotate}
           className={view.autoRotate ? "on" : ""}
           onClick={() => setView({ autoRotate: !view.autoRotate })}
+          title="T"
         >
           {t("Вращение")}
+        </button>
+        <button
+          data-wire-toggle
+          aria-pressed={view.wireframe}
+          className={view.wireframe ? "on" : ""}
+          onClick={() => setView({ wireframe: !view.wireframe })}
+          title="W"
+        >
+          {t("Каркас")}
+        </button>
+        <button type="button" data-fit-view onClick={() => studioHolder.current?.resetCamera()} title="F">
+          {t("В кадр")}
         </button>
         <button
           aria-pressed={view.bloom}

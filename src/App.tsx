@@ -1,9 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLanguage, useT } from "@/i18n";
 import { LanguageControl, useDocumentLanguage } from "@/i18n/LanguageControl";
 import { translateDiagnostic } from "@/i18n/diagnostic";
+import { KeymapDialog, KeymapHelpButton, useLabKeymap, type KeymapHandlers } from "@/keymap";
 import { LIBRARY } from "@/lib/procmat/library";
-import { useStore } from "@/studio/store";
+import { studioHolder, useStore } from "@/studio/store";
 import { ThemeControl } from "@/theme";
 import { ErrorBoundary } from "@/ui/ErrorBoundary";
 import { Inspector } from "@/ui/Inspector";
@@ -19,7 +20,7 @@ const BUILT_IN_CATEGORIES = new Set([
   "Покрытия (parts)",
 ]);
 
-function Header() {
+function Header({ onOpenKeymap }: { onOpenKeymap: () => void }) {
   const t = useT();
   const name = useStore((s) => s.graph.name);
   const category = useStore((s) => s.graph.category);
@@ -29,13 +30,15 @@ function Header() {
   const canRedo = useStore((s) => s.future.length > 0);
   const draftRestored = useStore((s) => s.draftRestored);
   const discardDraft = useStore((s) => s.discardDraft);
-  const { rename, undo, redo, vary, newSeed, randomMaterial, saveUser, setUi, importText } = useStore.getState();
+  const { rename, undo, redo, vary, newSeed, randomMaterial, saveUser, setUi, importText, copyShareLink } =
+    useStore.getState();
   const file = useRef<HTMLInputElement>(null);
   return (
     <header className="flex h-10 shrink-0 items-center gap-3 overflow-x-auto border-b border-line bg-bg1 px-3">
       <h1 className="mono m-0 text-[11px] font-semibold tracking-[0.28em]">PROCMAT</h1>
       <LanguageControl />
       <ThemeControl />
+      <KeymapHelpButton onOpen={onOpenKeymap} />
       {draftRestored && (
         <button
           className="ghost !h-6 !text-[10px] !text-acc"
@@ -93,6 +96,14 @@ function Header() {
       <a href="./part-viewer.html" className="text-dim hover:text-fg" title={t("Просмотр детали с картами")}>
         {t("Деталь + материал")}
       </a>
+      <button
+        type="button"
+        data-share-link
+        onClick={() => void copyShareLink()}
+        title={t("Скопировать ссылку на материал")}
+      >
+        {t("Ссылка")}
+      </button>
       <button onClick={saveUser}>{t("В «Мои»")}</button>
       <button onClick={() => file.current?.click()}>{t("Импорт")}</button>
       <button onClick={() => setUi({ rightTab: "export" })}>{t("Экспорт")}</button>
@@ -157,35 +168,69 @@ function GraphDock() {
 export default function App() {
   const language = useLanguage((s) => s.language);
   const notice = useStore((s) => s.notice);
+  const [helpOpen, setHelpOpen] = useState(false);
   useDocumentLanguage("PROCMAT — процедурные PBR-материалы", "PROCMAT — procedural PBR materials");
+
+  const keymapHandlers: KeymapHandlers = {
+    "view.fit": () => studioHolder.current?.resetCamera(),
+    "view.wire": () => {
+      const S = useStore.getState();
+      S.setView({ wireframe: !S.view.wireframe });
+    },
+    "view.rotate": () => {
+      const S = useStore.getState();
+      S.setView({ autoRotate: !S.view.autoRotate });
+    },
+    "app.search": () => {
+      const input = document.querySelector<HTMLInputElement>("[data-lib-search]");
+      input?.focus();
+      input?.select();
+    },
+    "app.help": () => setHelpOpen(true),
+    "app.close": () => setHelpOpen(false),
+    "edit.undo": () => useStore.getState().undo(),
+    "edit.redo": () => useStore.getState().redo(),
+    "mat.random": () => useStore.getState().randomMaterial(),
+    "mat.vary": () => useStore.getState().vary(),
+    "mat.graph": () => {
+      const S = useStore.getState();
+      S.setUi({ graphOpen: !S.graphOpen });
+    },
+  };
+
+  useLabKeymap(keymapHandlers, { modalOpen: helpOpen });
+
+  useEffect(() => {
+    const onNav = () => {
+      useStore.getState().applyLocationLink();
+    };
+    window.addEventListener("hashchange", onNav);
+    window.addEventListener("popstate", onNav);
+    return () => {
+      window.removeEventListener("hashchange", onNav);
+      window.removeEventListener("popstate", onNav);
+    };
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (helpOpen || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
       const t = e.target as HTMLElement;
-      if (e.defaultPrevented || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) return;
+      if (/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(t.tagName) || t.isContentEditable) return;
       const S = useStore.getState();
-      const mod = e.ctrlKey || e.metaKey;
-      if (!mod && /^(BUTTON|A)$/.test(t.tagName)) return;
-      if (mod && e.key.toLowerCase() === "z") {
-        e.preventDefault();
-        if (e.shiftKey) S.redo();
-        else S.undo();
-      } else if (mod && e.key.toLowerCase() === "y") {
-        e.preventDefault();
-        S.redo();
-      } else if (!mod && (e.key === "Delete" || e.key === "Backspace") && S.selected) {
+      if ((e.key === "Delete" || e.key === "Backspace") && S.selected) {
         e.preventDefault();
         S.removeNode(S.selected);
-      } else if (!mod && e.key.toLowerCase() === "r") S.randomMaterial();
-      else if (!mod && e.key.toLowerCase() === "v") S.vary();
-      else if (!mod && e.key.toLowerCase() === "g") S.setUi({ graphOpen: !S.graphOpen });
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [helpOpen]);
+
   return (
     <ErrorBoundary>
       <div className="flex h-full w-full flex-col">
-        <Header />
+        <Header onOpenKeymap={() => setHelpOpen(true)} />
         <div className="flex min-h-0 flex-1">
           <Library />
           <main className="flex min-w-0 flex-1 flex-col">
@@ -194,6 +239,7 @@ export default function App() {
           </main>
           <Inspector />
         </div>
+        <KeymapDialog open={helpOpen} onClose={() => setHelpOpen(false)} handlers={keymapHandlers} />
         {notice && (
           <div
             data-notice

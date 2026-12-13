@@ -120,11 +120,11 @@ UI/UX-язык и контракты данных, поэтому любой и�
 
 ## 7. Состояние на 2026-12-04
 
-- Стандарт 0.1-draft: стек/слои/UI-токены/тесты/экспорт — зафиксированы, см. `lab-standards.md`.
-- mat.lab.proto-2: **213 тестов (29 файлов)**, `npm run verify` зелёный, visual PASS (freeze + ACES + bloom + `gltf-validator` 0 errors/0 warnings + `ZIP mapMeans` + `lab.material/1` round-trip + `part-viewer` с `parts3-zinc.json` + `lab.theme` `auto → dark → light` + `axe-core` 32 состояния DOM + `data-viewport-state`), снапшот 83 материалов — LABS-022 (огонь: лава/пламени + искры/дым `lab.fx/1` + bloom; freeze `?freeze=1&t=2`), наборы соответствия `material-v1` (40 случаев) и `appearance-v1` (4 пакета). Подсказка показа `view` в графе (tone/background/bloom/exposure): студия применяет при выборе из библиотеки; интероп-читатели игнорируют.
+- Стандарт 0.1-draft + LABS 0.6.0: стек/слои/UI-токены/тесты/экспорт — зафиксированы, см. `lab-standards.md`.
+- mat.lab.proto-2: **266 тестов (31 файл)**, `npm run verify` зелёный, visual PASS (freeze + ACES + bloom + `gltf-validator` 0 errors/0 warnings + `ZIP mapMeans` и приём автономного `appearance/1` по `ML-05` + `lab.material/1` round-trip + `part-viewer` с `parts3-zinc.json` + ссылки состояния `ST-01…ST-08` / `ML-02` с `Back`/`Forward` + общая раскладка `standards/keymap.json` в ЙЦУКЕН и диалог `?` + касание `D-2` `44px`/`16px` + `lab.theme` `auto → dark → light` + `axe-core` 36 состояний DOM + `data-viewport-state`), снапшот 83 материалов — LABS-022 (огонь: лава/пламени + искры/дым `lab.fx/1` + bloom; freeze `?freeze=1&t=2`), наборы соответствия `material-v1` (40 случаев), `appearance-v1` (4 пакета) и `part-link-v1` (38 случаев). Подсказка показа `view` в графе (tone/background/bloom/exposure): студия применяет при выборе из библиотеки; интероп-читатели игнорируют.
 - parts.lab.proto-1…4: анализ проведён (`parts-lab-exchange.md`), предложение стандарта в обменных документах.
-- Сделано из roadmap: **И-1, И-2, И-3, И-4, И-5, И-7, И-8, И-9, И-18** (И-10, И-11, И-12, И-13, И-14 и И-15 в статусе `experimenting`/`черновик`), снапшот-мост `materials/`, шрифты-унификация.
+- Сделано из roadmap: **И-1, И-2, И-3, И-4, И-5, И-7, И-8, И-9, И-10, И-18** (И-11, И-12, И-13, И-14 и И-15 в статусе `experimenting`/`черновик`), снапшот-мост `materials/`, шрифты-унификация, `URL-STATE` (`ML-02`), `DECISIONS D-2/D-4/D-5/D-9/D-10`.
 - LABS-пакет (Drive `arena.ai/LABS` + `docs/labs/`, 22 документа канона): канон-документы
   дополнены вкладом proto-2 — конвертеры с отчётами о потерях, коллекция `packages/`,
-  инструкция sparticuz для mat.proto-2 (puppeteer-core + ручная распаковка al2023), `lab.material/1` + `mapMeans`.
-- И-10 работает в паре `mat.proto-2 ↔ parts.proto-3` (ZIP `appearance/1` + линейные средние `mapMeans`); строка LABS-017 в `docs/labs/IDEAS.md` и Google Drive переведена в `experimenting`. И-11 остаётся отдельным черновиком на данных parts-4.
+  инструкция sparticuz для mat.proto-2 (puppeteer-core + ручная распаковка al2023), `lab.material/1`, `ML-05` (`mapMeans`), `URL-STATE` и `keymap.json`.
+- И-10 принят как правило **ML-05** (LABS 0.6.0, `LABS-017 → adopted`) после встречной сверки `mat.proto-2 ↔ parts.proto-3` до знака. И-11 остаётся отдельным черновиком на данных parts-4.

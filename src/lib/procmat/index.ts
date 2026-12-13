@@ -66,3 +66,30 @@ export type {
   SupportedLabDialect,
 } from "./lab-material";
 export { LIBRARY, LIBRARY_CATEGORIES } from "./library";
+export {
+  MAX_LINK_ID_LEN,
+  MAX_LINK_KEY_LEN,
+  MAX_LINK_PAIRS,
+  MAX_LINK_VALUE_LEN,
+  MAX_URL_CODE_UNITS,
+  PARTS_PRESETS,
+  encodeLabId,
+  formatMaterialHash,
+  getBuiltinPreset,
+  hasBuiltinTopology,
+  isUnsafeKey,
+  listBuiltinPresetIds,
+  parseLabLinkSyntax,
+  resolveMaterialLink,
+  resolvePartLink,
+  stripLinkQueryParams,
+} from "./url-state";
+export type {
+  FormatMaterialHashResult,
+  MaterialLinkResolution,
+  ParsedLabLink,
+  PartFieldSpec,
+  PartLinkResolution,
+  PartLinkSpec,
+  PartSlotSpec,
+} from "./url-state";

@@ -158,3 +158,28 @@ Report не является подписью/сертификатом; при s
 replay, а не ручное обновление hashes. Проверен один desktop-сценарий, не весь peer
 UI/visual/a11y suite и не независимый adoption. Следующий полезный шаг — локализовать
 разницу геометрии и отдельно получить peer replay, прежде чем расширять presets.
+
+## Понятные границы в UI и явное восстановление · 2026-12-03
+
+Вложенный блок «Что проверено и почему масса отличается» показывает пять размеров,
+плотность и **исторические наблюдения**, явно отделённые от текущего расчёта:
+proto-3 original defaults 31.323 г, proto-4 draft 30.431 г, fine 30.523 г.
+Малый snapshot `src/interop/boltObservations.json` сверяется тестами с настоящими
+browser/CPU reports; большие audit reports и source hashes в production UI не входят.
+Нормативная точность, прочность, mesh/visual parity и независимый adoption не обещаны.
+
+Для точной сокращённой M10×40 ссылки после отказа доступна кнопка «Подготовить
+явный hash (8.8 / zinc)». Она появляется только после проверки bounded safe input
+и **выбора пользователем** проверенного примера; не угадывает реальные grade/finish
+источника. Действие меняет только текст, снимает проверку/согласие, требует повторной
+проверки и отдельного consent. Unsafe/extra/duplicate поля, иной size/length,
+частичные grade/finish, query/credentials не получают shortcut. Адрес не загружается.
+
+Повторный two-production-UI replay проверяет историческую таблицу и эту реальную
+кнопку вместо ручного восстановления текста. Local browser suite проверяет также
+keyboard summary, отсутствие переполнения evidence при 320 px и сброс proposal
+после редактирования. Общие tokens/layout не форкались; Stage при чтении не меняется.
+Диагностика массы теперь отдельно завершена для выбранных controls:
+[BOLT-GEOMETRY](BOLT-GEOMETRY.md), [BOLT-EXPERIMENTS](BOLT-EXPERIMENTS.md),
+[BOLT-THREAD](BOLT-THREAD.md). Это объяснение differences, не correction геометрии;
+для runtime-решений всё ещё нужен нормативный источник.
